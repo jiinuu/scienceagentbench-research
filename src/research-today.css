@@ -57,7 +57,7 @@
 
 .today-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start;
   gap: 8px 16px;
   margin-top: 12px;
@@ -134,4 +134,25 @@
 @media (min-width: 1024px) and (max-height: 800px) {
   .today-evidence { margin-block: 12px; }
   .today-comparison { padding-top: 8px; }
+}
+
+.today-review-link { display: inline-flex; gap: 4px; align-items: center; min-height: 44px; font-size: 13px; }
+.today-review-intro { max-width: 76ch; margin-block: 12px 20px; }
+.today-review-table { min-width: 720px; }
+.today-review-table th:first-child { width: 20%; }
+.today-review-table th:nth-child(2) { width: 12%; }
+.today-review-table th:nth-child(3) { width: 30%; }
+.today-review-table th, .today-review-table td { padding: 12px; }
+.today-review-table strong { color: var(--ink); font-weight: 700; }
+.today-review-table p { font-size: 14px; line-height: 1.55; margin-top: 4px; }
+.today-review-table tbody tr:nth-child(-n+2) { background: #005dad05; }
+.today-selection-note { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.today-selection-note strong { font-size: 15px; }
+.today-selection-note p { font-size: 14px; margin-block: 4px; }
+.today-review-actions { margin-top: 12px; }
+#scene-today { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+#scene-today .scene-caption { align-content: center; }
+@media (max-width: 760px) {
+  .today-footer { grid-template-columns: 1fr; }
+  .today-review-link, .today-runbook { justify-self: start; }
 }

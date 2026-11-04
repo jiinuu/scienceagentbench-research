@@ -21,8 +21,9 @@ function Flow({ steps }: { steps: readonly string[] }) {
   </ol>;
 }
 
-export function TodayExperiment() {
+export function TodayExperiment({ chapter }: { chapter: string }) {
   const [comparison, setComparison] = useState<"candidates" | "baseline">("candidates");
+  if (chapter === "candidates") return <TodayCandidateReview />;
   return <div className="today-experiment">
     <header className="today-heading">
       <div className="today-context">
@@ -155,7 +156,56 @@ export function TodayExperiment() {
           </div>
         </dl>
       </details>
+      <a className="source today-review-link" href="#today/candidates">다른 후보와 선정 이유 <ArrowRight size={14} aria-hidden="true" /></a>
       <a className="index-primary today-runbook" href="#harness/runbook">실행 절차 보기 <ArrowRight size={16} aria-hidden="true" /></a>
     </footer>
+  </div>;
+}
+
+function TodayCandidateReview() {
+  return <div className="today-experiment today-review">
+    <header className="today-heading">
+      <div className="today-context"><a className="source" href="#today/plan">오늘 실험으로 돌아가기</a><span>ClinTox · 후보 검토</span></div>
+      <h1 data-chapter-heading tabIndex={-1}>다른 후보와 선정 이유</h1>
+      <p className="today-review-intro">전처리 실패를 복구하고 학습까지 이어가는 구조를 우선 비교합니다. 아래의 선정 판단은 이번 Luna × ClinTox 실험 목적에 따른 것입니다.</p>
+    </header>
+    <div className="today-table-wrap">
+      <table className="today-review-table">
+        <caption className="sr-only">ClinTox 실험을 위한 하네스 논문과 선정 이유</caption>
+        <thead><tr><th scope="col">후보와 원문</th><th scope="col">이번 위치</th><th scope="col">논문의 구조</th><th scope="col">선정 이유와 검토할 실험</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><Reference href={datawisePaper}>DatawiseAgent</Reference><small>EMNLP 2025 · 본회의</small></th>
+            <td><span className="today-recommended">선정 · 우선</span></td>
+            <td>계획·점진적 실행·오류 수정·결과 정리를 상태 전환으로 관리합니다.</td>
+            <td><strong>복구 절차와 기록 정리의 효과</strong><p>라벨 전처리 실패를 복구해 학습에 도달하는지, 같은 오류가 반복되는지 확인합니다.</p></td>
+          </tr>
+          <tr>
+            <th scope="row"><Reference href={interpreterPaper}>Data Interpreter</Reference><small>ACL 2025 · Findings</small></th>
+            <td><span className="today-recommended">선정 · 비교</span></td>
+            <td>작업 의존관계를 그래프로 표현하고 실행 피드백으로 코드와 계획을 갱신합니다.</td>
+            <td><strong>단계 사이의 연결 유지</strong><p>라벨·분자 특징·모델 입력의 연결을 유지하며 실패한 작업을 수정하는지 비교합니다.</p></td>
+          </tr>
+          <tr>
+            <th scope="row"><Reference href="https://proceedings.mlr.press/v267/trirat25a.html">AutoML-Agent</Reference><small>ICML 2025</small></th>
+            <td>후속 검토</td>
+            <td>검색을 활용한 다중 계획, 전문 에이전트 분업, 다단계 검증으로 전체 AutoML 과정을 구성합니다.</td>
+            <td><strong>계획 탐색과 분업까지 확장할 때</strong><p>여러 계획과 역할의 효과가 함께 바뀝니다. 복구 구조 비교 후, 전체 파이프라인 자동화를 연구할 때 검토합니다.</p></td>
+          </tr>
+          <tr>
+            <th scope="row"><Reference href="https://aclanthology.org/2026.acl-long.1039/">SPIO</Reference><small>ACL 2026 · 본회의</small></th>
+            <td>후속 검토</td>
+            <td>전처리·특징·모델·튜닝의 여러 전략을 탐색해 한 파이프라인을 선택하거나 상위 후보를 앙상블합니다.</td>
+            <td><strong>학습 도달 후 예측 성능을 높일 때</strong><p>여러 파이프라인의 선택·앙상블이 ClinTox 예측 성능과 비용에 미치는 영향을 비교할 때 검토합니다.</p></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <aside className="today-selection-note" aria-label="공통 기준선과 선정 기준">
+      <strong>공통 기준선은 OpenHands CodeAct</strong>
+      <p>원 논문의 도구 실행·수정 루프와 새 하네스의 복구 구조를 비교합니다. 같은 Luna·분할·예산·채점기에서 오류 복구, 학습 도달, 최종 점수와 비용을 기록합니다.</p>
+      <a className="source" href="#harness/original">기존 하네스의 실행 흐름 <ArrowRight size={14} aria-hidden="true" /></a>
+    </aside>
+    <div className="today-review-actions"><a className="index-primary" href="#today/plan">선정한 두 하네스 비교 <ArrowRight size={16} aria-hidden="true" /></a></div>
   </div>;
 }

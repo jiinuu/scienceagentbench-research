@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical, Layers3 } from "lucide-react";
-import { candidates, categories, domains, lunaDocs, original, paper, phases, plans, repo, questions } from "./research-data";
+import { categories, domains, lunaDocs, original, paper, phases, plans, repo, questions } from "./research-data";
 import "./research.css";
 import { HarnessComparisonFlow } from "./harness-pipeline";
 import { HypothesisLab } from "./research-hypothesis";
@@ -9,7 +9,7 @@ import { TodayExperiment } from "./research-today";
 import { FollowupMap } from "./research-followup-map";
 import { AbstractReading, DisciplineMap, LineageMap } from "./research-lineage-view";
 
-import { readScene, sceneHref, scenes, type Scene } from "./research-scenes";
+import { canonicalHash, readScene, sceneHref, scenes, type Scene } from "./research-scenes";
 
 const notesKey = "science-agent-research:notes:v1";
 const sourceSection = (section: string) => paper + "#" + section;
@@ -160,7 +160,7 @@ function HarnessLab({chapter, detail}: {chapter: string; detail: string}) {
   return <section id="harness">
     {chapter === "original" && (detail === "settings" ?
       <section className="trace-page trace-settings" aria-labelledby="trace-title">
-        <a className="trace-link" href={sceneHref(scenes[1], "original/inputs")}><ArrowLeft size={16} aria-hidden="true" />공통 입력과 실험 조건</a>
+        <a className="trace-link" href={"#harness/original/inputs"}><ArrowLeft size={16} aria-hidden="true" />공통 입력과 실험 조건</a>
         <h1 id="trace-title" data-chapter-heading tabIndex={-1}>논문 설정과 재현 조건 비교</h1>
         <div className="panel table-wrap">
           <ComparisonTable
@@ -211,35 +211,6 @@ function HarnessLab({chapter, detail}: {chapter: string; detail: string}) {
   </section>;
 }
 
-function Options({chapter}: {chapter: string}) {
-  const acl = chapter === "acl";
-  const [mobileCandidate, setMobileCandidate] = useState(candidates[0].name);
-  const visibleCandidates = candidates.filter(item => !acl || item.acl);
-  return <section id="options">
-    {chapter !== "review" ? <div className="panel"><div className="panel-head library-head"><h3>{acl ? "ACL 2026 사용 근거" : "실험에 도입할 후보"}</h3></div>
-      <label className="mobile-select">비교할 하네스
-        <select value={mobileCandidate} onChange={event => setMobileCandidate(event.target.value)}>
-          {visibleCandidates.map(item => <option key={item.name}>{item.name}</option>)}
-        </select>
-      </label>
-      <div className={acl ? "table-wrap" : "table-wrap candidate-table"}><ComparisonTable mobileRow={mobileCandidate}
-        caption={acl ? "ACL 2026 실험 기준선" : "대표 하네스 비교"}
-        columns={["후보 / 원출처", acl ? "ACL 2026 실제 사용" : "특징", "실험에서 검증할 것", acl ? "원출처 인용 수" : "도입에 필요한 것"]}
-        rows={visibleCandidates.map(item => ({
-          id: item.name,
-          heading: <>{item.name}<small>{item.type}</small><Source href={item.url}>{item.citation}</Source></>,
-          cells: [
-            acl && item.aclUrl ? <Source href={item.aclUrl}>{item.acl}</Source> : item.mechanism,
-            item.reason,
-            acl ? <Source href={"https://openalex.org/" + item.index}>{item.count}건 · OpenAlex</Source> : item.cost,
-          ],
-        }))}
-      /></div>
-      <p className="fine library-foot">{acl ? "2026-11-04 조회한 OpenAlex arXiv DOI 레코드의 누적 인용 건수입니다. 버전 병합 여부에 따라 달라질 수 있으며, ACL 전체 사용 빈도나 인용 상위 순위는 집계하지 않았습니다." : "OpenHands·SWE-agent는 실행 정책을 바꾸는 후보, Agentless는 고정 절차 기준선, Inspect AI는 공통 채점과 기록을 담당할 수 있습니다."}</p>
-    </div> : <div className="panel note reviewer"><h3>비교를 설득력 있게 만드는 증거</h3><p>OpenHands로 원 논문과의 연속성을 확보하고, 고정 절차 기준선으로 자율 도구 선택의 추가 효과를 검증합니다. 같은 Luna 모델·분할·예산에서 실행 환경과 평가기를 맞춘 뒤, 성공한 사례와 실패한 사례를 함께 공개하면 어떤 개입이 왜 효과가 있었는지 검토할 수 있습니다.</p><Source href="https://aclanthology.org/2026.findings-acl.1330/">ACL Findings · 에이전트 평가 서베이</Source></div>}
-  </section>;
-}
-
 function readNotes(): Record<string, string> {
   try {
     const saved = JSON.parse(window.localStorage.getItem(notesKey) ?? "{}");
@@ -285,14 +256,13 @@ function ScenePreview({scene}: {scene: Scene}) {
       </div>
     )}</div>}
     {scene.id === "harness" && <div className="preview-loop"><span>INPUT</span><ArrowRight /><span>AGENT</span><ArrowRight /><span>EVAL</span></div>}
-    {scene.id === "options" && <div className="preview-labels">{candidates.map(candidate => <span key={candidate.name}>{candidate.name}</span>)}</div>}
     {scene.id === "hypothesis" && <div className="preview-loop"><span>목표</span><ArrowRight /><span>실행</span><ArrowRight /><span>진단·복구</span></div>}
     {scene.id === "today" && <div className="preview-loop"><span>전처리</span><ArrowRight /><span>검증</span><ArrowRight /><span>학습</span></div>}
     {scene.id === "map" && <div className="preview-timeline">{["2009", "2022", "2024", "2025"].map(year => <span key={year}><i />{year}</span>)}</div>}
   </div>;
 }
 
-const todayScene = scenes[5];
+const todayScene = scenes[0];
 
 function ResearchIndex() {
   return <div className="research-index">
@@ -338,29 +308,33 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
           <p>{scene.description}</p>
         </div>
       </header>}
-      {scene.chapters.length > 1 && <nav className="chapter-nav" aria-label="주제의 장">
+      {!isToday && scene.chapters.length > 1 && <nav className="chapter-nav" aria-label="주제의 장">
         {scene.chapters.map(([key, title]) => <a key={key} href={sceneHref(scene, key)} aria-current={key === chapterId ? "location" : undefined}>{title}</a>)}
       </nav>}
       <div className="case-content">
         {!isToday && !isHarnessComparison && <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>}
         {scene.id === "errors" && <ErrorAnalysis chapter={chapterId} />}
         {scene.id === "harness" && <HarnessLab chapter={chapterId} detail={detail} />}
-        {scene.id === "options" && <Options key={chapterId} chapter={chapterId} />}
         {scene.id === "map" && <ResearchMap chapter={chapterId} />}
         {scene.id === "hypothesis" && <HypothesisLab chapter={chapterId} />}
-        {isToday && <TodayExperiment />}
+        {isToday && <TodayExperiment chapter={chapterId} />}
       </div>
     </div>
   </div>;
 }
 
 function App() {
-  const [hash, setHash] = useState(() => window.location.hash);
+  const [hash, setHash] = useState(() => canonicalHash(window.location.hash));
   const route = readScene(hash);
   const previousHash = useRef(hash);
 
   useEffect(() => {
-    const sync = () => setHash(window.location.hash);
+    const sync = () => {
+      const nextHash = canonicalHash(window.location.hash);
+      if (nextHash !== window.location.hash) window.history.replaceState(null, "", nextHash);
+      setHash(nextHash);
+    };
+    sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -382,7 +356,7 @@ function App() {
     <a className="skip" href="#content" onClick={event => { event.preventDefault(); document.getElementById("content")?.focus(); }}>본문으로 건너뛰기</a>
     <header className="topbar">
       <div className="topbar-inner">
-        <a href="#playground" className="brand"><span className="brand-mark"><FlaskConical size={17} aria-hidden="true"/></span>ScienceAgent<span className="brand-label">연구 노트</span></a>
+        <a href="#today/plan" className="brand"><span className="brand-mark"><FlaskConical size={17} aria-hidden="true"/></span>ScienceAgent<span className="brand-label">연구 노트</span></a>
         {route && <a href="#playground" className="all-scenes"><Layers3 size={16} aria-hidden="true" />전체 주제</a>}
       </div>
     </header>

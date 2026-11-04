@@ -24,12 +24,6 @@ export const original = [
     feedback: "시험 오류로 최대 10회 수정. 통과하거나 직전 코드와 같으면 조기 종료", controls: "동일한 오류 정보, 수정 횟수와 중단 규칙 고정",
   },
 ] satisfies { name: string; ref: string; summary: string; runtime: string; feedback: string; controls: string }[];
-export const candidates = [
-  {name:"OpenHands", type:"범용 에이전트 런타임", mechanism:"샌드박스에서 코드·셸·웹 도구를 연결", reason:"원 논문과 가장 직접적으로 비교할 수 있다. 파일 탐색부터 실행까지의 행동 기록을 ClinTox에서 공통 형식으로 남긴다.", cost:"Luna 모델 연결과 샌드박스 호환성 검증. 네트워크와 테스트 라벨 접근 정책 명시.", citation:"Wang et al. · ICLR 2025", url:"https://arxiv.org/abs/2407.16741", acl:"E2EDev · 실험 기준선", aclUrl:"https://aclanthology.org/2026.acl-long.1618.pdf", count:"24", index:"W4403885061"},
-  {name:"SWE-agent", type:"코딩 에이전트 런타임", mechanism:"파일 탐색·편집·테스트에 특화된 인터페이스", reason:"파일과 실행 도구의 인터페이스만 바꿨을 때 잘못된 파일 선택이나 불필요한 재실행이 줄어드는지 측정할 수 있다.", cost:"이슈 패치 대신 독립 실행 스크립트와 예측 파일을 내도록 과제 어댑터 구성.", citation:"Yang et al. · NeurIPS 2024", url:"https://arxiv.org/abs/2405.15793", acl:"SecureVibeBench · 실험 기준선", aclUrl:"https://aclanthology.org/2026.acl-long.1107.pdf", count:"273", index:"W7103754783"},
-  {name:"Agentless", type:"고정 단계 비교 기준선", mechanism:"문제 위치 찾기 → 수정 → 후보 검증", reason:"자율 도구 선택의 효과를 고정된 데이터 확인·코드 생성·검증 절차와 비교할 수 있다.", cost:"원래 패치 중심 절차를 바꾸는 지점과 후보 선택 규칙을 공개.", citation:"Xia et al. · arXiv 2024", url:"https://arxiv.org/abs/2407.01489", acl:"Taming System Complexity · Table 5", aclUrl:"https://aclanthology.org/2026.acl-long.862.pdf", count:"24", index:"W4400337928"},
-  {name:"Inspect AI", type:"공통 평가 인프라", mechanism:"Dataset · Solver · Scorer를 분리하고 실행 로그 저장", reason:"모든 에이전트에 동일한 데이터 계약과 채점을 적용하고, 모델·런타임과 평가기 변경을 독립적으로 비교할 수 있다.", cost:"두 평가기를 scorer로 감싸고 실행기별 산출물·오류 어댑터를 만든다.", citation:"UK AISI · 공식 문서 / SciCode 연동", url:"https://inspect.aisi.org.uk/"},
-];
 export const phases = ["과제 계약","입력과 환경","작동 확인","비교 실행","채점과 보존","사후 분석"];
 export const plans = {
   ClinTox: [
