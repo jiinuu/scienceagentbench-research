@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical, Layers3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical, Layers3 } from "lucide-react";
 import { candidates, categories, domains, lunaDocs, original, paper, phases, plans, repo, questions } from "./research-data";
 import "./research.css";
 import { HarnessComparisonFlow } from "./harness-pipeline";
@@ -152,15 +152,15 @@ function ErrorAnalysis({chapter}: {chapter: string}) {
   </section>;
 }
 
-function HarnessLab({chapter}: {chapter: string}) {
+function HarnessLab({chapter, detail}: {chapter: string; detail: string}) {
   const [track,setTrack] = useState<keyof typeof plans>("ClinTox");
   const [phase,setPhase] = useState(0);
   const [title, description, output] = plans[track][phase];
   return <section id="harness">
-    {chapter === "original" && <>
-      <HarnessComparisonFlow />
-      <details className="harness-reference">
-        <summary>논문 설정과 재현 조건 비교</summary>
+    {chapter === "original" && (detail === "settings" ?
+      <section className="trace-page trace-settings" aria-labelledby="trace-title">
+        <a className="trace-link" href={sceneHref(scenes[1], "original/inputs")}><ArrowLeft size={16} aria-hidden="true" />공통 입력과 실험 조건</a>
+        <h1 id="trace-title" data-chapter-heading tabIndex={-1}>논문 설정과 재현 조건 비교</h1>
         <div className="panel table-wrap">
           <ComparisonTable
             caption="ScienceAgentBench 하네스 비교"
@@ -178,8 +178,7 @@ function HarnessLab({chapter}: {chapter: string}) {
           <Source href={sourceSection("A5.SS1")}>부록 E.1 행동 공간</Source>
           <Source href={sourceSection("A8")}>부록 H 프롬프트</Source>
         </div>
-      </details>
-    </>}
+      </section> : <HarnessComparisonFlow detail={detail} />)}
     {chapter === "runbook" && <div className="panel runbook">
       <div className="panel-head"><h3>GPT-6 Luna로 ClinTox 실행</h3><div className="choices" role="group" aria-label="실험 안내 선택">{(Object.keys(plans) as (keyof typeof plans)[]).map(key=><button key={key} aria-pressed={key===track} onClick={()=>setTrack(key)}>{key}</button>)}</div></div>
       <div className="run-grid">
@@ -318,8 +317,9 @@ function ResearchIndex() {
   </div>;
 }
 
-function ResearchCase({scene, chapter}: {scene: Scene; chapter: readonly [string, string]}) {
+function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly [string, string]; detail: string}) {
   const chapterId = chapter[0];
+  const isHarnessComparison = scene.id === "harness" && chapterId === "original";
   return <div className="case-layout">
     <aside className="case-dock">
       <nav aria-label="연구 주제">
@@ -329,19 +329,19 @@ function ResearchCase({scene, chapter}: {scene: Scene; chapter: readonly [string
       </nav>
     </aside>
     <div className="case-stage" key={scene.id}>
-      <header className={"case-cover cover-" + scene.id}>
+      {!isHarnessComparison && <header className={"case-cover cover-" + scene.id}>
         <div className="case-copy">
           <h1>{scene.title}</h1>
           <p>{scene.description}</p>
         </div>
-      </header>
+      </header>}
       <nav className="chapter-nav" aria-label="주제의 장">
         {scene.chapters.map(([key, title]) => <a key={key} href={sceneHref(scene, key)} aria-current={key === chapterId ? "location" : undefined}>{title}</a>)}
       </nav>
       <div className="case-content">
-        <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>
+        {!isHarnessComparison && <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>}
         {scene.id === "errors" && <ErrorAnalysis chapter={chapterId} />}
-        {scene.id === "harness" && <HarnessLab chapter={chapterId} />}
+        {scene.id === "harness" && <HarnessLab chapter={chapterId} detail={detail} />}
         {scene.id === "options" && <Options key={chapterId} chapter={chapterId} />}
         {scene.id === "map" && <ResearchMap chapter={chapterId} />}
         {scene.id === "hypothesis" && <HypothesisLab chapter={chapterId} />}

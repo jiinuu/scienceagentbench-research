@@ -53,7 +53,7 @@ const finalEvaluation: TraceStep = {
 
 export const harnessTraces: readonly HarnessTrace[] = [
   {
-    id: "direct", name: "Direct Prompting", takeaway: "한 번 생성하고 평가 환경에서 처음 실행",
+    id: "direct", name: "Direct Prompting", takeaway: "코드를 한 번 생성해 제출합니다.",
     papers: ["paper", "prompts"],
     steps: [
       { label: "프롬프트 수신", summary: "과제·파일 경로·폴더 구조·미리보기를 읽습니다.",
@@ -78,7 +78,7 @@ export const harnessTraces: readonly HarnessTrace[] = [
     ],
   },
   {
-    id: "debug", name: "Self-Debug", takeaway: "하네스가 시험 실행하고 실패하면 전체 코드를 재요청",
+    id: "debug", name: "Self-Debug", takeaway: "시험 실행이 실패하면 코드를 최대 10회 수정합니다.",
     loop: "시험 실패 → 오류 전달 → 전체 코드 수정 · 최대 10회",
     papers: ["selfDebug", "paper", "prompts"],
     steps: [
@@ -104,7 +104,7 @@ export const harnessTraces: readonly HarnessTrace[] = [
     ],
   },
   {
-    id: "agent", name: "OpenHands CodeAct", takeaway: "작업 공간을 열고 에이전트가 다음 도구 행동을 선택",
+    id: "agent", name: "OpenHands CodeAct", takeaway: "에이전트가 도구로 파일을 읽고 코드를 실행·수정합니다.",
     loop: "도구 행동 → 관찰 기록 → 다음 행동 선택",
     papers: ["codeAct", "openHands", "paper"],
     steps: [

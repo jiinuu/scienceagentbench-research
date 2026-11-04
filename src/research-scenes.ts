@@ -34,12 +34,12 @@ export const scenes = [
 export type Scene = (typeof scenes)[number];
 
 export function readScene(hash: string) {
-  const [id, chapterId] = hash.slice(1).split("/");
+  const [id, chapterId, ...segments] = hash.slice(1).split("/");
   const scene = scenes.find(item => item.id === id);
   if (!scene) return null;
 
   const chapter = scene.chapters.find(([key]) => key === chapterId) ?? scene.chapters[0];
-  return { scene, chapter };
+  return { scene, chapter, detail: segments.join("/") };
 }
 
 export function sceneHref(scene: Scene, chapter: string = scene.chapters[0][0]) {
