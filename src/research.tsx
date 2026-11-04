@@ -158,7 +158,7 @@ function HarnessLab({chapter}: {chapter: string}) {
   const [title, description, output] = plans[track][phase];
   return <section id="harness">
     {chapter === "original" && <>
-      <HarnessComparisonFlow harnesses={original} />
+      <HarnessComparisonFlow />
       <details className="harness-reference">
         <summary>논문 설정과 재현 조건 비교</summary>
         <div className="panel table-wrap">

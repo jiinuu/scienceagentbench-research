@@ -1,5 +1,3 @@
-import type { Pipeline } from "./harness-pipeline";
-
 export const paper = "https://arxiv.org/html/2410.05080v2";
 export const lunaDocs = "https://developers.openai.com/api/docs/models/gpt-6-luna";
 export const repo = "https://github.com/Generoustandard/OpenAI-Science-Agent-Leaderboard";
@@ -14,39 +12,18 @@ export const original = [
   {
     name: "Direct Prompting", ref: "§3 · H.1", summary: "한 번에 Python 프로그램 생성",
     runtime: "생성 중 실행 환경 접근 없음", feedback: "없음", controls: "첫 응답 코드 추출과 실행기 고정",
-    pipeline: {mode: "direct", steps: [
-      {title: "과제 입력", actor: "요청", detail: "과제 지시와 데이터 구조·미리보기를 전달합니다. 전문가 지식은 실험 조건에 따라 추가합니다."},
-      {title: "코드 한 번 생성", actor: "모델", detail: "모델이 실행 도구 없이 한 번의 응답으로 완결된 Python 프로그램을 작성합니다."},
-      {title: "Python 파일 추출", actor: "수집기", detail: "응답에서 Python 프로그램을 추출해 평가에 넘깁니다."},
-      {title: "독립 환경에서 실행", actor: "평가 실행기", detail: "평가기가 처음 실행합니다. SMILES 파싱 오류가 나면 결과는 평가에만 남습니다."},
-      {title: "산출물 채점", actor: "평가기", detail: "실행과 출력 파일을 확인하고, 산출물이 과제별 성공 기준을 만족하는지 채점합니다."},
-    ]},
   },
   {
     name: "OpenHands CodeAct", ref: "§3 · E.1 · H.3", summary: "도구를 쓰는 대화형 에이전트",
     runtime: "CodeActAgent v1.9 · Python, Bash, 브라우저",
     feedback: "에이전트가 직접 실행 결과를 관찰하고 수정", controls: "도구 정책, 이미지 버전, 행동·시간 한도 고정",
-    pipeline: {mode: "agent", steps: [
-      {title: "과제와 작업 공간", actor: "요청", detail: "과제와 데이터가 있는 작업 공간을 열고, 최종 프로그램과 산출물을 저장할 경로를 알려줍니다."},
-      {title: "다음 도구 행동 선택", actor: "CodeAct", detail: "에이전트가 상황에 맞춰 파일 탐색, 코드 편집, 실행 같은 다음 행동을 선택합니다."},
-      {title: "도구 실행·관찰", actor: "작업 환경", detail: "Python, Bash, 브라우저 등의 도구를 사용하고 반환된 관찰을 에이전트가 읽습니다."},
-      {title: "최종 프로그램 저장", actor: "에이전트", detail: "작성하고 점검한 Python 파일을 지정 경로에 저장합니다."},
-      {title: "독립 실행·채점", actor: "평가기", detail: "공통 평가기가 최종 프로그램을 따로 실행하고 산출물을 채점합니다."},
-    ], feedback: {label: "도구 관찰 → 다음 행동", detail: "예시 · Python 도구가 SMILES 파싱 오류를 돌려줍니다. CodeAct가 다음 도구 행동을 고릅니다."}},
   },
   {
     name: "Self-Debug", ref: "§3 · H.2", summary: "실행 오류를 받아 코드 수정",
     runtime: "외부 실행기 · pipreqs와 pip-tools로 의존성 구성",
-    feedback: "실행 결과를 반환. 두 턴 연속 동일 코드면 조기 종료", controls: "동일한 오류 정보, 수정 횟수와 중단 규칙 고정",
-    pipeline: {mode: "debug", steps: [
-      {title: "과제 입력", actor: "요청", detail: "과제 지시와 데이터 미리보기를 모델에 전달합니다."},
-      {title: "코드 생성·수정", actor: "모델", detail: "첫 시도에는 전체 프로그램을 작성하고, 실행 피드백을 받으면 수정한 전체 프로그램을 반환합니다."},
-      {title: "프로그램 시험 실행", actor: "외부 실행기", detail: "하네스가 의존성을 구성하고 코드를 시험 실행합니다. 모델이 실행 도구를 직접 고르는 단계는 아닙니다."},
-      {title: "최종 코드 제출", actor: "하네스", detail: "디버깅을 마친 프로그램을 평가에 넘깁니다. 논문은 두 디버깅 턴 연속 같은 코드를 생성하면 조기 종료합니다."},
-      {title: "독립 실행·채점", actor: "평가기", detail: "공통 평가 환경에서 제출 코드를 따로 실행하고 산출물을 채점합니다."},
-    ], feedback: {label: "실행 결과 → 코드 수정", detail: "예시 · 외부 실행기가 같은 오류를 돌려줍니다. 모델이 전체 프로그램을 고치고, 실행기가 다시 돌립니다."}},
+    feedback: "시험 오류로 최대 10회 수정. 통과하거나 직전 코드와 같으면 조기 종료", controls: "동일한 오류 정보, 수정 횟수와 중단 규칙 고정",
   },
-] satisfies { name: string; ref: string; summary: string; runtime: string; feedback: string; controls: string; pipeline: Pipeline }[];
+] satisfies { name: string; ref: string; summary: string; runtime: string; feedback: string; controls: string }[];
 export const candidates = [
   {name:"OpenHands", type:"범용 에이전트 런타임", mechanism:"샌드박스에서 코드·셸·웹 도구를 연결", reason:"원 논문과 가장 직접적으로 비교할 수 있다. 파일 탐색부터 실행까지의 행동 기록을 ClinTox에서 공통 형식으로 남긴다.", cost:"Luna 모델 연결과 샌드박스 호환성 검증. 네트워크와 테스트 라벨 접근 정책 명시.", citation:"Wang et al. · ICLR 2025", url:"https://arxiv.org/abs/2407.16741", acl:"E2EDev · 실험 기준선", aclUrl:"https://aclanthology.org/2026.acl-long.1618.pdf", count:"24", index:"W4403885061"},
   {name:"SWE-agent", type:"코딩 에이전트 런타임", mechanism:"파일 탐색·편집·테스트에 특화된 인터페이스", reason:"파일과 실행 도구의 인터페이스만 바꿨을 때 잘못된 파일 선택이나 불필요한 재실행이 줄어드는지 측정할 수 있다.", cost:"이슈 패치 대신 독립 실행 스크립트와 예측 파일을 내도록 과제 어댑터 구성.", citation:"Yang et al. · NeurIPS 2024", url:"https://arxiv.org/abs/2405.15793", acl:"SecureVibeBench · 실험 기준선", aclUrl:"https://aclanthology.org/2026.acl-long.1107.pdf", count:"273", index:"W7103754783"},
