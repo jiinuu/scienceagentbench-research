@@ -79,7 +79,6 @@ export const harnessTraces: readonly HarnessTrace[] = [
   },
   {
     id: "debug", name: "Self-Debug", takeaway: "시험 실행이 실패하면 코드를 최대 10회 수정합니다.",
-    loop: "시험 실패 → 오류 전달 → 전체 코드 수정 · 최대 10회",
     papers: ["selfDebug", "paper", "prompts"],
     steps: [
       { label: "프롬프트 수신", summary: "공통 입력에 실행 오류를 받아 고치라는 지시가 추가됩니다.",
@@ -87,7 +86,7 @@ export const harnessTraces: readonly HarnessTrace[] = [
         process: "첫 응답은 전체 Python입니다. 모델에 직접 실행 도구를 주는 대신 하네스가 생성 코드를 받아 실행합니다.",
         output: "시험 실행할 첫 Python 파일.",
         code: "get_sys_msg()가 Self-Debug 지시를 추가하고, solve_task()가 최초 respond()를 호출합니다.",
-        sources: ["prompts", "loop", "extract"] },
+        sources: ["task", "prompts", "loop", "extract"] },
       { label: "외부 시험 실행", summary: "프로세스 종료 코드와 출력 파일의 존재를 검사합니다.",
         input: "현재 Python 파일과 하네스 실행 환경에서 읽을 수 있는 ClinTox 파일.",
         process: "하네스가 의존성을 준비하고 sci-agent-eval에서 실행합니다. 종료 코드 0과 지정 파일 존재 여부만 통과 조건으로 봅니다.",

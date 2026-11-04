@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { harnessSources, harnessTraces, type HarnessTrace, type SourceKey } from "./harness-traces";
+import { SelfDebugWalkthrough } from "./self-debug-walkthrough";
 import "./harness-pipeline.css";
 
 const comparisonHref = "#harness/original";
@@ -10,6 +11,8 @@ const phases = [
   {id: "evaluation", label: "채점"},
 ];
 const sourceNumbers = Object.keys(harnessSources);
+const debugPhaseLabels = ["입력", "시험 실행", "수정·제출", "채점"];
+const debugNextLabels = ["시험 실행 보기", "수정과 제출 보기", "별도 채점 보기"];
 
 function Citations({sources}: {sources: readonly SourceKey[]}) {
   return <ul className="trace-citations">
@@ -85,7 +88,8 @@ function HarnessDetail({harness, phase, showCode}: {harness: HarnessTrace; phase
     </section>;
   }
 
-  const isDebugTrial = harness.id === "debug" && stepIndex === 1;
+  const isDebug = harness.id === "debug";
+  const nextPhase = phases[stepIndex + 1];
   return <section className="trace-page" aria-labelledby="trace-title">
     <BackLink href={comparisonHref}>하네스 비교</BackLink>
     <header>
@@ -93,14 +97,16 @@ function HarnessDetail({harness, phase, showCode}: {harness: HarnessTrace; phase
       <h1 id="trace-title" data-chapter-heading tabIndex={-1}>{stage.label}</h1>
     </header>
     <nav aria-label="하네스 실행 단계">
-      <ol className="trace-steps">
+      <ol className={isDebug ? "trace-steps debug-steps" : "trace-steps"}>
         {phases.map(({id, label}, index) => <li key={id}>
-          <a href={base + "/" + id} aria-current={index === stepIndex ? "step" : undefined}>{label}</a>
-          {index < phases.length - 1 && <ArrowRight size={14} aria-hidden="true" />}
+          <a href={base + "/" + id} aria-current={index === stepIndex ? "step" : undefined}>
+            {isDebug ? debugPhaseLabels[index] : label}
+          </a>
+          {!isDebug && index < phases.length - 1 && <ArrowRight size={14} aria-hidden="true" />}
         </li>)}
       </ol>
     </nav>
-    <article className="trace-step" key={stepHref}>
+    {isDebug ? <SelfDebugWalkthrough key={stepHref} step={stepIndex} /> : <article className="trace-step" key={stepHref}>
       <p className="trace-summary">{stage.summary}</p>
       {harness.loop && stepIndex === 1 && <p className="trace-loop">{harness.loop}</p>}
       <dl className="trace-fields">
@@ -112,9 +118,11 @@ function HarnessDetail({harness, phase, showCode}: {harness: HarnessTrace; phase
         <div><dt>논문 기준</dt><dd>ROC-AUC ≥ 0.77</dd></div>
         <div><dt>저장소 점수</dt><dd>두 라벨의 양성 F1 평균 (임계값 0.5)</dd></div>
       </dl>}
-    </article>
+    </article>}
     <div className="trace-actions">
-      {isDebugTrial && <a className="trace-link" href={base + "/evaluation"}>제출 후 별도 채점 보기<ArrowRight size={15} aria-hidden="true" /></a>}
+      {isDebug && nextPhase && <a className="trace-next" href={base + "/" + nextPhase.id}>
+        {debugNextLabels[stepIndex]}<ArrowRight size={16} aria-hidden="true" />
+      </a>}
       <a className="trace-link" href={stepHref + "/code"}>코드와 근거<ArrowRight size={15} aria-hidden="true" /></a>
       <a className="trace-link" href={base + "/sources"}>참고 논문<ArrowRight size={15} aria-hidden="true" /></a>
     </div>
