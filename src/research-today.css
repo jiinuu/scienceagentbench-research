@@ -38,7 +38,7 @@
   border-block: 1px solid var(--line);
   padding-block: 19px 22px;
 }
-.today-comparison > h2 { margin-bottom: 13px; font-size: 16px; color: var(--muted); }
+.today-comparison-heading h2 { font-size: 16px; color: var(--muted); }
 
 .today-flow {
   display: flex;
@@ -121,7 +121,17 @@
   .today-evidence h2 { font-size: 23px; }
   .today-evidence p { font-size: 14px; }
   .today-comparison { padding-block: 12px 0; }
-  .today-comparison > h2 { margin-bottom: 4px; }
+  .today-comparison-heading { margin-bottom: 4px; }
   .today-table th, .today-table td { padding-block: 6px; }
   .today-footer { margin-top: 8px; }
+}
+
+.today-comparison-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
+.today-comparison-switch { display: flex; flex-wrap: wrap; gap: 4px; }
+.today-comparison-switch button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 650; }
+.today-comparison-switch button:hover { background: var(--tint); color: var(--accent-dark); }
+.today-comparison-switch button[aria-pressed=true] { border-color: var(--accent); color: var(--accent-dark); background: var(--tint); }
+@media (min-width: 1024px) and (max-height: 800px) {
+  .today-evidence { margin-block: 12px; }
+  .today-comparison { padding-top: 8px; }
 }

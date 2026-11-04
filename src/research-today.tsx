@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { paper } from "./research-data";
 import "./research-today.css";
@@ -22,6 +22,7 @@ function Flow({ steps }: { steps: readonly string[] }) {
 }
 
 export function TodayExperiment() {
+  const [comparison, setComparison] = useState<"candidates" | "baseline">("candidates");
   return <div className="today-experiment">
     <header className="today-heading">
       <div className="today-context">
@@ -45,9 +46,15 @@ export function TodayExperiment() {
     </section>
 
     <section className="today-comparison" aria-labelledby="today-comparison-heading">
-      <h2 id="today-comparison-heading">오늘 비교할 두 하네스</h2>
-      <div className="today-table-wrap">
-        <table className="today-table">
+      <div className="today-comparison-heading">
+        <h2 id="today-comparison-heading">{comparison === "candidates" ? "오늘 비교할 두 하네스" : "기존 CodeAct와의 차이"}</h2>
+        <div className="today-comparison-switch" role="group" aria-label="비교 관점">
+          <button id="today-candidates-button" type="button" aria-pressed={comparison === "candidates"} aria-controls="today-candidates" onClick={() => setComparison("candidates")}>오늘의 두 후보</button>
+          <button id="today-baseline-button" type="button" aria-pressed={comparison === "baseline"} aria-controls="today-baseline" onClick={() => setComparison("baseline")}>기존 CodeAct와 차이</button>
+        </div>
+      </div>
+      <div className="today-table-wrap" id="today-candidates" hidden={comparison !== "candidates"}>
+        <table className="today-table" aria-labelledby="today-candidates-button">
           <caption className="sr-only">DatawiseAgent와 Data Interpreter의 출처, 실행 구조와 ClinTox 적용 비교</caption>
           <thead>
             <tr>
@@ -86,6 +93,40 @@ export function TodayExperiment() {
           </tbody>
         </table>
       </div>
+      <div className="today-table-wrap" id="today-baseline" hidden={comparison !== "baseline"}>
+        <table className="today-table" aria-labelledby="today-baseline-button">
+          <caption className="sr-only">DatawiseAgent와 ScienceAgentBench에서 사용한 OpenHands CodeAct v1.9 비교</caption>
+          <thead>
+            <tr>
+              <th scope="col">비교 기준</th>
+              <th scope="col"><div className="today-harness-name">DatawiseAgent</div><span className="today-venue">새 후보 · 복구 절차와 기록 정리</span></th>
+              <th scope="col"><div className="today-harness-name">OpenHands CodeAct</div><span className="today-venue">기존 세 번째 하네스 · 논문의 v1.9</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">기본 진행</th>
+              <td><Flow steps={["계획", "실행", "오류 수정", "결과 정리"]} /><p>하네스가 네 상태 사이의 전환을 관리합니다.</p></td>
+              <td><Flow steps={["행동 선택", "도구 실행", "관찰", "다음 행동"]} /><p>모델이 실행 결과를 보고 다음 행동을 선택합니다.</p></td>
+            </tr>
+            <tr>
+              <th scope="row">오류 발생</th>
+              <td><strong>오류 수정 상태로 전환</strong><p>실행 오류가 전환 조건이 되고, 해당 단계에서 코드를 수정합니다.</p></td>
+              <td><strong>오류를 관찰하고 다음 행동 선택</strong><p>모델이 관련 코드를 조사하고 수정·재실행할 수 있습니다.</p></td>
+            </tr>
+            <tr>
+              <th scope="row">수정 후 기록</th>
+              <td><strong>성공 코드 또는 실패 진단으로 정리</strong><p>잘못된 코드와 디버깅 기록을 정리한 결과로 교체하고 작업을 이어갑니다.</p></td>
+              <td><strong>행동과 관찰을 바탕으로 계속 진행</strong><p>실행 결과를 다음 판단에 반영합니다. DatawiseAgent는 이 과정에 별도의 결과 정리 단계를 둡니다.</p></td>
+            </tr>
+            <tr>
+              <th scope="row">근거 문헌</th>
+              <td><div className="today-references"><Reference href="https://aclanthology.org/2025.emnlp-main.58.pdf#page=5">§3.3 · 복구와 결과 정리</Reference></div></td>
+              <td><div className="today-references"><Reference href={paper + "#S3"}>ScienceAgentBench §3</Reference></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <footer className="today-footer">
@@ -94,7 +135,7 @@ export function TodayExperiment() {
         <dl>
           <div>
             <dt>DatawiseAgent를 먼저 보는 이유</dt>
-            <dd>실패 감지 후 오류 수정과 결과 정리를 거쳐 작업을 이어가는 구조가 실제 라벨 전처리 실패와 직접 연결됩니다. 논문 Table 5에서 GPT-4o mini의 DSBench 모델링 과제 성공률은 전체 시스템 98.64%, 코드 복구 모듈 제거 시 87.84%였습니다. Luna × ClinTox의 효과는 이번 실험에서 검증합니다.</dd>
+            <dd>CodeAct와 DatawiseAgent 모두 코드를 실행하고 수정할 수 있습니다. DatawiseAgent의 명시적인 복구 절차와 기록 정리가 반복 실패를 줄일 수 있다는 가설로 우선 비교합니다. 논문 Table 5에서 GPT-4o mini의 DSBench 모델링 과제 성공률은 전체 시스템 98.64%, 코드 복구 모듈 제거 시 87.84%였습니다. Luna × ClinTox의 효과는 이번 실험에서 검증합니다.</dd>
             <dd className="today-references"><Reference href="https://aclanthology.org/2025.emnlp-main.58.pdf#page=7">Table 5 · 복구 모듈 제거 실험</Reference></dd>
           </div>
           <div>
@@ -109,8 +150,8 @@ export function TodayExperiment() {
             <dd className="today-references"><Reference href={paper + "#S4.SS1"}>논문 Figure 3</Reference><Reference href={runLog}>팀 실행 기록 · 레포 권한 필요</Reference></dd>
           </div>
           <div>
-            <dt>공통 조건과 기록 지표</dt>
-            <dd>같은 Luna 모델·추론 설정, ClinTox L2b 과제, 데이터 분할과 채점기를 사용합니다. 토큰·실행 시간·재시도 예산을 맞추고, 오류 탐지 단계, 복구 여부, 학습 도달 여부, 최종 채점 결과와 CT_TOX의 F1·AP를 기록합니다. Luna 연결과 채점용 산출물 저장은 각 공개 구현에 맞춰 준비합니다.</dd>
+            <dt>CodeAct 대비 검증할 질문과 공통 조건</dt>
+            <dd>같은 Luna와 예산에서 명시적인 복구 절차와 기록 정리가 CodeAct보다 학습 도달률을 높이는지 검증합니다. ClinTox L2b 과제, 모델·추론 설정, 데이터 분할과 채점기를 공통으로 고정합니다. 토큰·실행 시간·재시도 예산을 맞추고, 오류 탐지 단계, 복구 여부, 학습 도달 여부, 최종 채점 결과와 CT_TOX의 F1·AP를 기록합니다. Luna 연결과 채점용 산출물 저장은 각 공개 구현에 맞춰 준비합니다.</dd>
           </div>
         </dl>
       </details>
