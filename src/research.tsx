@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical,
 import { categories, domains, lunaDocs, original, paper, phases, plans, repo, questions } from "./research-data";
 import "./research.css";
 import { HarnessComparisonFlow } from "./harness-pipeline";
+import { ClinToxQA } from "./clintox-qa";
 import { HypothesisLab } from "./research-hypothesis";
 import { TodayExperiment } from "./research-today";
 import { FollowupMap } from "./research-followup-map";
@@ -158,6 +159,7 @@ function HarnessLab({chapter, detail}: {chapter: string; detail: string}) {
   const [phase,setPhase] = useState(0);
   const [title, description, output] = plans[track][phase];
   return <section id="harness">
+    {chapter === "live" && <ClinToxQA detail={detail} />}
     {chapter === "original" && (detail === "settings" ?
       <section className="trace-page trace-settings" aria-labelledby="trace-title">
         <a className="trace-link" href={"#harness/original/inputs"}><ArrowLeft size={16} aria-hidden="true" />공통 입력과 실험 조건</a>
@@ -291,7 +293,7 @@ function ResearchIndex() {
 
 function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly [string, string]; detail: string}) {
   const chapterId = chapter[0];
-  const isHarnessComparison = scene.id === "harness" && chapterId === "original";
+  const isHarnessComparison = scene.id === "harness" && (chapterId === "original" || chapterId === "live");
   const isToday = scene.id === "today";
   return <div className="case-layout">
     <aside className="case-dock">

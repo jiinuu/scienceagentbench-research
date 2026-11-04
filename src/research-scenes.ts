@@ -15,7 +15,7 @@ export const scenes = [
     id: "harness", number: "03", tag: "EXPERIMENT LAB", title: "논문 하네스와 실험",
     description: "논문의 세 하네스를 비교하고 GPT-6 Luna로 ClinTox를 실행할 절차를 확인합니다.",
     signal: "3개 하네스 · 실험 절차",
-    chapters: [["original", "하네스 비교"], ["runbook", "Luna × ClinTox"], ["replay", "실험 후 분석"]],
+    chapters: [["original", "하네스 비교"], ["live", "실제 실행 비교"], ["runbook", "Luna × ClinTox"], ["replay", "실험 후 분석"]],
   },
   {
     id: "map", number: "04", tag: "RESEARCH LINEAGE", title: "논문이 나온 흐름",

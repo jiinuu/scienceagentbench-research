@@ -51,6 +51,7 @@ function Overview() {
         </a>
       </li>)}
     </ul>
+    <a className="trace-link" href="#harness/live">Luna로 실제 실행 비교<ArrowRight size={15} aria-hidden="true" /></a>
     <a className="trace-link" href={comparisonHref + "/inputs"}>공통 입력과 실험 조건<ArrowRight size={15} aria-hidden="true" /></a>
   </section>;
 }
