@@ -322,6 +322,7 @@ function ResearchIndex() {
 function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly [string, string]; detail: string}) {
   const chapterId = chapter[0];
   const isHarnessComparison = scene.id === "harness" && chapterId === "original";
+  const isToday = scene.id === "today";
   return <div className="case-layout">
     <aside className="case-dock">
       <nav aria-label="연구 주제">
@@ -330,8 +331,8 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
         </a>)}
       </nav>
     </aside>
-    <div className="case-stage" key={scene.id}>
-      {!isHarnessComparison && <header className={"case-cover cover-" + scene.id}>
+    <div className={isToday ? "case-stage case-stage-today" : "case-stage"} key={scene.id}>
+      {!isToday && !isHarnessComparison && <header className={"case-cover cover-" + scene.id}>
         <div className="case-copy">
           <h1>{scene.title}</h1>
           <p>{scene.description}</p>
@@ -341,13 +342,13 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
         {scene.chapters.map(([key, title]) => <a key={key} href={sceneHref(scene, key)} aria-current={key === chapterId ? "location" : undefined}>{title}</a>)}
       </nav>}
       <div className="case-content">
-        {!isHarnessComparison && <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>}
+        {!isToday && !isHarnessComparison && <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>}
         {scene.id === "errors" && <ErrorAnalysis chapter={chapterId} />}
         {scene.id === "harness" && <HarnessLab chapter={chapterId} detail={detail} />}
         {scene.id === "options" && <Options key={chapterId} chapter={chapterId} />}
         {scene.id === "map" && <ResearchMap chapter={chapterId} />}
         {scene.id === "hypothesis" && <HypothesisLab chapter={chapterId} />}
-        {scene.id === "today" && <TodayExperiment />}
+        {isToday && <TodayExperiment />}
       </div>
     </div>
   </div>;
