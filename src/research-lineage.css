@@ -84,9 +84,36 @@
 .lineage-evidence dd { margin-top: 2px; font-size: 13px; color: var(--muted); line-height: 1.56; word-break: keep-all; overflow-wrap: anywhere; }
 .lineage-sources { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 5px; }
 .lineage-sources .source { display: inline-flex; min-height: 28px; font-size: 12px; align-items: center; gap: 4px; }
-.lineage-related { padding-inline: 6px; margin-top: 4px; }
-.lineage-related p { max-width: 86ch; font-size: 14px; }
-.lineage-related .source { margin-right: 12px; }
+.lineage-related {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.lineage-related > div > strong { font-size: 13px; }
+.lineage-related p { font-size: 12px; margin-top: 3px; }
+.lineage-related-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 1px solid #aaacba;
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+  transition: background .18s, border-color .18s;
+}
+.lineage-related-node strong { font-size: 15px; }
+.lineage-related-node small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.lineage-related-node:hover, .lineage-related-node[aria-pressed=true] { background: #f1edf8; border-color: #554171; }
+.lineage-related-node[aria-pressed=true] { box-shadow: inset 3px 0 #554171; }
+.lineage-related-node:focus-visible { outline: 2px solid #554171; outline-offset: 3px; }
 
 .paper-reading-head {
   display: flex;
@@ -212,4 +239,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .lineage-wires .wire-trace, .discipline-stages::before { animation: none; }
+}
+
+@media (min-width: 1081px) and (max-height: 800px) {
+  .case-stage:has(.lineage-layout) .case-cover { min-height: 70px; padding-block: 8px; }
+  .case-stage:has(.lineage-layout) .case-cover h1 { font-size: 26px; }
+  .case-stage:has(.lineage-layout) .case-cover p { max-width: none; font-size: 13px; }
+  .lineage-plot { height: 235px; margin-top: 18px; }
+  .lineage-lane-label { transform: translateY(-10px); background: white; padding-inline: 2px; }
 }

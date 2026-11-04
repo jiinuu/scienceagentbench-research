@@ -33,6 +33,17 @@ export const destination: LineageNode = {
   sources: [intro, cite("과제 구성 · Figure 2", "S2.F2"), cite("평가 · §2.3", "S2.SS3")],
 };
 
+export const piBench: LineageNode = {
+  id: "pi-bench", title: "π-Bench", date: "2026.05 · arXiv v3", relation: "장기 상호작용의 능동성 평가",
+  contribution: "5개 사용자 역할의 100개 다중 턴 과제로 숨은 요구와 세션 간 의존성을 평가합니다. Proactivity는 숨은 요구 중 먼저 해결하거나 구체적 질문으로 끌어낸 비율, Completeness는 요구사항 충족도입니다.",
+  limit: "기존 평가는 명시된 목표의 수행이나 기억 재사용에 집중해, 장기 대화에서 아직 말하지 않은 요구를 먼저 발견하고 해결하는 능력을 충분히 다루지 못했습니다.",
+  response: "ScienceAgentBench(2024) 이후의 연구로, 확인한 v3에 직접 인용은 없습니다. 직접 계승으로 연결하지 않습니다. 여기서는 실행 성공과 요구 발견을 비교하는 관련 연구로 배치합니다.",
+  sources: [
+    ["Zhang 외 · π-Bench 원문", "https://arxiv.org/abs/2605.14678"],
+    ["π-Bench · 평가 방식 §3.5", "https://arxiv.org/html/2605.14678v3#S3.SS5"],
+  ],
+};
+
 export const branches: { id: string; name: string; nodes: readonly LineageNode[] }[] = [
   { id: "agents", name: "에이전트의 행동", nodes: [
     { id: "react", title: "ReAct", date: "2022 공개 · 2023 발표", relation: "서론의 배경 인용",
@@ -59,7 +70,7 @@ export const branches: { id: string; name: string; nodes: readonly LineageNode[]
       sources: [["Shen 외 · TaskBench", "https://arxiv.org/abs/2311.18760"], table2, related] },
     { id: "repository", title: "저장소 기반 평가", date: "2023–24", relation: "표 2의 코드 과제 비교",
       contribution: "SWE-bench는 GitHub 이슈 수정, BioCoder-Py는 생물정보학 함수 구현, ML-Bench는 ML 저장소 작업, MLAgentBench는 ML 실험을 다룹니다.",
-      limit: "저자들은 GitHub·Kaggle 기반 출처와 코드 수정·함수·일부 코드 생성 같은 평가 단위를, 논문에서 추출한 연구 작업과 구분했습니다. BioCoder-Py는 별도 PyBench 논문과 다른 항목입니다.",
+      limit: "저자들은 GitHub·Kaggle 기반 출처와 코드 수정·함수·일부 코드 생성 같은 평가 단위를, 논문에서 추출한 연구 작업과 구분했습니다.",
       response: "연구 출판물과 공개 연구 코드를 함께 확인해 과제를 구성하고, 기존 파일의 일부를 고치는 대신 독립적으로 실행할 전체 파일을 받았습니다.",
       sources: [["SWE-bench", "https://arxiv.org/abs/2310.06770"], ["BioCoder", "https://arxiv.org/abs/2308.16458"], ["ML-Bench", "https://arxiv.org/abs/2311.09835"], ["MLAgentBench", "https://arxiv.org/abs/2310.03302"], table2] },
     { id: "publications", title: "논문 기반 평가", date: "2024.07–08", relation: "표 2와 부록 B가 비교한 과학 벤치마크",

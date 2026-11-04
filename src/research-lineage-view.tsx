@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { abstractReading, branches, destination, disciplinePaths, root, type LineageNode } from "./research-lineage";
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { abstractReading, branches, destination, disciplinePaths, piBench, root, type LineageNode } from "./research-lineage";
 import { paper } from "./research-data";
 import "./research-lineage.css";
 
@@ -18,9 +18,9 @@ function LineageDetail({node}: {node: LineageNode}) {
     <h3>{node.title}</h3>
     <p className="lineage-date">{node.date} · {node.relation}</p>
     <dl className="lineage-evidence">
-      <div><dt>{node.id === "sab" ? "논문의 제안" : "무엇을 했나"}</dt><dd>{node.contribution}</dd></div>
-      <div><dt>{node.id === "sab" ? "출발점" : "남은 평가 질문"}</dt><dd>{node.limit}</dd></div>
-      <div><dt>{node.id === "sab" ? "설계로 옮긴 방법" : "ScienceAgentBench와의 관계"}</dt><dd>{node.response}</dd></div>
+      <div><dt>{node.id === "pi-bench" ? "무엇을 평가하나" : node.id === "sab" ? "논문의 제안" : "무엇을 했나"}</dt><dd>{node.contribution}</dd></div>
+      <div><dt>{node.id === "pi-bench" ? "출발한 한계" : node.id === "sab" ? "출발점" : "남은 평가 질문"}</dt><dd>{node.limit}</dd></div>
+      <div><dt>{node.id === "pi-bench" ? "이 지도에서의 관계 · 편집상 비교" : node.id === "sab" ? "설계로 옮긴 방법" : "ScienceAgentBench와의 관계"}</dt><dd>{node.response}</dd></div>
     </dl>
     <div className="lineage-sources">{node.sources.map(([label, url]) =>
       <PaperLink key={label} href={url}>{label}</PaperLink>
@@ -75,17 +75,19 @@ export function LineageMap() {
           <span><i aria-hidden="true" />원 논문에 명시된 관계</span>
         </div>
         <p className="lineage-method">왼쪽은 개념적 뿌리입니다. 점선은 논문 간 직접 계승을 뜻하지 않으며, 날짜는 공개 시점 중심입니다.</p>
+        <div className="lineage-related">
+          <div><strong>2026 · 관련 평가 연구</strong><p>숨은 요구의 발견까지 평가 범위를 넓혀 보기</p></div>
+          <button className="lineage-related-node" aria-pressed={node.id === piBench.id}
+            aria-controls="lineage-evidence" onClick={() => setNode(piBench)}>
+            <span><strong>π-Bench</strong><small>능동성 · 과제 완성도</small></span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <aside id="lineage-evidence" className="lineage-detail panel" aria-live="polite">
         <LineageDetail key={node.id} node={node}/>
       </aside>
     </div>
-    <details className="lineage-related">
-      <summary>ReAct와 PyBench는 어디에 해당하나요?</summary>
-      <p>ReAct는 서론의 인용 논문입니다. 표 2에는 BioCoder의 Python 항목인 BioCoder-Py와 ML-Bench가 나옵니다. Python 실행으로 일상 코딩 과제를 평가하는 별도 논문 PyBench는 확인한 ScienceAgentBench v2 본문과 참고문헌에 이름이 없어, 동시대 비교 자료로만 연결했습니다.</p>
-      <PaperLink href="https://arxiv.org/abs/2407.16732">Zhang 외 · PyBench 원문</PaperLink>
-      <PaperLink href={paper + "#S2.T2"}>ScienceAgentBench · 표 2</PaperLink>
-    </details>
   </>;
 }
 
