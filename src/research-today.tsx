@@ -21,31 +21,71 @@ function Flow({ steps }: { steps: readonly string[] }) {
   </ol>;
 }
 
-export function TodayExperiment({ chapter }: { chapter: string }) {
-  const [comparison, setComparison] = useState<"candidates" | "baseline">("candidates");
-  if (chapter === "candidates") return <TodayCandidateReview />;
-  return <div className="today-experiment">
-    <header className="today-heading">
-      <div className="today-context">
-        <span>오늘 실험</span>
-        <span>GPT-6 Luna · ClinTox · 실행 예정</span>
-      </div>
-      <h1 data-chapter-heading tabIndex={-1}>전처리 실패, 학습까지 복구하기</h1>
-    </header>
 
+export function TodayExperiment({ chapter }: { chapter: string }) {
+  if (chapter === "candidates") return <TodayCandidateReview />;
+  if (chapter === "comparison") return <TodayComparison />;
+  return <div className="today-experiment today-overview">
+    <header className="today-heading">
+      <div className="today-context"><span>GPT-6 Luna × ClinTox</span><span>실행 예정</span></div>
+      <h1 data-chapter-heading tabIndex={-1}>전처리 실패를 복구해 학습까지</h1>
+    </header>
     <section className="today-evidence today-columns" aria-label="실험 배경">
       <article>
-        <p className="today-source-label">ScienceAgentBench · 계산화학</p>
+        <p className="today-source-label">논문에서 발견한 문제 · 계산화학</p>
         <h2>모델 개발 약 35% · 데이터 처리 약 26%</h2>
-        <p>계산화학 과제에서 이 두 단계의 오류율이 가장 높았습니다.</p>
+        <p>이 두 작업을 포함한 과제에서 오류가 두드러졌습니다.</p>
       </article>
       <article>
-        <p className="today-source-label">팀 실행 기록 · ClinTox</p>
+        <p className="today-source-label">팀 실행에서 확인한 문제 · ClinTox</p>
         <h2>학습 전 라벨 전처리에서 3건 중단</h2>
         <p>48개 조건의 첫 시도에서 난 실패가 모두 이 단계에 집중됐습니다.</p>
       </article>
     </section>
+    <section className="today-shortlist" aria-labelledby="today-shortlist-title">
+      <h2 id="today-shortlist-title">이번 실험에서 비교할 두 방법</h2>
+      <div className="today-columns">
+        <article>
+          <div className="today-shortlist-name"><h3>DatawiseAgent</h3><span className="today-recommended">우선 추천</span></div>
+          <p className="today-shortlist-purpose">같은 오류가 반복될 때, 복구하고 기록 정리하기</p>
+          <Flow steps={["계획", "실행·복구", "결과 정리"]} />
+          <p>실패 코드를 수정하고 실행 기록을 정리해 학습까지 이어가는지 확인합니다.</p>
+        </article>
+        <article>
+          <div className="today-shortlist-name"><h3>Data Interpreter</h3></div>
+          <p className="today-shortlist-purpose">라벨·분자 특징·학습의 연결을 유지하기</p>
+          <Flow steps={["작업 그래프", "실행·검증", "계획 갱신"]} />
+          <p>앞 단계의 결과를 반영해 코드와 계획을 수정하며 학습에 도달하는지 비교합니다.</p>
+        </article>
+      </div>
+    </section>
+    <footer className="today-overview-footer">
+      <details className="today-details">
+        <summary><ChevronDown size={16} aria-hidden="true" /> 배경 근거와 공통 조건</summary>
+        <dl>
+          <div>
+            <dt>오류율을 읽는 기준</dt>
+            <dd>논문 수치는 Claude 3.5 Sonnet에 Self-Debug와 전문가 지식을 적용한 계산화학 분야 집계입니다. 모델 개발은 분류기 설정·학습·예측을 포함합니다. 팀의 첫 실패 3건은 읽기 전용 라벨 배열을 수정하다 발생했습니다.</dd>
+            <dd className="today-references"><Reference href={paper + "#S4.SS1"}>논문 Figure 3</Reference><Reference href={runLog}>팀 실행 기록 · 레포 권한 필요</Reference></dd>
+          </div>
+          <div>
+            <dt>비교 조건</dt>
+            <dd>같은 Luna 모델·추론 설정, ClinTox L2b 과제, 분할·채점기와 토큰·시간·재시도 예산을 사용합니다. 오류 복구, 학습 도달, 최종 점수와 비용을 기록합니다.</dd>
+          </div>
+        </dl>
+      </details>
+      <a className="index-primary" href="#today/comparison">두 하네스 자세히 비교 <ArrowRight size={16} aria-hidden="true" /></a>
+    </footer>
+  </div>;
+}
 
+function TodayComparison() {
+  const [comparison, setComparison] = useState<"candidates" | "baseline">("candidates");
+  return <div className="today-experiment">
+    <header className="today-heading">
+      <div className="today-context"><span>오늘 실험 · 상세 비교</span><span>GPT-6 Luna × ClinTox</span></div>
+      <h1 data-chapter-heading tabIndex={-1}>두 하네스의 복구 방식</h1>
+    </header>
     <section className="today-comparison" aria-labelledby="today-comparison-heading">
       <div className="today-comparison-heading">
         <h2 id="today-comparison-heading">{comparison === "candidates" ? "오늘 비교할 두 하네스" : "기존 CodeAct와의 차이"}</h2>
@@ -156,7 +196,6 @@ export function TodayExperiment({ chapter }: { chapter: string }) {
           </div>
         </dl>
       </details>
-      <a className="source today-review-link" href="#today/candidates">다른 후보와 선정 이유 <ArrowRight size={14} aria-hidden="true" /></a>
       <a className="index-primary today-runbook" href="#harness/runbook">실행 절차 보기 <ArrowRight size={16} aria-hidden="true" /></a>
     </footer>
   </div>;

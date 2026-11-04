@@ -248,46 +248,20 @@ function ResearchMap({chapter}: {chapter: string}) {
   </section>;
 }
 
-function ScenePreview({scene}: {scene: Scene}) {
-  return <div className={"scene-preview preview-" + scene.id} aria-hidden="true">
-    <span className="preview-index">{scene.number} / {scene.id === "errors" ? "FIGURE 03" : scene.tag}</span>
-    {scene.id === "errors" && <div className="preview-bars">{domains.map(domain =>
-      <div key={domain.code}>
-        <small>{domain.code}</small>
-        <span style={{height: Math.max(...domain.values.map(value => value ?? 0)) / 40 * 100 + "%"}} />
-      </div>
-    )}</div>}
-    {scene.id === "harness" && <div className="preview-loop"><span>INPUT</span><ArrowRight /><span>AGENT</span><ArrowRight /><span>EVAL</span></div>}
-    {scene.id === "hypothesis" && <div className="preview-loop"><span>목표</span><ArrowRight /><span>실행</span><ArrowRight /><span>진단·복구</span></div>}
-    {scene.id === "today" && <div className="preview-loop"><span>전처리</span><ArrowRight /><span>검증</span><ArrowRight /><span>학습</span></div>}
-    {scene.id === "map" && <div className="preview-timeline">{["2009", "2022", "2024", "2025"].map(year => <span key={year}><i />{year}</span>)}</div>}
-  </div>;
-}
-
-const todayScene = scenes[0];
-
 function ResearchIndex() {
   return <div className="research-index">
-    <div className="index-intro">
-      <span className="index-icon"><FlaskConical size={32} aria-hidden="true" /></span>
-      <h1>과학 에이전트<br /> 연구 노트</h1>
-      <p>실패가 집중되는 작업을 찾고, GPT-6 Luna와 ClinTox로 검증할 실험을 설계합니다.</p>
-      <div className="index-meta"><span><b>102</b> 과제</span><span><b>4</b> 연구 분야</span></div>
-      <div className="index-actions">
-        <a className="index-primary" href={sceneHref(todayScene)}>오늘 실험 보기 <ArrowRight size={16} aria-hidden="true" /></a>
-        <Source href={paper}>원 논문</Source>
-      </div>
-    </div>
-    <div className="scene-grid" aria-label="연구 주제">
-      {scenes.map(scene => <a className="scene-card" id={"scene-" + scene.id} key={scene.id} href={sceneHref(scene)}>
-        <ScenePreview scene={scene} />
-        <div className="scene-caption">
-          <span className="scene-signal">{scene.signal}</span>
-          <h2>{scene.title}</h2>
-          <span className="scene-open"><ArrowUpRight size={19} aria-hidden="true" /></span>
-        </div>
+    <header className="index-intro">
+      <h1 data-index-heading tabIndex={-1}>연구 노트 목차</h1>
+      <p>실험을 설계하고, 필요한 논문 근거를 확인합니다.</p>
+    </header>
+    <nav className="scene-list" aria-label="전체 연구 주제">
+      {scenes.map(scene => <a className="scene-row" id={"scene-" + scene.id} key={scene.id} href={sceneHref(scene)}>
+        <span className="scene-number">{scene.number}</span>
+        <div><h2>{scene.title}</h2><p>{scene.description}</p></div>
+        <ArrowRight size={20} aria-hidden="true" />
       </a>)}
-    </div>
+    </nav>
+    <Source href={paper}>ScienceAgentBench 원 논문</Source>
   </div>;
 }
 
@@ -310,7 +284,7 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
           <p>{scene.description}</p>
         </div>
       </header>}
-      {!isToday && scene.chapters.length > 1 && <nav className="chapter-nav" aria-label="주제의 장">
+      {scene.chapters.length > 1 && <nav className="chapter-nav" aria-label="주제의 장">
         {scene.chapters.map(([key, title]) => <a key={key} href={sceneHref(scene, key)} aria-current={key === chapterId ? "location" : undefined}>{title}</a>)}
       </nav>}
       <div className="case-content">
@@ -350,7 +324,7 @@ function App() {
     window.scrollTo({top: 0, behavior: "instant"});
     const focus = route
       ? document.querySelector<HTMLElement>("[data-chapter-heading]")
-      : document.getElementById("scene-" + (previous?.scene.id ?? ""));
+      : document.getElementById("scene-" + (previous?.scene.id ?? "")) ?? document.querySelector<HTMLElement>("[data-index-heading]");
     focus?.focus({preventScroll: true});
   }, [hash, route]);
 

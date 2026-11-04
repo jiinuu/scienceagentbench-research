@@ -39,6 +39,7 @@
 .trace-overview-row > span { white-space: nowrap; }
 .trace-overview-row svg, .trace-link svg { flex: none; }
 .trace-link { min-height: 44px; }
+.trace-overview > .trace-link { margin-right: 20px; }
 .trace-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .trace-page > .trace-link:first-child { margin-bottom: 4px; }
 .trace-context { font-size: 13px; font-weight: 700; margin-bottom: 3px; }

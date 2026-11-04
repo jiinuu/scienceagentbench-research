@@ -3,7 +3,7 @@ export const scenes = [
     id: "today", number: "01", tag: "TODAY’S EXPERIMENT", title: "오늘 실험",
     description: "GPT-6 Luna로 ClinTox 전처리에서 학습으로 넘어가는 구간을 검증합니다.",
     signal: "ClinTox · 하네스 2종",
-    chapters: [["plan", "실험 설계"], ["candidates", "다른 후보와 선정 이유"]],
+    chapters: [["plan", "실험 개요"], ["comparison", "두 하네스 비교"], ["candidates", "후보 선정 근거"]],
   },
   {
     id: "errors", number: "02", tag: "PAPER EVIDENCE", title: "분야별 오류 분석",
