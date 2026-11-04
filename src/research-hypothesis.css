@@ -190,10 +190,7 @@
 .hypothesis-references li + li { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
 
 .preview-hypothesis, .cover-hypothesis { background: #29465a; }
-#scene-hypothesis { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-#scene-hypothesis .scene-preview { min-height: 83px; }
-#scene-hypothesis .scene-caption { align-content: center; }
-#scene-hypothesis .preview-loop > span { font-family: inherit; }
+.preview-hypothesis .preview-loop > span { font-family: inherit; }
 
 @media (min-width: 1024px) and (max-height: 800px) {
   .case-stage:has(.cover-hypothesis) .case-cover { min-height: 50px; padding-block: 6px; }
@@ -208,7 +205,6 @@
   .hypothesis-node strong { font-size: 12px; }
 }
 @media (max-width: 480px) {
-  #scene-hypothesis { display: block; }
   .hypothesis-head { align-items: flex-start; flex-direction: column; }
   .hypothesis-node small { display: none; }
 }

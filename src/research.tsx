@@ -5,6 +5,7 @@ import { candidates, categories, domains, lunaDocs, original, paper, phases, pla
 import "./research.css";
 import { HarnessComparisonFlow } from "./harness-pipeline";
 import { HypothesisLab } from "./research-hypothesis";
+import { TodayExperiment } from "./research-today";
 import { FollowupMap } from "./research-followup-map";
 import { AbstractReading, DisciplineMap, LineageMap } from "./research-lineage-view";
 
@@ -286,11 +287,12 @@ function ScenePreview({scene}: {scene: Scene}) {
     {scene.id === "harness" && <div className="preview-loop"><span>INPUT</span><ArrowRight /><span>AGENT</span><ArrowRight /><span>EVAL</span></div>}
     {scene.id === "options" && <div className="preview-labels">{candidates.map(candidate => <span key={candidate.name}>{candidate.name}</span>)}</div>}
     {scene.id === "hypothesis" && <div className="preview-loop"><span>목표</span><ArrowRight /><span>실행</span><ArrowRight /><span>진단·복구</span></div>}
+    {scene.id === "today" && <div className="preview-loop"><span>전처리</span><ArrowRight /><span>검증</span><ArrowRight /><span>학습</span></div>}
     {scene.id === "map" && <div className="preview-timeline">{["2009", "2022", "2024", "2025"].map(year => <span key={year}><i />{year}</span>)}</div>}
   </div>;
 }
 
-const experimentScene = scenes[1];
+const todayScene = scenes[5];
 
 function ResearchIndex() {
   return <div className="research-index">
@@ -300,7 +302,7 @@ function ResearchIndex() {
       <p>실패가 집중되는 작업을 찾고, GPT-6 Luna와 ClinTox로 검증할 실험을 설계합니다.</p>
       <div className="index-meta"><span><b>102</b> 과제</span><span><b>4</b> 연구 분야</span></div>
       <div className="index-actions">
-        <a className="index-primary" href={sceneHref(experimentScene, "runbook")}>Luna × ClinTox 실행 절차 <ArrowRight size={16} aria-hidden="true" /></a>
+        <a className="index-primary" href={sceneHref(todayScene)}>오늘 실험 보기 <ArrowRight size={16} aria-hidden="true" /></a>
         <Source href={paper}>원 논문</Source>
       </div>
     </div>
@@ -335,9 +337,9 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
           <p>{scene.description}</p>
         </div>
       </header>}
-      <nav className="chapter-nav" aria-label="주제의 장">
+      {scene.chapters.length > 1 && <nav className="chapter-nav" aria-label="주제의 장">
         {scene.chapters.map(([key, title]) => <a key={key} href={sceneHref(scene, key)} aria-current={key === chapterId ? "location" : undefined}>{title}</a>)}
-      </nav>
+      </nav>}
       <div className="case-content">
         {!isHarnessComparison && <h2 className="sr-only" data-chapter-heading tabIndex={-1}>{chapter[1]}</h2>}
         {scene.id === "errors" && <ErrorAnalysis chapter={chapterId} />}
@@ -345,6 +347,7 @@ function ResearchCase({scene, chapter, detail}: {scene: Scene; chapter: readonly
         {scene.id === "options" && <Options key={chapterId} chapter={chapterId} />}
         {scene.id === "map" && <ResearchMap chapter={chapterId} />}
         {scene.id === "hypothesis" && <HypothesisLab chapter={chapterId} />}
+        {scene.id === "today" && <TodayExperiment />}
       </div>
     </div>
   </div>;

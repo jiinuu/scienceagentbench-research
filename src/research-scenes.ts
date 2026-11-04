@@ -29,6 +29,12 @@ export const scenes = [
     signal: "ClinTox 흐름 재생 · 검증 설계",
     chapters: [["workflow", "가설 흐름"], ["evaluation", "검증 설계"]],
   },
+  {
+    id: "today", number: "06", tag: "TODAY’S EXPERIMENT", title: "오늘 실험",
+    description: "GPT-6 Luna로 ClinTox 전처리에서 학습으로 넘어가는 구간을 검증합니다.",
+    signal: "ClinTox · 하네스 2종",
+    chapters: [["plan", "실험 설계"]],
+  },
 ] as const;
 
 export type Scene = (typeof scenes)[number];
