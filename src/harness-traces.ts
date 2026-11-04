@@ -35,8 +35,7 @@ type TraceStep = {
 export type HarnessTrace = {
   id: "direct" | "debug" | "agent";
   name: string;
-  takeaway: string;
-  loop?: string;
+  overview: readonly [string, string, string, string];
   papers: readonly SourceKey[];
   steps: readonly [TraceStep, TraceStep, TraceStep, TraceStep];
 };
@@ -53,7 +52,8 @@ const finalEvaluation: TraceStep = {
 
 export const harnessTraces: readonly HarnessTrace[] = [
   {
-    id: "direct", name: "Direct Prompting", takeaway: "코드를 한 번 생성해 제출합니다.",
+    id: "direct", name: "Direct Prompting",
+    overview: ["입력", "코드 1회 생성", "제출", "첫 실행·채점"],
     papers: ["paper", "prompts"],
     steps: [
       { label: "프롬프트 수신", summary: "과제·파일 경로·폴더 구조·미리보기를 읽습니다.",
@@ -74,11 +74,12 @@ export const harnessTraces: readonly HarnessTrace[] = [
         output: "평가할 Python 파일 한 개.",
         code: "use_self_debug=False이면 solve_task()가 시험 실행 루프를 건너뜁니다.",
         sources: ["loop", "paper"] },
-      finalEvaluation,
+      {...finalEvaluation, label: "제출 후 첫 실행"},
     ],
   },
   {
-    id: "debug", name: "Self-Debug", takeaway: "시험 실행이 실패하면 코드를 최대 10회 수정합니다.",
+    id: "debug", name: "Self-Debug",
+    overview: ["입력", "시험·수정 ↺", "제출", "채점"],
     papers: ["selfDebug", "paper", "prompts"],
     steps: [
       { label: "프롬프트 수신", summary: "공통 입력에 실행 오류를 받아 고치라는 지시가 추가됩니다.",
@@ -103,8 +104,8 @@ export const harnessTraces: readonly HarnessTrace[] = [
     ],
   },
   {
-    id: "agent", name: "OpenHands CodeAct", takeaway: "에이전트가 도구로 파일을 읽고 코드를 실행·수정합니다.",
-    loop: "도구 행동 → 관찰 기록 → 다음 행동 선택",
+    id: "agent", name: "OpenHands CodeAct",
+    overview: ["입력", "도구·관찰 ↺", "제출", "채점"],
     papers: ["codeAct", "openHands", "paper"],
     steps: [
       { label: "프롬프트 + 작업 공간", summary: "과제와 경로를 받고, 도구로 파일을 직접 조사할 수 있습니다.",
@@ -112,8 +113,8 @@ export const harnessTraces: readonly HarnessTrace[] = [
         process: "첫 모델 호출에는 과제와 데이터 미리보기가 들어갑니다. 전체 CSV는 에이전트가 파일 도구로 읽을 수 있으며 자동으로 프롬프트에 들어가는 것은 아닙니다.",
         output: "파일 읽기, 편집, 실행 등 첫 도구 행동.",
         code: "논문의 H.3은 프로그램과 예측 결과의 작업 공간 경로를 지정합니다. 논문 실험은 CodeActAgent v1.9를 사용했습니다.",
-        sources: ["prompts", "paper"] },
-      { label: "행동 → 관찰", summary: "셸·Python 등으로 조사하고 실행 결과를 다음 결정에 씁니다.",
+        sources: ["task", "prompts", "paper"] },
+      { label: "도구 관찰과 수정", summary: "셸·Python 등으로 조사하고 실행 결과를 다음 결정에 씁니다.",
         input: "과제와 누적된 행동·관찰. 예를 들어 CSV 헤더나 RDKit 파싱 오류.",
         process: "모델이 다음 행동을 고르고, 런타임이 실행해 관찰을 남깁니다. 에이전트는 전체 스크립트를 다시 쓰거나 일부 함수만 수정할 수 있습니다.",
         output: "작업 공간에 갱신된 파일과 도구 실행 기록.",
