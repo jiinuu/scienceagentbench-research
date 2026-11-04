@@ -16,7 +16,7 @@
 .today-context > :first-child { color: var(--accent-dark); }
 .today-heading h1 {
   margin-top: 8px;
-  font-size: clamp(32px, 4vw, 53px);
+  font-size: clamp(30px, 3.1vw, 44px);
   text-wrap: balance;
 }
 .today-columns {
@@ -39,7 +39,7 @@
   padding-block: 19px 22px;
 }
 .today-comparison > h2 { margin-bottom: 13px; font-size: 16px; color: var(--muted); }
-.today-comparison h3 { font-size: clamp(21px, 2vw, 27px); }
+
 .today-flow {
   display: flex;
   flex-wrap: wrap;
@@ -94,4 +94,34 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .today-details summary svg { transition: none; }
+}
+
+.today-table-wrap { overflow-x: auto; }
+.today-table { min-width: 660px; }
+.today-table th, .today-table td { padding: 10px 14px; }
+.today-table thead th { background: transparent; vertical-align: bottom; }
+.today-table th:first-child { width: 112px; padding-left: 0; }
+.today-table tr > :nth-child(2) { border-left: 2px solid var(--accent); background: #005dad05; }
+.today-table tr > :nth-child(3) { border-left: 1px solid var(--line); }
+.today-harness-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink); font-size: clamp(20px, 1.9vw, 26px); line-height: 1.25; }
+.today-recommended { padding: 2px 6px; border-radius: 4px; background: var(--tint); color: var(--accent-dark); font-size: 12px; white-space: nowrap; }
+.today-venue { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; }
+.today-table tbody th { font-weight: 700; }
+.today-table td strong { display: block; color: var(--ink); font-size: 14px; font-weight: 700; }
+.today-table td p { font-size: 14px; line-height: 1.55; margin-top: 3px; }
+.today-table .today-flow { margin: 0 0 3px; font-size: 13px; gap: 3px 6px; }
+.today-table .today-flow li { gap: 6px; }
+.today-table .today-flow svg { width: 12px; }
+.today-table .today-references { gap: 0 16px; }
+.today-table .today-references .source { min-height: 28px; }
+@media (min-width: 1024px) and (max-height: 800px) {
+  .today-experiment { padding: 16px 20px; }
+  .today-heading h1 { font-size: 36px; }
+  .today-evidence { margin-block: 16px; }
+  .today-evidence h2 { font-size: 23px; }
+  .today-evidence p { font-size: 14px; }
+  .today-comparison { padding-block: 12px 0; }
+  .today-comparison > h2 { margin-bottom: 4px; }
+  .today-table th, .today-table td { padding-block: 6px; }
+  .today-footer { margin-top: 8px; }
 }
