@@ -52,7 +52,7 @@ const papers = {
 };
 
 const captions = {
-  methods: "DatawiseAgent 실제 실행 한 건 · Level 3 · low · standard",
+  methods: "한 실행의 원본 기록과 그 기록을 활용하는 분석 방법",
   papers: "다섯 연구가 남긴 증거와 Luna 기록에 적용할 지점",
   checks: "기존 ClinTox 기록과 합성 자료로 검증한 결과",
 };
