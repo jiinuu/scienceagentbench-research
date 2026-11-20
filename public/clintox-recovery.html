@@ -1997,8 +1997,8 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;/li&gt;
           &lt;li&gt;
             &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;2번 근거 · 복구 과정&lt;/span&gt;
-              &lt;strong&gt;복구 기록 2건에서 오류 전달·수정·재검증을 확인했습니다&lt;/strong&gt;
+              &lt;span class=&quot;hd-question-topic&quot;&gt;2번 근거 · 변환 전후&lt;/span&gt;
+              &lt;strong&gt;대표 1회차의 Ipc 값이 float32 변환 뒤 무한대로 바뀌었습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
           &lt;li&gt;
@@ -2160,49 +2160,88 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;/div&gt;
       &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
         &lt;p&gt;1회차는 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 원인으로 확인됐습니다. &lt;strong&gt;같은 메시지가 나온 2·3·5회차의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/strong&gt;&lt;/p&gt;
-        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;recovery&quot;&gt;다음 · 복구 기록 읽기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;recovery&quot;&gt;다음 · Ipc 변환 전후 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
       &lt;/div&gt;
     &lt;/section&gt;
     &lt;section id=&quot;hd-answer-recovery&quot; class=&quot;hd-answer&quot; data-answer=&quot;recovery&quot; aria-labelledby=&quot;hd-recovery-heading&quot; hidden&gt;
-      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 2번&lt;/b&gt; 두 복구 사례에서 오류 위치와 재검증 결과를 함께 남긴 방식은 &lt;code&gt;Ipc&lt;/code&gt;의 변환 전후를 비교할 때도 쓸 수 있습니다.&lt;/p&gt;
-      &lt;h3 id=&quot;hd-recovery-heading&quot;&gt;RDKit 인자와 병렬 경로 오류가 각각 복구됐습니다&lt;/h3&gt;
-      &lt;p class=&quot;hd-context&quot;&gt;DatawiseAgent · Level 3 · 5번째 반복 두 건&lt;/p&gt;
-      &lt;div class=&quot;hd-stage-picker&quot; role=&quot;group&quot; aria-label=&quot;두 복구 기록에서 함께 볼 단계&quot; style=&quot;--hd-stage:0&quot;&gt;
-        &lt;button type=&quot;button&quot; data-stage=&quot;0&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;true&quot;&gt;오류 발생&lt;/button&gt;
-        &lt;button type=&quot;button&quot; data-stage=&quot;1&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;피드백 전달&lt;/button&gt;
-        &lt;button type=&quot;button&quot; data-stage=&quot;2&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;코드 수정&lt;/button&gt;
-        &lt;button type=&quot;button&quot; data-stage=&quot;3&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;재검증&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;figure class=&quot;hd-recovery-figure&quot; aria-label=&quot;두 오류의 발생, 피드백, 수정 및 최종 채점&quot;&gt;
-        &lt;div class=&quot;hd-case&quot;&gt;
-          &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;standard&lt;/strong&gt;&lt;span&gt;r05-i39&lt;/span&gt;&lt;/div&gt;
-          &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;standard 복구 경로&quot;&gt;
-            &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 4&lt;/span&gt;&lt;strong&gt;RDKit 지문 생성 인자 오류&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 5&lt;/span&gt;&lt;strong&gt;&lt;code&gt;ArgumentError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;지문 생성 후 배열에 복사&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8997&lt;/strong&gt;&lt;/li&gt;
-          &lt;/ol&gt;
+      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 2번&lt;/b&gt; &lt;code&gt;Ipc&lt;/code&gt;의 &lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/p&gt;
+      &lt;h3 id=&quot;hd-recovery-heading&quot;&gt;대표 1회차에서 &lt;code&gt;Ipc&lt;/code&gt; 값 하나가 &lt;code&gt;float32&lt;/code&gt; 변환 뒤 무한대로 바뀌었습니다&lt;/h3&gt;
+      &lt;p class=&quot;hd-context&quot;&gt;Baseline · Level 1 · low · standard · &lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;/p&gt;
+      &lt;div class=&quot;hd-ipc-walk&quot;&gt;
+        &lt;div class=&quot;hd-ipc-question&quot;&gt;
+          &lt;h4&gt;코드에서 &lt;code&gt;Ipc&lt;/code&gt;는 어디에 쓰였나요?&lt;/h4&gt;
+          &lt;p&gt;44행은 &lt;code&gt;Ipc&lt;/code&gt;가 포함된 RDKit 함수 목록을 가져옵니다. 61행에서 함수를 호출해 값을 계산하고, 62행에서 그 값을 &lt;code&gt;desc&lt;/code&gt;에 넣습니다.&lt;/p&gt;
+          &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;Ipc를 계산해 학습 특징에 넣는 원본 코드&quot;&gt;
+            &lt;div&gt;&lt;span&gt;44행 · 목록&lt;/span&gt;&lt;code&gt;fn for name, fn in Descriptors.descList&lt;/code&gt;&lt;/div&gt;
+            &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;61행 · Ipc 계산&lt;/span&gt;&lt;code&gt;value = float(fn(mol))&lt;/code&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;span&gt;62행 · 저장&lt;/span&gt;&lt;code&gt;desc.append(value if np.isfinite(value) else np.nan)&lt;/code&gt;&lt;/div&gt;
+          &lt;/div&gt;
         &lt;/div&gt;
-        &lt;div class=&quot;hd-case&quot;&gt;
-          &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;pro&lt;/strong&gt;&lt;span&gt;r05-i40&lt;/span&gt;&lt;/div&gt;
-          &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;pro 복구 경로&quot;&gt;
-            &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 3&lt;/span&gt;&lt;strong&gt;병렬 검증 경로 인코딩 오류&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 4&lt;/span&gt;&lt;strong&gt;&lt;code&gt;UnicodeEncodeError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;교차 검증을 단일 작업으로 변경&lt;/strong&gt;&lt;/li&gt;
-            &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8959&lt;/strong&gt;&lt;/li&gt;
-          &lt;/ol&gt;
+        &lt;div class=&quot;hd-ipc-question&quot;&gt;
+          &lt;h4&gt;유한한 값이 왜 무한대로 바뀌었나요?&lt;/h4&gt;
+          &lt;p&gt;이 값은 62행의 유한값 검사를 통과합니다. 76행에서는 최대 약 3.40 × 10&lt;sup&gt;38&lt;/sup&gt;까지 표현할 수 있는 &lt;code&gt;float32&lt;/code&gt;로 바꿉니다.&lt;/p&gt;
+          &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;float32로 변환하는 원본 코드&quot;&gt;
+            &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;76행 · 변환&lt;/span&gt;&lt;code&gt;return np.asarray(rows, dtype=np.float32)&lt;/code&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-ipc-values&quot; role=&quot;group&quot; aria-label=&quot;대표 1회차의 Ipc 변환 전후 값&quot;&gt;
+            &lt;div&gt;&lt;span&gt;변환 전 · 유한값&lt;/span&gt;&lt;strong&gt;약 7.18 × 10&lt;sup&gt;39&lt;/sup&gt;&lt;/strong&gt;&lt;/div&gt;
+            &lt;span class=&quot;hd-ipc-arrow&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;
+            &lt;div class=&quot;hd-ipc-overflow&quot;&gt;&lt;span&gt;변환 후 · 무한대&lt;/span&gt;&lt;strong&gt;&lt;code&gt;inf&lt;/code&gt;&lt;/strong&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;p class=&quot;hd-context&quot;&gt;저장된 학습·검증 입력 1,335행에서 &lt;code&gt;Ipc&lt;/code&gt; 값을 다시 계산해, 학습행 1건에서 이 변화를 확인했습니다.&lt;/p&gt;
         &lt;/div&gt;
-      &lt;/figure&gt;
-      &lt;div id=&quot;hd-stage-proof&quot; class=&quot;hd-stage-proof&quot; aria-live=&quot;polite&quot;&gt;
-        &lt;p data-stage-detail=&quot;0&quot;&gt;&lt;strong&gt;오류 위치&lt;/strong&gt; standard는 RDKit 함수 호출에서, pro는 병렬 작업의 임시 경로를 등록할 때 멈췄습니다.&lt;/p&gt;
-        &lt;p data-stage-detail=&quot;1&quot; hidden&gt;&lt;strong&gt;요청 기록&lt;/strong&gt; 두 사례 모두 모델 수정 요청의 오류 항목에 원래 예외가 실제로 들어갔습니다.&lt;/p&gt;
-        &lt;p data-stage-detail=&quot;2&quot; hidden&gt;&lt;strong&gt;확인된 변경&lt;/strong&gt; standard는 분자 지문 생성과 배열 복사를 나눴고, pro는 교차 검증을 단일 작업으로 실행했습니다.&lt;/p&gt;
-        &lt;p data-stage-detail=&quot;3&quot; hidden&gt;&lt;strong&gt;실제 판정&lt;/strong&gt; standard는 호출 6, pro는 호출 5에서 정리한 코드를 재실행했습니다. 두 실행의 최종 Macro ROC-AUC는 이 배치의 기준 0.77을 넘었습니다.&lt;/p&gt;
+        &lt;div class=&quot;hd-ipc-question&quot;&gt;
+          &lt;h4&gt;학습은 어디에서 멈췄나요?&lt;/h4&gt;
+          &lt;p&gt;변환 뒤 생긴 &lt;code&gt;inf&lt;/code&gt;가 학습 입력에 들어가, 124행의 &lt;code&gt;model.fit(X, y)&lt;/code&gt;에서 입력 검사 중 &lt;code&gt;ValueError&lt;/code&gt;가 발생했습니다.&lt;/p&gt;
+          &lt;details class=&quot;hd-detail hd-ipc-extra&quot; name=&quot;hd-ipc-context&quot;&gt;
+            &lt;summary&gt;같은 62행에 적용한 부분 수정 보기&lt;/summary&gt;
+            &lt;p&gt;62행에 &lt;code&gt;Ipc&lt;/code&gt;의 범위 검사를 추가했습니다. &lt;code&gt;float32&lt;/code&gt; 범위를 넘는 유한값은 변환 전에 결측값으로 처리했습니다.&lt;/p&gt;
+            &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;부분 수정 실행에서 바뀐 코드&quot;&gt;
+              &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;62행 · 수정&lt;/span&gt;&lt;code&gt;desc.append(np.nan if fn.__name__ == &#x27;Ipc&#x27; and np.isfinite(value) and (abs(value) &amp;gt; np.finfo(np.float32).max) else value if np.isfinite(value) else np.nan)&lt;/code&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
-        &lt;p&gt;&lt;strong&gt;&lt;code&gt;Ipc&lt;/code&gt;의 변환 전후 값 범위와 학습 입력 검사 결과를 함께 남깁니다.&lt;/strong&gt; 대표 사례와 원인이 같은 실행은 두 대응을 다시 비교할 후보가 됩니다.&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;2·3·5회차의 코드에서 &lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우, 변환 전 최대 절댓값·변환 뒤 &lt;code&gt;inf&lt;/code&gt; 개수·학습 입력 검사 결과를 남깁니다.&lt;/strong&gt; 같은 범위 초과가 확인된 실행을 다음 비교에 넘깁니다.&lt;/p&gt;
         &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot;&gt;다음 · 두 대응 비교 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
       &lt;/div&gt;
+      &lt;details class=&quot;hd-detail hd-other-recoveries&quot; name=&quot;hd-ipc-context&quot;&gt;
+        &lt;summary&gt;참고 · 다른 오류를 복구한 두 사례&lt;/summary&gt;
+        &lt;p class=&quot;hd-context&quot;&gt;DatawiseAgent · Level 3 · 5번째 반복 두 건&lt;/p&gt;
+        &lt;div class=&quot;hd-stage-picker&quot; role=&quot;group&quot; aria-label=&quot;두 복구 기록에서 함께 볼 단계&quot; style=&quot;--hd-stage:0&quot;&gt;
+          &lt;button type=&quot;button&quot; data-stage=&quot;0&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;true&quot;&gt;오류 발생&lt;/button&gt;
+          &lt;button type=&quot;button&quot; data-stage=&quot;1&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;피드백 전달&lt;/button&gt;
+          &lt;button type=&quot;button&quot; data-stage=&quot;2&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;코드 수정&lt;/button&gt;
+          &lt;button type=&quot;button&quot; data-stage=&quot;3&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;재검증&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;figure class=&quot;hd-recovery-figure&quot; aria-label=&quot;두 오류의 발생, 피드백, 수정 및 최종 채점&quot;&gt;
+          &lt;div class=&quot;hd-case&quot;&gt;
+            &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;standard&lt;/strong&gt;&lt;span&gt;r05-i39&lt;/span&gt;&lt;/div&gt;
+            &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;standard 복구 경로&quot;&gt;
+              &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 4&lt;/span&gt;&lt;strong&gt;RDKit 지문 생성 인자 오류&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 5&lt;/span&gt;&lt;strong&gt;&lt;code&gt;ArgumentError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;지문 생성 후 배열에 복사&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8997&lt;/strong&gt;&lt;/li&gt;
+            &lt;/ol&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-case&quot;&gt;
+            &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;pro&lt;/strong&gt;&lt;span&gt;r05-i40&lt;/span&gt;&lt;/div&gt;
+            &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;pro 복구 경로&quot;&gt;
+              &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 3&lt;/span&gt;&lt;strong&gt;병렬 검증 경로 인코딩 오류&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 4&lt;/span&gt;&lt;strong&gt;&lt;code&gt;UnicodeEncodeError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;교차 검증을 단일 작업으로 변경&lt;/strong&gt;&lt;/li&gt;
+              &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8959&lt;/strong&gt;&lt;/li&gt;
+            &lt;/ol&gt;
+          &lt;/div&gt;
+        &lt;/figure&gt;
+        &lt;div id=&quot;hd-stage-proof&quot; class=&quot;hd-stage-proof&quot; aria-live=&quot;polite&quot;&gt;
+          &lt;p data-stage-detail=&quot;0&quot;&gt;&lt;strong&gt;오류 위치&lt;/strong&gt; standard는 RDKit 함수 호출에서, pro는 병렬 작업의 임시 경로를 등록할 때 멈췄습니다.&lt;/p&gt;
+          &lt;p data-stage-detail=&quot;1&quot; hidden&gt;&lt;strong&gt;요청 기록&lt;/strong&gt; 두 사례 모두 모델 수정 요청의 오류 항목에 원래 예외가 실제로 들어갔습니다.&lt;/p&gt;
+          &lt;p data-stage-detail=&quot;2&quot; hidden&gt;&lt;strong&gt;확인된 변경&lt;/strong&gt; standard는 분자 지문 생성과 배열 복사를 나눴고, pro는 교차 검증을 단일 작업으로 실행했습니다.&lt;/p&gt;
+          &lt;p data-stage-detail=&quot;3&quot; hidden&gt;&lt;strong&gt;실제 판정&lt;/strong&gt; standard는 호출 6, pro는 호출 5에서 정리한 코드를 재실행했습니다. 두 실행의 최종 Macro ROC-AUC는 이 배치의 기준 0.77을 넘었습니다.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/details&gt;
     &lt;/section&gt;
     &lt;span class=&quot;hd-sr&quot; aria-live=&quot;polite&quot; id=&quot;hd-status&quot;&gt;&lt;/span&gt;
   &lt;/div&gt;
@@ -2354,6 +2393,24 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision :is(.hd-branch-opening,.hd-next-action):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
 #clintox-harness-decision .hd-branch-close p { flex: 1 1 32rem; line-height: 1.55; }
 #clintox-harness-decision .hd-branch-close .hd-action { min-height: 44px; }
+#clintox-harness-decision .hd-ipc-walk { max-width: 880px; }
+#clintox-harness-decision .hd-ipc-question { margin-top: 13px; }
+#clintox-harness-decision .hd-ipc-question h4 { margin: 0 0 4px; font-size: 15px; }
+#clintox-harness-decision .hd-ipc-question p { line-height: 1.55; }
+#clintox-harness-decision .hd-ipc-code { margin-block: 6px; border: 1px solid var(--hd-rule); border-radius: 5px; background: var(--hd-wash); }
+#clintox-harness-decision .hd-ipc-code &gt; div { display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 7px; align-items: baseline; padding: 5px 8px; }
+#clintox-harness-decision .hd-ipc-code &gt; div + div { border-top: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-ipc-code &gt; div &gt; span { color: var(--hd-muted); font-size: 12px; }
+#clintox-harness-decision .hd-ipc-code &gt; div &gt; code { padding: 0; background: transparent; border: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#clintox-harness-decision .hd-ipc-code .hd-ipc-code-mark { border-inline-start: 2px solid var(--hd-line); background: var(--hd-select); }
+#clintox-harness-decision .hd-ipc-values { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; max-width: 420px; margin-block: 6px; }
+#clintox-harness-decision .hd-ipc-values &gt; div { padding: 5px 9px; border: 1px solid var(--hd-rule); border-radius: 5px; background: var(--hd-wash); }
+#clintox-harness-decision .hd-ipc-values &gt; div &gt; span { display: block; font-size: 12px; color: var(--hd-muted); }
+#clintox-harness-decision .hd-ipc-values strong { display: block; margin-top: 1px; font-size: 17px; font-variant-numeric: tabular-nums; }
+#clintox-harness-decision .hd-ipc-values .hd-ipc-overflow { background: var(--hd-error-bg); color: var(--hd-error-fg); }
+#clintox-harness-decision .hd-ipc-arrow { color: var(--hd-muted); }
+#clintox-harness-decision .hd-ipc-extra &gt; summary, #clintox-harness-decision .hd-other-recoveries &gt; summary { cursor: pointer; }
+#clintox-harness-decision .hd-other-recoveries[open] { padding-bottom: 6px; }
 #clintox-harness-decision .hd-proposed { color: var(--hd-blue); font-size: 12px; font-weight: 650; }
 #clintox-harness-decision .hd-action { margin-top: 8px; padding: 5px 9px; min-height: 34px; color: var(--hd-blue); border: 1px solid var(--hd-line); border-radius: 5px; background: var(--hd-select); }
 #clintox-harness-decision .hd-next .hd-action { margin-top: 0; }
