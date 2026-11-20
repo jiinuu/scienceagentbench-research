@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="trace-matrix-theme">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,7 +32,6 @@
     header { margin-bottom: 12px; }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -.055em; }
-    .condition { margin-top: 6px; color: var(--muted); }
     .view-nav { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
     .view-nav a { padding: 8px 12px; border-radius: 5px; color: var(--muted); font-weight: 650; text-decoration: none; white-space: nowrap; }
     .view-nav a[aria-current] { color: var(--paper); background: var(--blue); }
@@ -57,7 +56,6 @@
     .tool-link[aria-current] { box-shadow: inset 2px 0 var(--blue); }
     .matrix td.is-stage { background: #f6f9fc; }
     .matrix .matrix-items { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
-    .matrix .matrix-empty { display: block; text-align: center; color: #7990a3; font-size: 11px; }
     code { font: .92em ui-monospace, Consolas, monospace; }
     .stage {
       position: relative; display: block; min-height: 65px; margin-bottom: 3px; padding: 4px 8px;
@@ -101,7 +99,6 @@
     .matrix-key span:nth-child(2)::before { background: #edf1f6; }
     .matrix-key span:nth-child(3)::before { border: 1px dashed #ac946f; background: #fff9ef; }
     .evidence { margin-top: 8px; padding: 7px 14px; border: 1px solid #b9cfe3; border-radius: 8px; background: #f7fbff; }
-    .evidence dl { grid-template-columns: 1fr .96fr 1.24fr; }
     .evidence-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
     .capture-status { color: var(--blue); font-size: 11px; font-weight: 700; }
     .capture-status[data-state="planned"] { color: var(--sand); }
@@ -143,7 +140,6 @@
     .analysis dl { grid-template-columns: 1fr 1fr; }
     .analysis dt { color: var(--blue); font-size: 12px; }
     .analysis dd { min-height: 0; font-size: 14px; line-height: 1.58; word-break: keep-all; }
-    .analysis .note { padding: 9px 11px; border-left: 3px solid #88a9bf; background: #f3f7fa; font-size: 13px; word-break: keep-all; }
     .analysis-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; font-size: 13px; }
     .advance { padding: 7px 11px; border: 1px solid #b9cfe3; border-radius: 6px; background: #f7fbff; font-weight: 650; text-decoration: none; }
     .advance:hover { background: var(--blue-bg); }
@@ -170,7 +166,7 @@
       .board-header { align-items: flex-start; }
       .matrix { --label: 146px; }
       .matrix .rail { position: sticky; left: 0; z-index: 2; background: var(--paper); }
-      dl, .study-grid, .analysis dl, .evidence dl, .cases { grid-template-columns: 1fr; gap: 8px; }
+      dl, .study-grid, .analysis dl, .cases { grid-template-columns: 1fr; gap: 8px; }
       dl div + div { border-left: 0; padding-left: 0; }
       dd { min-height: 0; }
       .study-list { grid-template-columns: 1fr 1fr; }
@@ -181,74 +177,219 @@
       .paper-layer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .paper-layer > div { grid-column: 1 / -1; }
     }
+
+    /* Trace matrix theme */
+    :root.trace-matrix-theme {
+      --ink: #18231e;
+      --muted: #4e5a50;
+      --line: #ced4c9;
+      --paper: #faf9f2;
+      --blue: #245943;
+      --blue-bg: #e6efe5;
+      --label: 174px;
+      --canvas: #15201e;
+      --canvas-ink: #f0f4ed;
+      --canvas-muted: #b1c2b6;
+      --canvas-line: #34463e;
+      --mint: #bce9cb;
+      --amber: #f4d59a;
+    }
+    .trace-matrix-theme body {
+      background-color: #f4f2e9;
+      background-image: linear-gradient(#52605212 1px, transparent 1px), linear-gradient(90deg, #52605212 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .reference-preview {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 10px 18px;
+      max-width: 1480px;
+      padding: 20px 23px 8px;
+    }
+    .reference-preview header { grid-column: 2; grid-row: 1; margin: 0; }
+    .reference-preview h1 { font-size: clamp(25px, 2.7vw, 35px); font-weight: 760; letter-spacing: -.064em; }
+    .reference-preview [data-view-panel] { grid-column: 2; grid-row: 2; min-width: 0; }
+    .reference-preview footer { grid-column: 2; grid-row: 3; margin: 0; }
+    .reference-preview .view-nav {
+      grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 14px;
+      display: grid; align-content: start; gap: 4px; margin-top: 10px;
+      padding: 4px 0 4px 8px; border: 0; border-left: 1px solid #879487;
+      border-radius: 0; background: transparent;
+    }
+    .reference-preview .view-nav a {
+      position: relative; padding: 7px 5px; border-radius: 4px; color: #4f5b51;
+      font-size: 12px; white-space: normal;
+    }
+    .reference-preview .view-nav a:hover { background: #e6e9df; }
+    .reference-preview .view-nav a[aria-current] { color: #1d4e38; background: #e1ebdf; }
+    .reference-preview .view-nav a[aria-current]::before {
+      position: absolute; inset: 5px auto 5px -10px; width: 3px; border-radius: 2px; background: #376c51; content: "";
+    }
+    .reference-preview .board { border-radius: 13px; }
+    .reference-preview .overview-board {
+      padding: 13px 14px; border-color: #283a32; border-radius: 15px;
+      color: var(--canvas-ink); background: var(--canvas);
+      box-shadow: 0 8px 18px #182b2322, inset 0 1px #ffffff0e;
+    }
+    .overview-board .board-header { gap: 5px 10px; margin-bottom: 7px; }
+    .overview-board .coverage-summary, .overview-board .matrix-key { color: var(--canvas-muted); }
+    .overview-board .coverage-summary strong { color: #d8e9dc; font-size: 11px; }
+    .overview-board .matrix-key span::before { background: #618e73; }
+    .overview-board .matrix-key span:nth-child(2)::before { background: #768b92; }
+    .overview-board .matrix-key span:nth-child(3)::before { background: #3a3020; border-color: #d2a667; }
+    .overview-board .advance { padding: 6px 9px; color: var(--mint); background: #243731; border-color: #52685c; font-size: 12px; }
+    .overview-board .advance:hover { background: #2e473b; }
+    .overview-board .matrix { min-width: 934px; }
+    .overview-board .matrix th, .overview-board .matrix td { padding-block: 3px; }
+    .matrix-scroll-note { display: none; margin: 3px 0 0; color: var(--canvas-muted); font-size: 11px; }
+    .overview-board .matrix tbody tr { border-color: var(--canvas-line); }
+    .overview-board .rail small, .overview-board .tool-link small { color: var(--canvas-muted); }
+    .overview-board .tool-link { color: #ecf3eb; }
+    .overview-board .tool-link:hover, .overview-board .tool-link.is-source, .overview-board .tool-link[aria-current] {
+      color: var(--mint); background: #2b4438; box-shadow: inset 2px 0 #79ab8b;
+    }
+    .overview-board .matrix td.is-stage, .overview-board tr.is-selected-tool td { background: #1b2923; }
+    .overview-board .stage {
+      min-height: 60px; border-color: #4b5c52; color: var(--canvas-ink); background: #202e28;
+    }
+    .overview-board .stage small, .overview-board .stage span { color: var(--canvas-muted); }
+    .overview-board .stage.response { background: #263435; }
+    .overview-board .stage.error { background: #3f2c28; border-color: #77534a; }
+    .overview-board .stage.error span { color: #ffd2bf; }
+    .overview-board .stage.recovery { background: #283c31; }
+    .overview-board .stage.recovery span { color: #c2e2c9; }
+    .overview-board .stage.is-active { border-color: var(--mint); box-shadow: inset 0 0 0 1px #91c6a772; }
+    .overview-board .matrix th:not(:last-child) .stage::after { color: #a3baad; }
+    .overview-board a:focus-visible, .overview-board .matrix-scroll:focus-visible { outline-color: var(--mint); }
+    .overview-board .capture-link, .overview-board .tool-coverage,
+    .overview-board tr[data-tool-row="harness"] .capture-link[data-state="saved"],
+    .overview-board tr[data-tool-row="worker"] .capture-link[data-state="saved"] {
+      border-color: #405a4b; background: #294032; color: #d8f2df;
+    }
+    .overview-board .capture-link[data-state="reference"], .overview-board tr[data-role="replay"] .tool-coverage {
+      border-color: #4c6066; background: #2c3c40; color: #dbe7e8;
+    }
+    .overview-board .capture-link[data-state="planned"], .overview-board .tool-coverage[data-state="planned"],
+    .overview-board tr[data-role="synthetic"] .tool-coverage, .overview-board tr[data-role="candidate"] .tool-coverage {
+      border-style: dashed; border-color: #b29462; background: #382e21; color: var(--amber);
+    }
+    .overview-board .capture-link:hover, .overview-board .tool-coverage:hover { border-color: #bdcebe; }
+    .overview-board .capture-link[aria-current], .overview-board tr.is-selected-tool .tool-coverage {
+      border-style: solid; border-color: #bde5c8; box-shadow: inset 1px 0 #bde5c8;
+    }
+    .reference-preview .evidence { padding: 9px 14px 6px; background: #fcfaf3; border-color: #bccabc; }
+    .reference-preview .evidence code { color: #456653; }
+    .evidence-brief {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: center; gap: 9px 18px; font-size: 13px; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .evidence-brief .evidence-title { margin-bottom: 2px; }
+    .evidence-origin { padding-left: 14px; border-left: 1px solid #d6dfd0; color: var(--muted); }
+    .proof-detail { font-size: 13px; }
+    .proof-detail summary {
+      width: fit-content; min-height: 28px; padding: 4px 5px 4px 0;
+      color: var(--blue); font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .proof-detail summary:hover { text-decoration: underline; }
+    .proof-detail summary:focus-visible { outline: 2px solid #3c7657; outline-offset: 2px; }
+    .proof-detail[open] > p { margin: 2px 0 5px; color: var(--muted); }
+    .reference-preview .paper-layer { grid-template-columns: 144px repeat(5, minmax(0, 1fr)); }
+    .reference-preview .paper-layer a { background: #faf9f1; }
+    .reference-preview .paper-layer a:hover { border-color: #729581; }
+    .reference-preview .choice, .reference-preview .advance { transition: background-color 140ms ease; }
+    @media (max-width: 1104px) {
+      .overview-board .matrix { --label: 152px; }
+      .overview-board .matrix .rail { position: sticky; left: 0; z-index: 2; background: var(--canvas); }
+      .matrix-scroll-note { display: block; }
+    }
+    @media (max-width: 780px) {
+      .reference-preview { display: block; padding: 16px 12px 10px; }
+      .reference-preview .view-nav {
+        position: static; display: flex; flex-wrap: wrap; width: auto; margin: 10px 0 8px; padding: 0;
+        border-left: 0; border-bottom: 1px solid #879487;
+      }
+      .reference-preview .view-nav a { padding: 7px; }
+      .reference-preview .view-nav a[aria-current]::before { inset: auto 5px -1px; width: auto; height: 2px; }
+      .evidence-brief { grid-template-columns: 1fr; }
+      .evidence-origin { padding: 0; border: 0; }
+      .reference-preview .paper-layer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .reference-preview footer { margin-top: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reference-preview .choice, .reference-preview .advance { transition: none; } }
   </style>
 </head>
 <body>
-  <main>
+  <main class="reference-preview">
     <header>
-      <div>
-        <h1>ClinTox 트레이스 연결도</h1>
-        <p class="condition" id="view-caption">실제 도구에서 원본 기록을 따라가고, 논문 방법으로 분석합니다.</p>
-      </div>
-      <nav class="view-nav" aria-label="트레이스 리서치">
-        <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
-        <a href="#papers" data-view="papers">2. 논문 방법</a>
-        <a href="#checks" data-view="checks">3. 검증 결과</a>
-      </nav>
+      <h1>ClinTox 트레이스 연결도</h1>
     </header>
+    <nav class="view-nav" aria-label="트레이스 리서치">
+      <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
+      <a href="#papers" data-view="papers">2. 논문 방법</a>
+      <a href="#checks" data-view="checks">3. 검증 결과</a>
+    </nav>
     <div data-view-panel="methods">
       <section class="board overview-board" aria-labelledby="coverage-title">
         <div class="board-header">
           <div class="overview-heading">
-            <h2 id="coverage-title">도구별로 남기는 기록</h2>
+            <h2 id="coverage-title">단계별 기록</h2>
             <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong></p>
           </div>
           <div class="matrix-key" aria-label="기록 적용 상태">
-            <span>원본 확인</span><span>참조·재구성</span><span>계측·조회 후보</span>
+            <span>원본</span><span>참조</span><span>후보</span>
           </div>
-          <a class="advance" href="#checks/feedback">실제 오류 전달 사례 →</a>
+          <a class="advance" href="#checks/feedback">오류 전달 사례 →</a>
         </div>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
             <thead>
               <tr>
-                <th class="rail" scope="col">도구 / 실행 단계<small>DatawiseAgent · Level 3<br>low · standard</small></th>
-                <th scope="col"><a class="stage" href="#methods/request-input"><small>call-04</small><b>① 요청 준비</b><span>단계와 설정 저장</span></a></th>
+                <th class="rail" scope="col">도구<small>DatawiseAgent · Level 3<br>low · standard</small></th>
+                <th scope="col"><a class="stage" href="#methods/request-input"><small>call-04</small><b>① 요청 준비</b><span>저장됨</span></a></th>
                 <th scope="col"><a class="stage response" href="#methods/model-response"><small>call-04</small><b>② Luna 응답</b><span>완료 · 2,314토큰</span></a></th>
-                <th scope="col"><a class="stage error" href="#methods/python-execution"><small>call-04</small><b>③ Python 실행</b><span>실행 실패 · 1.19초</span></a></th>
-                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>call-04 → call-05</small><b>④ 오류 전달</b><span>다음 요청에 첨부</span></a></th>
-                <th scope="col"><a class="stage recovery" href="#methods/state-transition"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>두 재실행 통과</span></a></th>
-                <th scope="col"><a class="stage recovery" href="#methods/submission"><small>final</small><b>⑥ 제출·채점</b><span>검증·채점 완료</span></a></th>
+                <th scope="col"><a class="stage error" href="#methods/python-execution"><small>call-04</small><b>③ Python 실행</b><span>실패 · 1.19초</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>call-04 → call-05</small><b>④ 오류 전달</b><span>05번 요청에 첨부</span></a></th>
+                <th scope="col"><a class="stage recovery" href="#methods/state-transition"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>재실행 2건 통과</span></a></th>
+                <th scope="col"><a class="stage recovery" href="#methods/submission"><small>final</small><b>⑥ 제출·채점</b><span>완료</span></a></th>
               </tr>
             </thead>
             <tbody id="trace-tool-rows"></tbody>
           </table>
         </div>
+        <p class="matrix-scroll-note">좌우로 이동해 나머지 단계 보기</p>
       </section>
 
-      <section class="evidence" aria-live="polite" aria-atomic="true" aria-labelledby="capture-title">
-        <div class="evidence-title"><h2 id="capture-title">Python 실행 구간</h2><span class="capture-status" id="capture-status">저장본에서 확인</span></div>
-        <dl>
-          <div><dt id="capture-description-label">확인할 수 있는 것</dt><dd id="capture-description"></dd></div>
-          <div><dt id="capture-source-label">원본 출처와 연결 키</dt><dd><span id="capture-source"></span><code id="capture-join"></code></dd></div>
-          <div><dt id="capture-example-label">저장 기록의 근거</dt><dd><span id="capture-example"></span><span class="evidence-docs" id="capture-docs"></span></dd></div>
-        </dl>
+      <section class="evidence" aria-labelledby="capture-title">
+        <div class="evidence-brief" aria-live="polite" aria-atomic="true">
+          <div>
+            <div class="evidence-title"><h2 id="capture-title">Python 실행 구간</h2><span class="capture-status" id="capture-status">저장본</span></div>
+            <p id="capture-description"></p>
+          </div>
+          <div class="evidence-origin"><span id="capture-source"></span><code id="capture-join"></code></div>
+        </div>
+        <details class="proof-detail">
+          <summary>상세 근거</summary>
+          <p id="capture-context"></p>
+          <p id="capture-example"></p>
+          <div class="evidence-docs" id="capture-docs"></div>
+        </details>
       </section>
 
       <nav class="paper-layer" aria-label="같은 원본을 쓰는 논문 분석">
-        <div><h2>이 기록으로 하는 분석</h2><p class="hint">논문별 적용 지점</p></div>
-        <a href="#papers/vcc"><b>VCC</b><small>화면에서 원본 행으로</small></a>
-        <a href="#papers/agentrx"><b>AgentRx</b><small>실행·검증의 규칙 판정</small></a>
-        <a href="#papers/sscbench"><b>SSCBench</b><small>실행 결과 → 다음 입력</small></a>
-        <a href="#papers/traceprobe"><b>TraceProbe</b><small>같은 조건의 두 경로</small></a>
-        <a href="#papers/signals"><b>Signals</b><small>여러 실행의 반복 이슈</small></a>
+        <div><h2>논문별 분석</h2></div>
+        <a href="#papers/vcc"><b>VCC</b><small>원본 행</small></a>
+        <a href="#papers/agentrx"><b>AgentRx</b><small>규칙 점검</small></a>
+        <a href="#papers/sscbench"><b>SSCBench</b><small>피드백 전달</small></a>
+        <a href="#papers/traceprobe"><b>TraceProbe</b><small>경로 비교</small></a>
+        <a href="#papers/signals"><b>Signals</b><small>반복 이슈</small></a>
       </nav>
     </div>
 
     <section class="board" data-view-panel="papers" aria-labelledby="papers-title" hidden>
       <div class="board-header">
-        <h2 id="papers-title">논문이 남긴 증거와 우리 트레이스의 적용 지점</h2>
+        <h2 id="papers-title">논문 방법과 적용</h2>
       </div>
       <div class="study-grid">
         <nav class="study-list" aria-label="논문 선택">
@@ -259,15 +400,17 @@
           <a class="choice" href="#papers/signals" data-paper="signals"><b>Signals</b><small>반복 문제 묶기</small></a>
         </nav>
         <article class="analysis" aria-labelledby="paper-title">
-          <div>
-            <h3 id="paper-title"></h3>
-            <p class="aim" id="paper-aim"></p>
-          </div>
+          <h3 id="paper-title"></h3>
           <dl>
-            <div><dt>논문에서 한 일</dt><dd id="paper-method"></dd></div>
-            <div><dt id="paper-scope"></dt><dd id="paper-adaptation"></dd></div>
+            <div><dt>논문 방법</dt><dd id="paper-overview"></dd></div>
+            <div><dt id="paper-scope"></dt><dd id="paper-connection"></dd></div>
           </dl>
-          <p class="note" id="paper-evidence"></p>
+          <details class="proof-detail">
+            <summary>결과와 적용 범위</summary>
+            <p id="paper-method"></p>
+            <p id="paper-adaptation"></p>
+            <p id="paper-evidence"></p>
+          </details>
           <div class="analysis-actions">
             <a id="paper-source">논문 원문</a>
             <a class="advance" id="paper-next"></a>
@@ -278,7 +421,7 @@
 
     <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
       <div class="board-header">
-        <h2 id="checks-title">저장 기록으로 검증한 세 단계</h2>
+        <h2 id="checks-title">저장 기록 검증</h2>
         <p class="hint">실행 80건 · 신규 모델 호출 0건</p>
       </div>
       <nav class="check-list" aria-label="검증 단계 선택">
@@ -287,18 +430,21 @@
         <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
       </nav>
       <article class="analysis" data-check-panel="ids" aria-labelledby="ids-title">
-        <h3 id="ids-title">요청과 응답 287쌍의 ID를 원본과 대조했습니다</h3>
+        <h3 id="ids-title">요청·응답 ID 287쌍 일치</h3>
         <dl>
-          <div><dt>같은 호출에 속한 기록</dt><dd>앱의 <code>run_id / attempt_id / call_id</code>로 묶었습니다. 저장 응답의 <code>response.id</code>와 서버 요청 ID가 두 기록에서 모두 일치했습니다.</dd></div>
-          <div><dt>Python 실행 연결</dt><dd>시작과 종료 252쌍을 확인했습니다. 213쌍은 같은 호출의 응답으로, 최종 재실행 39쌍은 시도 ID로 연결했습니다.</dd></div>
+          <div><dt>대조 기준</dt><dd>앱 호출 키로 묶어 응답 ID와 서버 요청 ID를 대조했습니다.</dd></div>
+          <div><dt>Python 실행 252쌍</dt><dd>213쌍은 호출 ID, 최종 재실행 39쌍은 시도 ID로 연결했습니다.</dd></div>
         </dl>
-        <p class="note">응답 ID를 받기 전에 오류가 난 경우에도 앱 호출 ID로 기록을 보존할 수 있음을 합성 검사로 확인했습니다.</p>
+        <details class="proof-detail">
+          <summary>연결 키와 예외</summary>
+          <p><code>run_id / attempt_id / call_id</code>로 묶었습니다. 응답 ID 수신 전 오류를 앱 호출 ID로 보존하는 경로는 합성 검사로 확인했습니다.</p>
+        </details>
         <div class="analysis-actions"><a href="#methods">전체 연결도 보기</a><a class="advance" href="#checks/feedback">다음 · 피드백 전달 →</a></div>
       </article>
       <article class="analysis" data-check-panel="feedback" aria-labelledby="feedback-title" hidden>
         <div>
-          <h3 id="feedback-title">피드백 26건에 후속 응답이 돌아왔습니다</h3>
-          <p class="aim">그중 2건은 실패 코드와 진단이 앞선 Python 실패와 일치했습니다. 아래는 해당 사례 한 건입니다.</p>
+          <h3 id="feedback-title">피드백 전달 사례</h3>
+          <p class="aim">2건에서 앞선 Python 실패의 코드·진단과 일치했습니다.</p>
         </div>
         <ol class="chain" aria-label="실제 사례의 원본 JSONL 줄과 연결 순서">
           <li><b>응답에 코드 포함</b><code>call-04 · 15행</code></li>
@@ -307,27 +453,33 @@
           <li><b>후속 응답 수신</b><code>call-05 · 21행</code></li>
           <li><b>수정·정리 재실행 통과</b><code>call-05/06 · 23/29행</code></li>
         </ol>
-        <p class="note">첨부는 하네스가 저장한 요청 입력을 기준으로 확인했습니다. 후속 응답에서 그 진단을 활용했는지는 응답 내용이나 행동으로 추가 확인해야 합니다.</p>
+        <details class="proof-detail">
+          <summary>확인 범위</summary>
+          <p>첨부는 저장된 요청 입력에서 확인했습니다. 진단 활용 여부는 후속 응답과 행동의 근거로 판정합니다.</p>
+        </details>
         <div class="analysis-actions"><a href="#papers/sscbench">증거가 보인 시점 · SSCBench</a><a class="advance" href="#checks/replay">다음 · 오프라인 복원 →</a></div>
       </article>
       <article class="analysis" data-check-panel="replay" aria-labelledby="replay-title" hidden>
         <div>
-          <h3 id="replay-title">원본 줄을 보존하며 이벤트 1,802개를 복원했습니다</h3>
-          <p class="aim">원본 JSONL 80개의 검증 전후 해시가 일치했습니다.</p>
+          <h3 id="replay-title">이벤트 1,802개 복원</h3>
+          <p class="aim">원본 JSONL 80개 해시 일치</p>
         </div>
         <ul class="cases" aria-label="합성 검증의 주요 입력과 판정">
-          <li><b>정상 전달 · 다른 실행의 같은 호출 번호</b>같은 시도 안에서만 요청과 응답을 연결</li>
-          <li><b>결과 누락 · 저장 입력이 불완전함</b>미첨부와 첨부 미확인을 구분</li>
-          <li><b>중간에 끊긴 스트림 · 명시적 불완전 응답</b>번호 공백과 종결 수신 여부를 각각 표시</li>
-          <li><b>중복 이벤트 · 내용이 다른 같은 ID</b>첫 원본 줄을 보존하고 내용 충돌은 오류로 표시</li>
+          <li><b>요청·응답 연결</b>같은 시도 안에서만 연결</li>
+          <li><b>결과 누락</b>미첨부와 미확인을 구분</li>
+          <li><b>스트림 중단</b>번호 공백과 종결 수신을 구분</li>
+          <li><b>이벤트 중복</b>첫 원본 줄을 보존하고 충돌 표시</li>
         </ul>
-        <p class="note">스트림 판정에는 합성 기록을 사용했습니다. 기존 80건은 동기 응답으로 저장됐습니다.</p>
+        <details class="proof-detail">
+          <summary>검증에 사용한 기록</summary>
+          <p>JSONL 80개의 검증 전후 해시가 일치했습니다. 기존 80건은 동기 응답으로 저장됐으며, 스트림 판정은 합성 기록으로 확인했습니다.</p>
+        </details>
         <div class="analysis-actions"><a href="#papers/vcc">원본 줄 보존 · VCC</a></div>
       </article>
     </section>
 
     <footer>
-      <a href="../research.html#playground">연구 노트로 돌아가기</a>
+      <a href="../research.html#playground">연구 노트로</a>
     </footer>
   </main>
   <script src="./capture.js" defer></script>
