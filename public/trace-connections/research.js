@@ -52,7 +52,7 @@ const papers = {
 };
 
 const captions = {
-  methods: "한 실행의 원본 기록과 그 기록을 활용하는 분석 방법",
+  methods: "실제 도구에서 원본 기록을 따라가고, 논문 방법으로 분석합니다.",
   papers: "다섯 연구가 남긴 증거와 Luna 기록에 적용할 지점",
   checks: "기존 ClinTox 기록과 합성 자료로 검증한 결과",
 };
@@ -64,7 +64,6 @@ const paperLinks = document.querySelectorAll("[data-paper]");
 const checkLinks = document.querySelectorAll("[data-check]");
 const checkPanels = document.querySelectorAll("[data-check-panel]");
 const caption = document.getElementById("view-caption");
-const methodLinks = document.getElementById("method-links");
 const paperSource = document.getElementById("paper-source");
 const paperNext = document.getElementById("paper-next");
 const paperFields = Object.fromEntries(
@@ -84,7 +83,6 @@ function updateView() {
   const [requestedView, subview] = location.hash.slice(1).split("/");
   const view = Object.hasOwn(captions, requestedView) ? requestedView : "methods";
   caption.textContent = captions[view];
-  methodLinks.hidden = view !== "methods";
   for (const panel of viewPanels) panel.hidden = panel.dataset.viewPanel !== view;
   markCurrent(viewLinks, "view", view);
 

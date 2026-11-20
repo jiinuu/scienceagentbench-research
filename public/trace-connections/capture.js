@@ -1,121 +1,209 @@
 (() => {
+  const streamDocs = ["Responses 스트리밍", "https://developers.openai.com/api/reference/resources/responses/streaming-events"];
+  const otelDocs = ["OpenTelemetry 스팬", "https://opentelemetry.io/docs/languages/python/instrumentation/"];
+  const relayDocs = ["NeMo Relay 계측", "https://docs.nvidia.com/nemo/relay/getting-started/quick-start/python"];
+
+  const tools = [
+    {
+      id: "responses", label: "OpenAI Responses API / Logs", role: "original",
+      status: "저장본 확인", hint: "② 응답·사용량",
+      description: "Luna가 반환한 응답 상태, 출력, 사용량과 공식 추론 요약을 확인합니다.",
+      source: "Responses API · 응답 JSON", join: "call_id ↔ response_id",
+      example: "같은 프로젝트의 저장 응답 287건을 ID로 대조했습니다. 전송 시도와 스트림은 클라이언트 쪽 계측 후보입니다.",
+      docs: [["응답 조회", "https://developers.openai.com/api/reference/resources/responses/methods/retrieve"]],
+    },
+    {
+      id: "harness", label: "로컬 하네스 · JSONL", role: "original",
+      status: "저장본 확인", hint: "요청·상태·제출",
+      description: "실험 조건과 실제로 구성한 요청을 읽고, 피드백 전달과 하네스 상태 전이를 추적합니다.",
+      source: "매니페스트 · 호출 전 요청 JSON · trajectory.json · 제출 파일", join: "attempt_id → call_id · event_id",
+      example: "04번 실패 코드와 진단이 05번 입력에 들어간 것을 대조했습니다. 실험 종료 사유도 이 계층에서 읽습니다.",
+    },
+    {
+      id: "worker", label: "Python worker", role: "original",
+      status: "저장본 확인", hint: "③ 실행·오류",
+      description: "Python이 실제로 시작·종료한 구간과 반환한 출력·오류를 읽습니다.",
+      source: "execution-events.jsonl · worker 결과", join: "call_id · epoch · event_id",
+      example: "04번 Python 실패는 worker가 남긴 기록입니다. 프로세스 종료와 자원 상태는 추가 계측으로 연결할 수 있습니다.",
+    },
+    {
+      id: "evaluator", label: "ClinTox 검사기·평가기", role: "original",
+      status: "저장본 확인", hint: "⑥ 공개 검사·채점",
+      description: "공개 출력 구조 판정과 채점 결과를 각각 확인합니다.",
+      source: "public_validation 이벤트 · evaluation.json", join: "attempt_id → 검사·평가 결과",
+      example: "같은 시도의 원본 51행에서 공개 검사 통과를, 53행에서 채점 종료를 확인합니다.",
+    },
+    {
+      id: "agents-sdk", label: "OpenAI Agents SDK Traces", role: "replay",
+      status: "별도 배치", hint: "저장 트레이스 재구성",
+      description: "모델 호출·실행·피드백·검증·평가의 원본을 스팬으로 묶어 조회합니다.",
+      source: "로컬 이벤트를 읽는 Agents SDK 내보내기", join: "trace_id → attempt_id · call_id",
+      example: "별도 ClinTox 배치에서 재구성한 스팬을 확인했습니다. 표시한 항목은 해당 스팬에 대응하는 원본입니다.",
+      matches: ["request-input", "model-response", "python-execution", "feedback-reference", "public-validation", "evaluation"],
+      docs: [["Agents SDK Tracing", "https://openai.github.io/openai-agents-python/tracing/"]],
+    },
+    {
+      id: "relay", label: "NVIDIA NeMo Relay", role: "synthetic",
+      status: "합성 확인", hint: "②·③ 호출·실행 계측",
+      description: "앱이 감싼 모델 호출과 Python 실행의 시작·종료를 이벤트 또는 스팬으로 보냅니다.",
+      source: "NeMo Relay ATOF 이벤트 · OTLP 내보내기", join: "uuid / parent_uuid → 앱 실행 ID",
+      example: "합성 ATOF 이벤트 6개와 로컬 OTLP 스팬 3개를 확인했습니다. 운영 계측 후보는 호출·실행 구간입니다.",
+      matches: ["model-response", "python-execution", "collector-health"],
+      docs: [relayDocs],
+    },
+    {
+      id: "otel", label: "OpenTelemetry", role: "synthetic",
+      status: "합성 확인", hint: "스팬 연결·전송",
+      description: "앱·수집기에서 만든 스팬을 공통 ID로 연결해 OTLP로 전송합니다.",
+      source: "OpenTelemetry SDK · OTLP 수신기", join: "trace_id · span_id · parent_span_id",
+      example: "합성 부모·자식 스팬 두 개의 수신을 확인했습니다. HTTP와 실행 이벤트의 수집 지점에 붙일 수 있습니다.",
+      matches: ["transport-attempt", "python-execution", "collector-health"],
+      docs: [otelDocs],
+    },
+    {
+      id: "viewers", label: "Phoenix · Langfuse · LangSmith", role: "candidate",
+      status: "조회 후보", hint: "스팬 탐색",
+      description: "Phoenix는 OTLP 스팬, Langfuse는 호출·도구 관측, LangSmith는 OpenAI·앱 함수 트레이스를 살펴볼 때 쓸 수 있습니다.",
+      source: "각 도구가 지원하는 스팬 전송·조회 경로", join: "trace_id → 원본 이벤트 ID",
+      example: "세 도구의 공통 역할은 같은 실행의 사건을 한 화면에서 조회하는 것입니다. 이 배치 연결은 후보 단계입니다.",
+      matches: ["model-response", "python-execution", "feedback-reference", "evaluation"],
+      docs: [
+        ["Phoenix", "https://arize.com/docs/phoenix/tracing/concepts-tracing/how-tracing-works"],
+        ["Langfuse", "https://langfuse.com/docs/observability/data-model"],
+        ["LangSmith", "https://docs.langchain.com/langsmith/trace-openai"],
+      ],
+    },
+  ];
+
+  const candidateDocs = {
+    "queue-events": [otelDocs],
+    "transport-attempt": [["HTTPX 이벤트 훅", "https://www.python-httpx.org/advanced/event-hooks/"]],
+    "stream-receipt": [streamDocs],
+    "worker-lifecycle": [["Python subprocess", "https://docs.python.org/3/library/subprocess.html"]],
+    "resource-sample": [["psutil 프로세스 계측", "https://psutil.io/"]],
+    attachment: [["Responses 입력 항목", "https://developers.openai.com/api/reference/resources/responses/subresources/input_items/methods/list"]],
+    checkpoint: [otelDocs],
+    "artifact-lineage": [["Python hashlib", "https://docs.python.org/3/library/hashlib.html"]],
+    "collector-health": [relayDocs, otelDocs],
+  };
+
   const records = [
     {
-      id: "trial-config", stage: 0, state: "saved", label: "실험 조건",
+      id: "trial-config", stage: 0, state: "saved", tool: "harness", label: "실험 조건",
       description: "어떤 모델·하네스·입력 레벨과 예산에서 이 시도를 배정했는지 확인합니다.",
       source: "실험 스케줄러 · manifest.json", join: "run_id → attempt_id",
       example: "저장 배치에서 예정된 시도 80건과 완료 기록 80건을 대조했습니다.",
     },
     {
-      id: "request-input", stage: 0, state: "saved", label: "요청 입력",
+      id: "request-input", stage: 0, state: "saved", tool: "harness", label: "요청 입력",
       description: "하네스가 모델에 보내려고 준비한 입력·옵션·이전 실행 피드백을 확인합니다.",
       source: "모델 호출 코드 · 요청 JSON", join: "attempt_id → call_id",
       example: "04번의 요청 설정은 14행에서, 05번에 담긴 실패 코드와 진단은 19–20행에서 확인합니다.",
     },
     {
-      id: "queue-events", stage: 0, state: "planned", label: "대기열·배정",
+      id: "queue-events", stage: 0, state: "planned", tool: "harness", label: "대기열·배정",
       description: "작업이 대기열에 들어간 시각, 실행 슬롯 배정, 재배정이나 취소의 이유를 남깁니다.",
       source: "실험 스케줄러의 대기열 이벤트", join: "job_id → attempt_id",
-      example: "기존 매니페스트의 계획·시작 시각을 바탕으로, 슬롯 대기와 시도 내부 시간을 분리할 수 있습니다.",
+      example: "스케줄러의 배정 이벤트를 JSONL이나 OpenTelemetry 스팬으로 남기면 대기와 실행 시간을 구분할 수 있습니다.",
     },
     {
-      id: "transport-attempt", stage: 0, state: "planned", label: "HTTP 전송 시도",
+      id: "transport-attempt", stage: 0, state: "planned", tool: "responses", label: "HTTP 전송 시도",
       description: "전송 시도별 시작, 응답 헤더 수신, 타임아웃 또는 재시도 사유를 남깁니다.",
       source: "앱 HTTP 클라이언트의 전송 경계", join: "call_id → transport_attempt_id → x-request-id",
-      example: "일부 수신 헤더는 저장돼 있습니다. 응답 없이 끊겨도 앱 요청 ID와 전송 시도를 대조할 수 있게 보완합니다.",
+      example: "후보는 HTTPX 요청·응답 훅입니다. 응답 없이 끊긴 시도는 앱의 예외 처리에서 별도로 기록할 수 있습니다.",
     },
     {
-      id: "model-response", stage: 1, state: "saved", label: "최종 응답·사용량",
+      id: "model-response", stage: 1, state: "saved", tool: "responses", label: "최종 응답·사용량",
       description: "반환한 출력, 종료 상태, 토큰·캐시와 공식 추론 요약 유무를 응답 한 건에 보존합니다.",
       source: "OpenAI Responses 응답 JSON · Responses Logs 조회", join: "call_id ↔ response_id",
       example: "04번은 15행에서 완료됐고 2,314토큰을 사용했습니다. 배치 전체 응답 287건을 대조했습니다.",
     },
     {
-      id: "stream-receipt", stage: 1, state: "planned", label: "스트림 수신 순서",
+      id: "stream-receipt", stage: 1, state: "planned", tool: "responses", label: "스트림 수신 순서",
       description: "SSE 첫 이벤트·첫 텍스트·종결의 앱 수신 시각과 이벤트 번호를 남깁니다.",
       source: "앱의 Responses 스트림 수신기", join: "call_id · response_id · sequence_number",
-      example: "기존 호출은 동기 방식입니다. 중간 번호 공백과 종결 미수신 판정은 합성 기록에서 확인했습니다.",
+      example: "후보는 Responses SSE와 앱 수신 시각입니다. 기존 동기 기록과 별도로, 번호 공백 판정은 합성 기록에서 확인했습니다.",
     },
     {
-      id: "python-execution", stage: 2, state: "saved", label: "Python 실행 구간",
+      id: "python-execution", stage: 2, state: "saved", tool: "worker", label: "Python 실행 구간",
       description: "모델이 코드를 반환한 뒤 실제 실행을 시작했는지, 얼마나 걸렸고 어떻게 끝났는지 확인합니다.",
       source: "Python 실행기 · execution-events.jsonl", join: "call_id · epoch · event_id",
       example: "04번은 16행에서 실행을 시작해 17행에서 실패했습니다. 저장 배치의 시작·종료 252쌍을 확인했습니다.",
     },
     {
-      id: "execution-result", stage: 2, state: "saved", label: "실행 진단·출력",
+      id: "execution-result", stage: 2, state: "saved", tool: "worker", label: "실행 진단·출력",
       description: "실행이 만든 출력과 오류 세부 내용을 보존해 어떤 상황에서 실패했는지 확인합니다.",
       source: "worker 반환값 · trajectory.json의 result", join: "call_id → 실행 결과",
       example: "04번의 실패 코드와 진단이 05번 요청의 입력과 일치했습니다.",
     },
     {
-      id: "worker-lifecycle", stage: 2, state: "planned", label: "worker 가동·종료",
+      id: "worker-lifecycle", stage: 2, state: "planned", tool: "worker", label: "worker 가동·종료",
       description: "프로세스 생성, 중단 요청, 강제 종료, 실제 종료 코드의 시점을 남깁니다.",
       source: "worker를 실행·감시하는 하네스", join: "attempt_id → worker_id · epoch",
-      example: "완료 시 기록되는 셀 실행 구간에 더해, worker가 도중에 내려갈 때 남는 증거를 확보합니다.",
+      example: "Python subprocess의 생성·대기·중단 지점에서 기록할 수 있습니다. 셀 실행 구간과 별개로 프로세스 종료를 확인합니다.",
     },
     {
-      id: "resource-sample", stage: 2, state: "planned", label: "CPU·메모리·I/O",
+      id: "resource-sample", stage: 2, state: "planned", tool: "worker", label: "CPU·메모리·I/O",
       description: "실행 중 일정 간격으로 CPU, 메모리와 I/O 사용량을 관측해 지연 구간의 자원 상태를 확인합니다.",
       source: "OS 프로세스 지표 수집기", join: "worker_id · 실행 구간 · 수집 시각",
-      example: "같은 긴 실행이라도 메모리가 증가하는 경우와 CPU 활동이 줄어든 경우를 구별할 수 있습니다.",
+      example: "psutil이 후보입니다. worker PID의 CPU·메모리·I/O를 일정 간격으로 읽어 실행 구간에 붙일 수 있습니다.",
     },
     {
-      id: "feedback-reference", stage: 3, state: "reference", label: "요청 입력 참조 ↗",
+      id: "feedback-reference", stage: 3, state: "reference", tool: "harness", label: "요청 입력 참조 ↗",
       description: "별도 첨부 기록이 없는 저장본에서 05번 요청 입력과 04번 실행 결과를 대조합니다.",
       source: "① 요청 입력 + ③ 실행 진단 + 후속 응답", join: "origin_call 04 → call-05",
       example: "05번 입력에 실패 코드·진단이 실렸고 21행에 후속 응답이 있습니다. 진단 활용 여부는 후속 행동에서 별도로 확인합니다.",
     },
     {
-      id: "attachment", stage: 3, state: "planned", label: "결과 첨부·제외",
+      id: "attachment", stage: 3, state: "planned", tool: "harness", label: "결과 첨부·제외",
       description: "어느 결과가 어느 입력 위치에 포함·제외·축약됐는지 직렬화할 때 남깁니다.",
       source: "후속 요청을 구성하는 하네스", join: "result_id → next_call_id · input_index",
-      example: "결과 ID로 원본을 가리킵니다. 요청 전체와 결과 본문은 각 생산 지점에 보존합니다.",
+      example: "앱에서 결과 ID와 포함 여부를 남깁니다. 저장된 Responses 입력 항목 조회는 포함된 입력을 대조하는 후보입니다.",
     },
     {
-      id: "state-transition", stage: 4, state: "saved", label: "하네스 상태 전이",
+      id: "state-transition", stage: 4, state: "saved", tool: "harness", label: "하네스 상태 전이",
       description: "하네스가 계획·실행·수정·코드 정리 사이에서 어떤 상태로 이동했는지 확인합니다.",
       source: "DatawiseAgent 실행기 · trajectory.json", join: "call_id · stage → next_state",
       example: "05번은 수정 후 실행을 통과해 정리 단계로 전이했고, 06번의 정리 코드도 재실행을 통과했습니다.",
     },
     {
-      id: "checkpoint", stage: 4, state: "planned", label: "코드 채택·롤백",
+      id: "checkpoint", stage: 4, state: "planned", tool: "harness", label: "코드 채택·롤백",
       description: "어느 코드 버전이 실제로 채택되거나 되돌아갔는지 이전 버전·새 버전과 함께 남깁니다.",
       source: "채택 코드 목록과 체크포인트 갱신 지점", join: "checkpoint_id · parent_checkpoint_id",
-      example: "수정본의 시험 통과와 최종 코드 목록 반영을 별도의 사건으로 추적합니다.",
+      example: "후보는 하네스 JSONL과 OpenTelemetry 스팬 이벤트입니다. 채택 코드가 바뀐 순간의 버전만 연결합니다.",
     },
     {
-      id: "public-validation", stage: 5, state: "saved", label: "공개 출력 검사",
+      id: "public-validation", stage: 5, state: "saved", tool: "evaluator", label: "공개 출력 검사",
       description: "제출을 채점하기 전에 공개 행 ID와 출력 구조 검사를 통과했는지 확인합니다.",
       source: "공개 검증기 · public_validation 실행 이벤트", join: "attempt_id · call_id(있는 경우)",
       example: "이 사례는 최종 공개 검사를 51행에서 통과했습니다. 중간 검사 결과도 각각 남습니다.",
     },
     {
-      id: "submission", stage: 5, state: "saved", label: "제출 파일·해시",
+      id: "submission", stage: 5, state: "saved", tool: "harness", label: "제출 파일·해시",
       description: "실행에서 제출로 확정한 파일의 내용과 그 파일을 식별하는 해시를 확인합니다.",
       source: "제출 디렉터리의 CSV · 추출한 SHA-256", join: "attempt_id → 파일 해시",
       example: "저장 배치에서 유효 제출 파일 68개를 확인했습니다.",
     },
     {
-      id: "evaluation", stage: 5, state: "saved", label: "채점 결과",
+      id: "evaluation", stage: 5, state: "saved", tool: "evaluator", label: "채점 결과",
       description: "공개 출력 검사를 마친 제출이 평가에서 어떤 점수를 받았는지 확인합니다.",
       source: "평가기 · evaluation.json", join: "attempt_id → 평가 결과",
       example: "이 사례에서 53행은 채점 실행의 종료를, 별도 평가 파일은 점수를 기록합니다.",
     },
     {
-      id: "termination", stage: 5, state: "saved", label: "실행 종료 사유",
+      id: "termination", stage: 5, state: "saved", tool: "harness", label: "실행 종료 사유",
       description: "시도 전체의 최종 상태와 실패 지점·종료 사유를 읽습니다.",
       source: "하네스 종료 요약 · summary.json / manifest.json", join: "attempt_id → 최종 판정",
       example: "최초 코드 오류와 예산 소진 같은 최종 중단 사유를 독립적으로 확인할 수 있습니다.",
     },
     {
-      id: "artifact-lineage", stage: 5, state: "planned", label: "파일 생성·변경",
+      id: "artifact-lineage", stage: 5, state: "planned", tool: "worker", label: "파일 생성·변경",
       description: "입력 파일과 중간 파일이 언제 읽히거나 바뀌었고, 어떤 실행이 최종 파일을 만들었는지 남깁니다.",
       source: "파일 접근·저장 경계의 계측", join: "execution_id · artifact_id · 이전/이후 해시",
-      example: "같은 이름의 파일을 새로 만들었는지, 이전 worker가 남긴 파일을 다시 사용했는지 확인할 수 있습니다.",
+      example: "앱의 파일 쓰기 지점에서 hashlib로 이전·이후 해시를 남길 수 있습니다. 같은 이름으로 다시 쓰인 파일을 구분합니다.",
     },
     {
-      id: "collector-health", stage: null, state: "planned", label: "전 구간 · 수집기 상태",
+      id: "collector-health", stage: null, state: "planned", tool: "otel", label: "전 구간 · 수집기 상태",
       description: "로컬 저장 실패, 내보내기 대기·유실, 수신기 도착 여부를 수집 경계에서 남깁니다.",
       source: "로컬 기록기 / NeMo Relay·OpenTelemetry 수집기", join: "run_id · event_id · trace_id",
       example: "같은 원본 ID를 전달합니다. NeMo Relay의 OTLP 전송은 합성 사례로 확인했습니다.",
@@ -127,13 +215,38 @@
     planned: "추가 계측",
     reference: "기존 원본 참조",
   };
+  const scopeLegend = {
+    original: "강조된 실선은 원본 연결, 점선은 참조 또는 계측 후보입니다.",
+    replay: "점선은 별도 배치에서 스팬으로 재구성한 기록에 대응합니다.",
+    synthetic: "점선은 합성으로 확인한 기능을 적용할 수 있는 위치입니다.",
+    candidate: "점선은 각 도구로 비교해 볼 수 있는 조회 위치입니다.",
+  };
+  const matchLabels = { direct: "원본 연결", related: "참조", candidate: "적용 후보" };
+  const legend = document.getElementById("coverage-legend");
+  const defaultLegend = legend.textContent;
   const defaultRecord = "python-execution";
   const byId = new Map(records.map(record => [record.id, record]));
+  const toolsById = new Map(tools.map(tool => [tool.id, tool]));
   const stageLinks = Array.from(document.querySelectorAll(".stage"));
   const fields = Object.fromEntries(
-    ["title", "status", "description-label", "description", "source", "join", "example-label", "example"]
+    ["title", "status", "description-label", "description", "source-label", "source", "join", "example-label", "example", "docs"]
       .map(name => [name, document.getElementById("capture-" + name)])
   );
+
+  const toolLinks = tools.map(tool => {
+    const link = document.createElement("a");
+    const name = document.createElement("b");
+    const scope = document.createElement("small");
+    link.className = "tool-link";
+    link.href = "#methods/tool/" + tool.id;
+    link.dataset.tool = tool.id;
+    link.dataset.role = tool.role;
+    name.textContent = tool.label;
+    scope.textContent = tool.status + " · " + tool.hint;
+    link.append(name, scope);
+    return link;
+  });
+  document.getElementById("trace-tools").append(...toolLinks);
 
   function makeLink(record) {
     const link = document.createElement("a");
@@ -165,26 +278,61 @@
 
   const recordLinks = document.querySelectorAll("[data-record]");
 
-  function selectRecord() {
-    const [view, id] = location.hash.slice(1).split("/");
-    const record = byId.get(view === "methods" ? id : null) || byId.get(defaultRecord);
-    const planned = record.state === "planned";
-    fields.title.textContent = record.label.replace(" ↗", "");
-    fields.status.textContent = statusLabels[record.state];
-    fields.status.dataset.state = record.state;
+  function selectCapture() {
+    const [view, id, toolId] = location.hash.slice(1).split("/");
+    const tool = view === "methods" && id === "tool" ? toolsById.get(toolId) : null;
+    const record = tool ? null : byId.get(view === "methods" ? id : null) || byId.get(defaultRecord);
+    const item = tool || record;
+    legend.textContent = tool ? scopeLegend[tool.role] : defaultLegend;
+    const planned = record?.state === "planned";
+    fields.title.textContent = item.label.replace(" ↗", "");
+    fields.status.textContent = tool ? tool.status : statusLabels[record.state];
+    fields.status.dataset.state = tool ? (tool.role === "original" ? "saved" : "planned") : record.state;
     fields["description-label"].textContent = planned ? "확보할 증거" : "확인할 수 있는 것";
-    fields.description.textContent = record.description;
-    fields.source.textContent = record.source;
-    fields.join.textContent = record.join;
-    fields["example-label"].textContent = planned ? "현재 범위와 활용" : "저장 기록의 근거";
-    fields.example.textContent = record.example;
-    for (const link of recordLinks) {
-      if (link.dataset.record === record.id) link.setAttribute("aria-current", "location");
+    fields.description.textContent = item.description;
+    fields["source-label"].textContent = planned ? "계측 지점과 연결 키" : "출처와 연결 키";
+    fields.source.textContent = item.source;
+    fields.join.textContent = item.join;
+    fields["example-label"].textContent = tool ? "우리 배치에서의 확인 범위" : planned ? "비슷한 도구와 적용 방법" : "저장 기록의 근거";
+    fields.example.textContent = item.example;
+    const docs = tool?.docs || candidateDocs[record?.id] || [];
+    fields.docs.replaceChildren(...docs.map(([label, url]) => {
+      const link = document.createElement("a");
+      link.textContent = label;
+      link.href = url;
+      return link;
+    }));
+
+    for (const link of toolLinks) {
+      const entry = toolsById.get(link.dataset.tool);
+      const isSource = entry.id === record?.tool;
+      link.classList.toggle("is-source", isSource);
+      if (isSource) link.dataset.selection = record.state;
+      else delete link.dataset.selection;
+      link.querySelector("small").textContent = isSource && planned && docs.length
+        ? "계측 후보 · " + docs.map(([label]) => label).join(" / ")
+        : entry.status + " · " + entry.hint;
+      if (link.dataset.tool === tool?.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
-    stageLinks.forEach((link, index) => link.classList.toggle("is-active", record.stage === index));
+    for (const link of recordLinks) {
+      const linked = byId.get(link.dataset.record);
+      if (linked.id === record?.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+      if (!tool || !(tool.matches?.includes(linked.id) ?? linked.tool === tool.id)) {
+        delete link.dataset.toolMatch;
+      } else if (linked.state === "planned" || tool.role === "synthetic" || tool.role === "candidate") {
+        link.dataset.toolMatch = "candidate";
+      } else {
+        link.dataset.toolMatch = linked.state === "reference" || tool.role === "replay" ? "related" : "direct";
+      }
+      const match = matchLabels[link.dataset.toolMatch];
+      if (match) link.setAttribute("aria-label", linked.label + " · " + match);
+      else link.removeAttribute("aria-label");
+    }
+    stageLinks.forEach((link, index) => link.classList.toggle("is-active", record?.stage === index));
   }
 
-  addEventListener("hashchange", selectRecord);
-  selectRecord();
+  addEventListener("hashchange", selectCapture);
+  selectCapture();
 })();
