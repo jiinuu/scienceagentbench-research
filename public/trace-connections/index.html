@@ -14,11 +14,12 @@
       --paper: #fff;
       --blue: #164e79;
       --blue-bg: #eaf3fa;
+      --green: #255d49;
       --green-bg: #eaf5f1;
       --red: #993b36;
       --red-bg: #fbefed;
       --sand: #795420;
-      --label: 112px;
+      --label: 191px;
     }
     body {
       margin: 0;
@@ -26,7 +27,7 @@
       color: var(--ink);
       font: 14px/1.48 system-ui, "Malgun Gothic", sans-serif;
     }
-    main { max-width: 1320px; margin: auto; padding: 18px 30px 8px; }
+    main { max-width: 1320px; margin: auto; padding: 16px 30px 4px; }
     header, .board-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     header { margin-bottom: 12px; }
     h1, h2, h3, p { margin: 0; }
@@ -38,29 +39,25 @@
     .board { padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
     .board-header { margin-bottom: 11px; }
     .overview-board { padding-block: 12px; }
-    .overview-board .board-header { margin-bottom: 8px; }
+    .overview-board .board-header { flex-wrap: wrap; margin-bottom: 8px; }
+    .overview-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
     h2 { font-size: 17px; letter-spacing: -.025em; }
     .hint { color: var(--muted); font-size: 12px; }
-    .overview-grid { display: grid; grid-template-columns: minmax(182px, 18%) minmax(0, 1fr); gap: 12px; }
-    .tool-rail { padding-right: 11px; border-right: 1px solid var(--line); }
-    .tool-rail h3 { font-size: 13px; margin-bottom: 4px; }
-    .tool-list { display: grid; gap: 2px; }
-    .tool-link { display: block; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; text-decoration: none; background: #f8fafc; color: var(--ink); line-height: 1.24; }
-    .tool-link b { display: block; font-size: 12px; }
-    .tool-link small { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; word-break: keep-all; }
-    .tool-link[data-role="candidate"] { border-style: dashed; }
-    .tool-link:hover { border-color: #65849a; }
-    .tool-link.is-source, .tool-link[aria-current] { border-color: var(--blue); background: var(--blue-bg); box-shadow: inset 2px 0 var(--blue); }
-    .tool-link.is-source small { color: var(--blue); }
-    .tool-link.is-source[data-selection="planned"] { border-style: dashed; border-color: #9c8251; background: #fff9ee; box-shadow: none; }
-    .tool-link.is-source[data-selection="planned"] small { color: var(--sand); }
     .matrix-scroll { overflow: auto; }
-    .matrix { width: 100%; min-width: 834px; table-layout: fixed; border-collapse: collapse; }
+    .matrix { width: 100%; min-width: 915px; table-layout: fixed; border-collapse: collapse; }
     .matrix col:first-child { width: var(--label); }
-    .matrix th, .matrix td { padding: 4px; vertical-align: top; text-align: left; }
+    .matrix th, .matrix td { padding: 2px 4px; vertical-align: middle; text-align: left; }
     .matrix tbody tr { border-top: 1px solid var(--line); }
-    .matrix .rail { padding-left: 0; padding-top: 10px; font-weight: 650; }
-    .rail small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .matrix .rail { padding-left: 0; font-weight: 650; }
+    .rail small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .tool-link { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-height: 24px; padding: 2px 4px; border-radius: 4px; color: var(--ink); text-decoration: none; line-height: 1.2; }
+    .tool-link b { display: block; font-size: 12px; }
+    .tool-link small { margin: 0; font-size: 10px; white-space: nowrap; }
+    .tool-link:hover, .tool-link.is-source, .tool-link[aria-current] { background: var(--blue-bg); color: var(--blue); }
+    .tool-link[aria-current] { box-shadow: inset 2px 0 var(--blue); }
+    .matrix td.is-stage { background: #f6f9fc; }
+    .matrix .matrix-items { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+    .matrix .matrix-empty { display: block; text-align: center; color: #7990a3; font-size: 11px; }
     code { font: .92em ui-monospace, Consolas, monospace; }
     .stage {
       position: relative; display: block; min-height: 65px; margin-bottom: 3px; padding: 4px 8px;
@@ -81,22 +78,28 @@
     .stage.recovery { background: var(--green-bg); }
     .stage.is-active { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
     a:focus-visible, .matrix-scroll:focus-visible { outline: 2px solid #0968a7; outline-offset: 2px; }
-    .capture-link {
-      display: block; min-height: 26px; margin: 2px 0; padding: 3px 7px;
-      border: 1px solid var(--line); border-radius: 4px; background: #f6f9fc;
-      color: var(--ink); font-size: 12px; font-weight: 650; text-decoration: none; word-break: keep-all;
+    .capture-link, .tool-coverage {
+      display: inline-flex; align-items: center; min-height: 24px; padding: 2px 4px;
+      border: 1px solid transparent; border-radius: 4px; background: var(--blue-bg);
+      color: var(--blue); font-size: 11px; font-weight: 600; line-height: 1.25; text-decoration: none; word-break: keep-all;
     }
-    .capture-link[data-state="planned"] { border-style: dashed; border-color: #c9b998; background: #fffaf1; color: var(--sand); }
-    .capture-link[data-state="reference"] { background: var(--paper); color: var(--blue); }
-    .capture-link:hover { border-color: #65849a; }
-    .capture-link[aria-current] { border-style: solid; border-color: var(--blue); background: var(--blue-bg); color: var(--blue); box-shadow: inset 2px 0 var(--blue); }
-    .capture-link[data-tool-match="direct"] { border-inline-start: 3px solid var(--blue); background: var(--blue-bg); }
-    .capture-link[data-tool-match="related"] { border-style: dotted; border-color: #7896ab; background: #eef5fa; }
-    .capture-link[data-tool-match="candidate"] { border-style: dashed; border-color: #9c8251; background: #fff9ee; }
-    .coverage-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    tr[data-tool-row="harness"] .capture-link[data-state="saved"],
+    tr[data-tool-row="worker"] .capture-link[data-state="saved"] { background: var(--green-bg); color: var(--green); }
+    .capture-link[data-state="reference"], tr[data-role="replay"] .tool-coverage { background: #edf1f6; color: #344e65; }
+    .capture-link[data-state="planned"], .tool-coverage[data-state="planned"], tr[data-role="synthetic"] .tool-coverage, tr[data-role="candidate"] .tool-coverage {
+      border: 1px dashed #ac946f; background: #fff9ef; color: var(--sand);
+    }
+    .matrix .capture-link:hover, .matrix .tool-coverage:hover { border-color: #65849a; }
+    .matrix .capture-link[aria-current], tr.is-selected-tool .tool-coverage {
+      border-style: solid; border-color: var(--blue); box-shadow: inset 1px 0 var(--blue);
+    }
+    tr.is-selected-tool td { background: #f6f9fc; }
+    .coverage-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; color: var(--muted); font-size: 12px; }
     .coverage-summary strong { color: var(--ink); }
-    .overview-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
-    .overview-end .capture-link { display: inline-block; }
+    .matrix-key { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 11px; }
+    .matrix-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; background: var(--blue-bg); }
+    .matrix-key span:nth-child(2)::before { background: #edf1f6; }
+    .matrix-key span:nth-child(3)::before { border: 1px dashed #ac946f; background: #fff9ef; }
     .evidence { margin-top: 8px; padding: 7px 14px; border: 1px solid #b9cfe3; border-radius: 8px; background: #f7fbff; }
     .evidence dl { grid-template-columns: 1fr .96fr 1.24fr; }
     .evidence-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
@@ -117,7 +120,7 @@
     dl div + div { border-left: 1px solid var(--line); padding-left: 15px; }
     dt { color: var(--muted); font-size: 11px; font-weight: 700; }
     dd { min-height: 2.96em; margin: 3px 0 0; font-size: 13px; }
-    footer { display: flex; flex-wrap: wrap; gap: 4px 13px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    footer { display: flex; flex-wrap: wrap; gap: 4px 13px; margin: 4px 0 0; color: var(--muted); font-size: 11px; }
     a { color: var(--blue); }
     .study-grid { display: grid; grid-template-columns: minmax(195px, .26fr) minmax(0, 1fr); gap: 16px; }
     .study-list, .check-list { display: grid; gap: 6px; align-content: start; }
@@ -165,9 +168,8 @@
       .view-nav a { padding: 8px; }
       .board { padding: 12px; }
       .board-header { align-items: flex-start; }
-      .overview-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-      .tool-rail { padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .matrix { --label: 146px; }
+      .matrix .rail { position: sticky; left: 0; z-index: 2; background: var(--paper); }
       dl, .study-grid, .analysis dl, .evidence dl, .cases { grid-template-columns: 1fr; gap: 8px; }
       dl div + div { border-left: 0; padding-left: 0; }
       dd { min-height: 0; }
@@ -197,43 +199,31 @@
     <div data-view-panel="methods">
       <section class="board overview-board" aria-labelledby="coverage-title">
         <div class="board-header">
-          <div>
-            <h2 id="coverage-title">단계별 사용 도구와 남기는 기록</h2>
-            <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong><span>왼쪽 도구를 선택하면 이어지는 기록이 표시됩니다.</span></p>
+          <div class="overview-heading">
+            <h2 id="coverage-title">도구별로 남기는 기록</h2>
+            <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong></p>
+          </div>
+          <div class="matrix-key" aria-label="기록 적용 상태">
+            <span>원본 확인</span><span>참조·재구성</span><span>계측·조회 후보</span>
           </div>
           <a class="advance" href="#checks/feedback">실제 오류 전달 사례 →</a>
         </div>
-        <div class="overview-grid">
-          <aside class="tool-rail" aria-labelledby="tools-title">
-            <h3 id="tools-title">도구와 적용 상태</h3>
-            <nav class="tool-list" id="trace-tools" aria-label="도구별 연결 보기"></nav>
-          </aside>
-          <div>
-            <div class="matrix-scroll" role="region" aria-label="실행 단계별 원본과 추가 계측" tabindex="0">
-              <table class="matrix" aria-label="단계별 기록 종류">
-                <colgroup><col><col span="6"></colgroup>
-                <thead>
-                  <tr>
-                    <th class="rail" scope="col">실제 연결 사례<small>DatawiseAgent · Level 3<br>low · standard</small></th>
-                    <th scope="col"><a class="stage" href="#methods/request-input"><small>call-04</small><b>① 요청 준비</b><span>단계와 설정 저장</span></a></th>
-                    <th scope="col"><a class="stage response" href="#methods/model-response"><small>call-04</small><b>② Luna 응답</b><span>완료 · 2,314토큰</span></a></th>
-                    <th scope="col"><a class="stage error" href="#methods/python-execution"><small>call-04</small><b>③ Python 실행</b><span>실행 실패 · 1.19초</span></a></th>
-                    <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>call-04 → call-05</small><b>④ 오류 전달</b><span>다음 요청에 첨부</span></a></th>
-                    <th scope="col"><a class="stage recovery" href="#methods/state-transition"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>두 재실행 통과</span></a></th>
-                    <th scope="col"><a class="stage recovery" href="#methods/submission"><small>final</small><b>⑥ 제출·채점</b><span>검증·채점 완료</span></a></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr data-capture-lane="saved"><th class="rail" scope="row">저장본에서 확인<small>이 실행과 같은 배치</small></th></tr>
-                  <tr data-capture-lane="planned"><th class="rail" scope="row">추가 계측<small>다음에 구분할 경계</small></th></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="overview-end">
-              <p class="hint" id="coverage-legend">원본은 생산 지점에서 한 번 보존하고 ID로 연결합니다.</p>
-              <div id="cross-stage-record"></div>
-            </div>
-          </div>
+        <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
+          <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
+            <colgroup><col><col span="6"></colgroup>
+            <thead>
+              <tr>
+                <th class="rail" scope="col">도구 / 실행 단계<small>DatawiseAgent · Level 3<br>low · standard</small></th>
+                <th scope="col"><a class="stage" href="#methods/request-input"><small>call-04</small><b>① 요청 준비</b><span>단계와 설정 저장</span></a></th>
+                <th scope="col"><a class="stage response" href="#methods/model-response"><small>call-04</small><b>② Luna 응답</b><span>완료 · 2,314토큰</span></a></th>
+                <th scope="col"><a class="stage error" href="#methods/python-execution"><small>call-04</small><b>③ Python 실행</b><span>실행 실패 · 1.19초</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>call-04 → call-05</small><b>④ 오류 전달</b><span>다음 요청에 첨부</span></a></th>
+                <th scope="col"><a class="stage recovery" href="#methods/state-transition"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>두 재실행 통과</span></a></th>
+                <th scope="col"><a class="stage recovery" href="#methods/submission"><small>final</small><b>⑥ 제출·채점</b><span>검증·채점 완료</span></a></th>
+              </tr>
+            </thead>
+            <tbody id="trace-tool-rows"></tbody>
+          </table>
         </div>
       </section>
 
