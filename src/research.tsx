@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical, Layers3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, FlaskConical, Layers3, Network } from "lucide-react";
 import { categories, domains, lunaDocs, original, paper, phases, plans, repo, questions } from "./research-data";
 import "./research.css";
 import { HarnessComparisonFlow } from "./harness-pipeline";
@@ -336,6 +336,7 @@ function App() {
         <nav className="topbar-links" aria-label="연구 노트 이동">
           {route && <a href="#playground" className="all-scenes"><Layers3 size={16} aria-hidden="true" />전체 주제</a>}
           <a href="/clintox-recovery.html" className="all-scenes" aria-label="ClinTox 복구 비교">복구 비교</a>
+          <a href="/science-harness-relations.html" className="all-scenes"><Network size={16} aria-hidden="true" />하네스 관계도</a>
         </nav>
       </div>
     </header>
