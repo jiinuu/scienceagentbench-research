@@ -1928,49 +1928,61 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;/section&gt;
         &lt;section class=&quot;hd-node hd-why-node&quot; aria-labelledby=&quot;hd-why-heading&quot;&gt;
           &lt;h3 id=&quot;hd-why-heading&quot;&gt;왜 이 행동이 먼저인가요?&lt;/h3&gt;
-          &lt;div class=&quot;hd-premise-grid&quot;&gt;
-            &lt;div class=&quot;hd-premise&quot;&gt;
-              &lt;h4&gt;수치 오류&lt;/h4&gt;
-              &lt;p&gt;학습 입력 검사에서 무한대나 32비트 실수(&lt;code&gt;float32&lt;/code&gt;) 범위를 넘는 값이 감지돼 학습이 중단됐습니다.&lt;/p&gt;
-              &lt;details class=&quot;hd-error-excerpt&quot;&gt;
-                &lt;summary&gt;실제 오류 문구&lt;/summary&gt;
-                &lt;code&gt;Input X contains infinity or a value too large for dtype(&#x27;float32&#x27;).&lt;/code&gt;
-              &lt;/details&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;hd-premise&quot;&gt;
-              &lt;h4&gt;나머지 3건&lt;/h4&gt;
-              &lt;p&gt;Baseline의 Level 1·low·standard 5회 중 4회에서 같은 메시지가 나왔습니다. &lt;b&gt;2·3·5회차&lt;/b&gt;가 원인 확인 대상입니다.&lt;/p&gt;
-              &lt;div class=&quot;hd-repeat-picker&quot; role=&quot;group&quot; aria-label=&quot;반복 실행 기록&quot;&gt;
-                &lt;button type=&quot;button&quot; aria-pressed=&quot;true&quot; aria-controls=&quot;hd-repeat-readout&quot; data-repeat-record=&quot;baseline-r01-i03&quot; data-repeat-summary=&quot;Ipc 범위 초과를 확인했습니다.&quot;&gt;
-                  &lt;b&gt;1회차&lt;/b&gt;&lt;span&gt;원인 확인됨&lt;/span&gt;
-                &lt;/button&gt;
-                &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-repeat-readout&quot; data-repeat-record=&quot;baseline-r02-i03&quot; data-repeat-summary=&quot;같은 오류 메시지의 원인을 확인할 대상입니다.&quot;&gt;
-                  &lt;b&gt;2회차&lt;/b&gt;&lt;span&gt;확인 대상&lt;/span&gt;
-                &lt;/button&gt;
-                &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-repeat-readout&quot; data-repeat-record=&quot;baseline-r03-i03&quot; data-repeat-summary=&quot;같은 오류 메시지의 원인을 확인할 대상입니다.&quot;&gt;
-                  &lt;b&gt;3회차&lt;/b&gt;&lt;span&gt;확인 대상&lt;/span&gt;
-                &lt;/button&gt;
-                &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-repeat-readout&quot; data-repeat-record=&quot;baseline-r04-i03&quot; data-repeat-summary=&quot;Python 구문 오류로 중단됐습니다.&quot;&gt;
-                  &lt;b&gt;4회차&lt;/b&gt;&lt;span&gt;구문 오류&lt;/span&gt;
-                &lt;/button&gt;
-                &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-repeat-readout&quot; data-repeat-record=&quot;baseline-r05-i03&quot; data-repeat-summary=&quot;같은 오류 메시지의 원인을 확인할 대상입니다.&quot;&gt;
-                  &lt;b&gt;5회차&lt;/b&gt;&lt;span&gt;확인 대상&lt;/span&gt;
-                &lt;/button&gt;
+          &lt;h4 class=&quot;hd-term-intro&quot; id=&quot;hd-term-intro&quot;&gt;궁금하실 용어부터 설명드려요&lt;/h4&gt;
+          &lt;div class=&quot;hd-terms&quot; role=&quot;group&quot; aria-labelledby=&quot;hd-term-intro&quot;&gt;
+            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
+              &lt;summary&gt;
+                &lt;b&gt;수치 오류&lt;/b&gt;
+                &lt;span class=&quot;hd-term-brief&quot;&gt;무한대나 표현 범위를 넘는 값 때문에 학습이 멈췄습니다.&lt;/span&gt;
+              &lt;/summary&gt;
+              &lt;div class=&quot;hd-term-body&quot;&gt;
+                &lt;p&gt;모델이 학습 입력을 32비트 실수(&lt;code&gt;float32&lt;/code&gt;)로 검사할 때 아래 오류가 발생했습니다.&lt;/p&gt;
+                &lt;code class=&quot;hd-term-log&quot;&gt;Input X contains infinity or a value too large for dtype(&#x27;float32&#x27;).&lt;/code&gt;
               &lt;/div&gt;
-              &lt;p class=&quot;hd-repeat-readout&quot; id=&quot;hd-repeat-readout&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;&lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;span&gt;Ipc 범위 초과를 확인했습니다.&lt;/span&gt;&lt;/p&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;hd-premise&quot;&gt;
-              &lt;h4&gt;&lt;code&gt;Ipc&lt;/code&gt; 특징값&lt;/h4&gt;
-              &lt;p&gt;RDKit이 분자의 연결 구조를 숫자로 나타낸 특징입니다. 대표 1회차에서 이 값이 학습 입력의 표현 범위를 넘었습니다.&lt;/p&gt;
-              &lt;div class=&quot;hd-cast-path&quot; aria-label=&quot;1회차에서 확인한 오류 흐름&quot;&gt;
-                &lt;span&gt;&lt;code&gt;Ipc&lt;/code&gt; 계산&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;span&gt;&lt;code&gt;float32&lt;/code&gt; 범위 초과&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;span&gt;학습 중단&lt;/span&gt;
+            &lt;/details&gt;
+            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
+              &lt;summary&gt;
+                &lt;b&gt;나머지 3건&lt;/b&gt;
+                &lt;span class=&quot;hd-term-brief&quot;&gt;같은 오류 메시지가 나온 2·3·5회차입니다.&lt;/span&gt;
+              &lt;/summary&gt;
+              &lt;div class=&quot;hd-term-body&quot;&gt;
+                &lt;p class=&quot;hd-context&quot; id=&quot;hd-action-cohort&quot;&gt;Baseline · Level 1 · low · standard · 총 5회&lt;/p&gt;
+                &lt;table class=&quot;hd-term-run-table&quot; aria-labelledby=&quot;hd-action-cohort&quot;&gt;
+                  &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;회차&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;오류 기록과 확인 상태&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+                  &lt;tbody&gt;
+                    &lt;tr class=&quot;hd-term-target&quot;&gt;
+                      &lt;th scope=&quot;row&quot;&gt;2·3·5회차&lt;/th&gt;
+                      &lt;td&gt;&lt;b&gt;같은 수치 오류 · 원인 확인 대상&lt;/b&gt;&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r02-i03&lt;/code&gt;&lt;code&gt;baseline-r03-i03&lt;/code&gt;&lt;code&gt;baseline-r05-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                    &lt;tr&gt;
+                      &lt;th scope=&quot;row&quot;&gt;1회차&lt;/th&gt;
+                      &lt;td&gt;&lt;code&gt;Ipc&lt;/code&gt; 범위 초과를 원인으로 확인&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                    &lt;tr&gt;
+                      &lt;th scope=&quot;row&quot;&gt;4회차&lt;/th&gt;
+                      &lt;td&gt;Python 구문 오류&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r04-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                  &lt;/tbody&gt;
+                &lt;/table&gt;
               &lt;/div&gt;
-              &lt;p class=&quot;hd-context&quot;&gt;&lt;a href=&quot;https://rdkit.org/docs/source/rdkit.Chem.GraphDescriptors.html#rdkit.Chem.GraphDescriptors.Ipc&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;RDKit의 Ipc 정의&lt;/a&gt;&lt;/p&gt;
-            &lt;/div&gt;
+            &lt;/details&gt;
+            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
+              &lt;summary&gt;
+                &lt;b&gt;&lt;code&gt;Ipc&lt;/code&gt;&lt;/b&gt;
+                &lt;span class=&quot;hd-term-brief&quot;&gt;분자 구조를 나타내는 값입니다. 1회차에서 범위를 넘었습니다.&lt;/span&gt;
+              &lt;/summary&gt;
+              &lt;div class=&quot;hd-term-body&quot;&gt;
+                &lt;p&gt;RDKit이 분자의 연결 구조를 숫자로 표현한 특징값입니다. 대표 1회차에서는 아래 흐름이 확인됐습니다.&lt;/p&gt;
+                &lt;ol class=&quot;hd-cast-path&quot; role=&quot;list&quot; aria-label=&quot;대표 1회차의 학습 중단 흐름&quot;&gt;
+                  &lt;li&gt;&lt;code&gt;Ipc&lt;/code&gt; 값 계산&lt;/li&gt;&lt;li&gt;&lt;code&gt;float32&lt;/code&gt; 범위 초과&lt;/li&gt;&lt;li&gt;학습 중단&lt;/li&gt;
+                &lt;/ol&gt;
+                &lt;p class=&quot;hd-context&quot;&gt;&lt;a href=&quot;https://rdkit.org/docs/source/rdkit.Chem.GraphDescriptors.html#rdkit.Chem.GraphDescriptors.Ipc&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;RDKit의 Ipc 정의&lt;/a&gt;&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/details&gt;
           &lt;/div&gt;
           &lt;div class=&quot;hd-priority-reason&quot;&gt;
-            &lt;strong&gt;같은 원인의 사례를 더 골라야 부분 수정이 반복 실패에도 통하는지 확인할 수 있습니다.&lt;/strong&gt;
-            &lt;p&gt;대표 1회차에서는 Ipc만 수정한 방식과 코드를 다시 생성한 방식 모두 유효한 제출을 만들었습니다. 추가 사례에서 같은 예산으로 유효 제출·점수·비용을 비교합니다.&lt;/p&gt;
+            &lt;strong&gt;부분 수정이 반복 실패에도 통하는지 보려면 원인이 같은 사례가 더 필요합니다.&lt;/strong&gt;
+            &lt;p&gt;같은 오류 메시지는 5회 중 4회에 나왔습니다. 부분 수정과 전체 재생성은 대표 1회차에서 비교했습니다.&lt;/p&gt;
           &lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
@@ -2235,27 +2247,39 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-next-action h3 { margin-block: 2px; line-height: 1.35; }
 #clintox-harness-decision .hd-action-steps { width: fit-content; max-width: 100%; margin: 6px auto 0; padding-inline-start: 1.5em; text-align: start; font-size: 13px; line-height: 1.55; }
 #clintox-harness-decision .hd-action-steps li::marker { color: var(--hd-blue); font-weight: 700; }
-#clintox-harness-decision .hd-why-node { width: min(100%, 1080px); padding: 11px 14px; background: var(--hd-paper); }
-#clintox-harness-decision .hd-why-node &gt; h3 { margin-bottom: 9px; text-align: center; }
-#clintox-harness-decision .hd-premise-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); gap: 12px; text-align: start; }
-#clintox-harness-decision .hd-premise + .hd-premise { border-inline-start: 1px solid var(--hd-rule); padding-inline-start: 12px; }
-#clintox-harness-decision .hd-premise h4 { margin: 0 0 4px; font-size: 14px; }
-#clintox-harness-decision .hd-premise p, #clintox-harness-decision .hd-priority-reason p { font-size: 13px; line-height: 1.5; }
-#clintox-harness-decision .hd-error-excerpt { margin-top: 4px; font-size: 12px; }
-#clintox-harness-decision .hd-error-excerpt code { display: block; padding: 5px 7px; background: var(--hd-wash); border-radius: 4px; }
-#clintox-harness-decision .hd-repeat-picker { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; margin-top: 7px; max-width: 360px; }
-#clintox-harness-decision .hd-repeat-picker button { display: grid; justify-items: center; align-content: center; min-height: 44px; padding: 3px 2px; line-height: 1.3; border: 1px solid var(--hd-rule); border-radius: 5px; background: var(--hd-paper); }
-#clintox-harness-decision .hd-repeat-picker button:hover { border-color: var(--hd-line); }
-#clintox-harness-decision .hd-repeat-picker button[aria-pressed=&quot;true&quot;] { background: var(--hd-select); border-color: var(--hd-line); }
-#clintox-harness-decision .hd-repeat-picker b { font-size: 12px; }
-#clintox-harness-decision .hd-repeat-picker span { font-size: 11px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-premise .hd-repeat-readout { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 5px; font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-cast-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 7px 0 4px; font-size: 12px; }
-#clintox-harness-decision .hd-cast-path span:not([aria-hidden]) { padding: 2px 5px; border: 1px solid var(--hd-rule); border-radius: 4px; background: var(--hd-wash); }
-#clintox-harness-decision .hd-cast-path span:last-child { border-color: var(--hd-line); background: var(--hd-select); }
-#clintox-harness-decision .hd-premise .hd-context { font-size: 12px; }
-#clintox-harness-decision .hd-priority-reason { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--hd-rule); text-align: start; }
+#clintox-harness-decision .hd-why-node { padding: 12px 16px; background: var(--hd-paper); text-align: start; }
+#clintox-harness-decision .hd-term-intro { margin: 3px 0 8px; font-size: 14px; color: var(--hd-muted); }
+#clintox-harness-decision .hd-terms { border-block-start: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-term { border-block-end: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-term &gt; summary {
+  display: grid; grid-template-columns: minmax(88px,0.2fr) minmax(0,1fr) 12px; gap: 8px;
+  align-items: center; width: 100%; min-height: 44px; padding: 7px 8px;
+  color: var(--hd-ink); cursor: pointer; list-style: none;
+  transition: background-color var(--hd-fast) var(--hd-ease);
+}
+#clintox-harness-decision .hd-term &gt; summary::-webkit-details-marker { display: none; }
+#clintox-harness-decision .hd-term &gt; summary:is(:hover,:focus-visible), #clintox-harness-decision .hd-term[open] &gt; summary { background: var(--hd-wash); }
+#clintox-harness-decision .hd-term &gt; summary::after {
+  content: &quot;&quot;; justify-self: center; width: 7px; height: 7px; margin-top: -3px;
+  border-inline-end: 1.5px solid var(--hd-blue); border-block-end: 1.5px solid var(--hd-blue);
+  transform: rotate(45deg); transition: transform var(--hd-fast) var(--hd-ease);
+}
+#clintox-harness-decision .hd-term[open] &gt; summary::after { transform: rotate(225deg); margin-top: 3px; }
+#clintox-harness-decision .hd-term-brief { font-size: 13px; }
+#clintox-harness-decision .hd-term-body { padding: 7px 8px 10px; font-size: 13px; line-height: 1.55; }
+#clintox-harness-decision .hd-term-log { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 4px; background: var(--hd-wash); }
+#clintox-harness-decision .hd-term-run-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+#clintox-harness-decision .hd-term-run-table :is(th,td) { padding: 5px 7px; border-bottom: 1px solid var(--hd-rule); text-align: start; vertical-align: top; }
+#clintox-harness-decision .hd-term-run-table thead th { font-size: 12px; color: var(--hd-muted); }
+#clintox-harness-decision .hd-term-run-table th[scope=&quot;row&quot;] { width: 8em; }
+#clintox-harness-decision .hd-term-target { background: var(--hd-select); }
+#clintox-harness-decision .hd-term-run-ids { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 2px; font-size: 11px; }
+#clintox-harness-decision .hd-cast-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 7px 0 4px; padding: 0; list-style: none; font-size: 12px; }
+#clintox-harness-decision .hd-cast-path li { display: flex; align-items: center; gap: 6px; }
+#clintox-harness-decision .hd-cast-path li + li::before { content: &quot;→&quot;; color: var(--hd-muted); }
+#clintox-harness-decision .hd-priority-reason { margin-top: 10px; padding: 6px 10px; border-inline-start: 2px solid var(--hd-line); background: var(--hd-wash); }
 #clintox-harness-decision .hd-priority-reason strong { margin-block: 0 2px; font-size: 14px; }
+#clintox-harness-decision .hd-priority-reason p { font-size: 13px; line-height: 1.5; }
 #clintox-harness-decision .hd-role .hd-node-label { color: var(--hd-blue); font-weight: 650; }
 #clintox-harness-decision .hd-role .hd-node-label a { font-weight: 400; }
 #clintox-harness-decision .hd-node + .hd-node::before { content: &quot;&quot;; position: absolute; left: 50%; top: -11px; height: 10px; width: 2px; background: var(--hd-line); transform: translateX(-50%); }
@@ -2333,14 +2357,13 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-merge { transform: scaleY(-1); }
 #clintox-harness-decision .hd-design-outcome ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 13px; padding: 0; margin: 3px 0 0; list-style: none; font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 880px) {
-  #clintox-harness-decision .hd-premise-grid { grid-template-columns: 1fr; gap: 9px; }
-  #clintox-harness-decision .hd-premise + .hd-premise { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--hd-rule); padding-top: 8px; }
-}
 @media (max-width: 560px) {
   #clintox-harness-decision :is(.hd-header,.hd-tree,.hd-answer) { padding-inline: 12px; }
   #clintox-harness-decision .hd-goal-path { padding-left: 12px; justify-items: start; text-align: left; }
   #clintox-harness-decision .hd-node + .hd-node::before { left: 12px; }
+  #clintox-harness-decision .hd-term &gt; summary { grid-template-columns: minmax(0,1fr) 12px; gap: 1px 8px; }
+  #clintox-harness-decision .hd-term &gt; summary::after { grid-column: 2; grid-row: 1 / span 2; }
+  #clintox-harness-decision .hd-term-run-table th[scope=&quot;row&quot;] { width: 5em; }
   #clintox-harness-decision .hd-branch-grid { margin-left: 24px; }
   #clintox-harness-decision .hd-branch-grid::before { left: 0; height: 100%; background: var(--hd-rule); }
   #clintox-harness-decision :is(.hd-branch-grid::after,.hd-active-connector) { display: none; }
@@ -2366,6 +2389,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 @media (prefers-reduced-motion: reduce) {
   #clintox-harness-decision button { transition: none; }
+  #clintox-harness-decision .hd-term &gt; summary, #clintox-harness-decision .hd-term &gt; summary::after { transition: none; }
 }
 
 #clintox-harness-decision .hd-priority-panel h3 { font-size: 20px; margin-top: 1px; text-wrap: balance; }
@@ -2537,21 +2561,6 @@ html&gt;body{padding:0}&lt;/style&gt;
     if (condition) selectCondition(condition, false);
     if (stage) selectStage(stage, false);
   }
-
-  const repeatButtons = [...root.querySelectorAll(&quot;[data-repeat-record]&quot;)];
-  const repeatReadout = root.querySelector(&quot;#hd-repeat-readout&quot;);
-  const repeatId = repeatReadout.querySelector(&quot;code&quot;);
-  const repeatSummary = repeatReadout.querySelector(&quot;span&quot;);
-
-  repeatButtons.forEach((button) =&gt; {
-    button.addEventListener(&quot;click&quot;, () =&gt; {
-      if (isSelected(button)) return;
-      repeatButtons.forEach((item) =&gt; item.setAttribute(&quot;aria-pressed&quot;, String(item === button)));
-      repeatId.textContent = button.dataset.repeatRecord;
-      repeatSummary.textContent = button.dataset.repeatSummary;
-      revealChange(repeatReadout);
-    });
-  });
 
   questions.forEach((button) =&gt; {
     button.addEventListener(&quot;click&quot;, () =&gt; {
