@@ -1901,32 +1901,41 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;div id=&quot;clintox-harness-decision&quot; lang=&quot;ko&quot;&gt;
   &lt;div class=&quot;hd-frame&quot;&gt;
     &lt;header class=&quot;hd-header&quot;&gt;
-      &lt;h2&gt;ClinTox 하네스 연구 질문&lt;/h2&gt;
-      &lt;p class=&quot;hd-meta&quot;&gt;GPT-6 Luna · low · 기존 80회 기록과 단일 실패 복구 비교&lt;/p&gt;
+      &lt;h1 class=&quot;hd-sr&quot;&gt;ClinTox 하네스 연구 질문&lt;/h1&gt;
+      &lt;div class=&quot;hd-first-path&quot;&gt;
+        &lt;section class=&quot;hd-first-node&quot; aria-labelledby=&quot;hd-team-goal-title&quot;&gt;
+          &lt;h2 id=&quot;hd-team-goal-title&quot;&gt;팀 목표&lt;/h2&gt;
+          &lt;p&gt;과학 에이전트의 성능·비용·안정성을 비교하는 리더보드를 만듭니다.&lt;/p&gt;
+        &lt;/section&gt;
+        &lt;span class=&quot;hd-path-arrow&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;
+        &lt;section class=&quot;hd-first-node&quot; aria-labelledby=&quot;hd-trace-role-title&quot;&gt;
+          &lt;h2 id=&quot;hd-trace-role-title&quot;&gt;트레이스 분석 담당&lt;/h2&gt;
+          &lt;p&gt;첫 오류부터 수정·제출까지 기록합니다.&lt;/p&gt;
+        &lt;/section&gt;
+        &lt;span class=&quot;hd-path-arrow&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;
+        &lt;section class=&quot;hd-first-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot;&gt;
+          &lt;h2 id=&quot;hd-next-action-title&quot;&gt;바로 실행할 것&lt;/h2&gt;
+          &lt;p class=&quot;hd-action-headline&quot;&gt;2·3·5회차의 수치 오류가 &lt;code&gt;Ipc&lt;/code&gt; 때문인지 확인합니다.&lt;/p&gt;
+        &lt;/section&gt;
+      &lt;/div&gt;
     &lt;/header&gt;
 
     &lt;div class=&quot;hd-workbench&quot;&gt;
-      &lt;aside class=&quot;hd-action-rail&quot; aria-label=&quot;팀 목표와 실행 순서&quot;&gt;
-        &lt;div class=&quot;hd-role-context&quot;&gt;
-          &lt;div&gt;&lt;span&gt;팀 목표&lt;/span&gt;&lt;p&gt;과학 에이전트의 성능·비용·안정성을 비교하는 리더보드를 만듭니다.&lt;/p&gt;&lt;/div&gt;
-          &lt;div&gt;&lt;span&gt;트레이스 분석 담당&lt;/span&gt;&lt;p&gt;첫 오류부터 수정·제출까지 기록합니다.&lt;/p&gt;&lt;/div&gt;
-        &lt;/div&gt;
-        &lt;section class=&quot;hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot; tabindex=&quot;-1&quot;&gt;
-          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;바로 실행할 것&lt;/h3&gt;
-          &lt;p class=&quot;hd-action-headline&quot;&gt;2·3·5회차의 수치 오류가 &lt;code&gt;Ipc&lt;/code&gt; 때문인지 확인합니다.&lt;/p&gt;
-          &lt;ol class=&quot;hd-action-steps&quot;&gt;
-            &lt;li data-action-evidence=&quot;failure&quot; class=&quot;hd-step-active&quot;&gt;
-              &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;1&lt;/span&gt;&lt;span&gt;실패 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 찾기&lt;/span&gt;&lt;/button&gt;
-            &lt;/li&gt;
-            &lt;li data-action-evidence=&quot;recovery&quot;&gt;
-              &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;2&lt;/span&gt;&lt;span&gt;&lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/span&gt;&lt;/button&gt;
-            &lt;/li&gt;
-            &lt;li data-action-evidence=&quot;compare&quot;&gt;
-              &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;3&lt;/span&gt;&lt;span&gt;같은 원인 사례 넘기기&lt;/span&gt;&lt;/button&gt;
-            &lt;/li&gt;
-          &lt;/ol&gt;
-          &lt;button class=&quot;hd-why-button&quot; type=&quot;button&quot; data-question=&quot;why&quot; aria-controls=&quot;hd-answer-why&quot; aria-pressed=&quot;false&quot;&gt;왜 이 행동이 먼저인가요? &lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;
-        &lt;/section&gt;
+      &lt;aside class=&quot;hd-action-rail&quot; aria-labelledby=&quot;hd-plan-heading&quot;&gt;
+        &lt;h2 class=&quot;hd-plan-heading&quot; id=&quot;hd-plan-heading&quot;&gt;실행 순서&lt;/h2&gt;
+        &lt;ol class=&quot;hd-action-steps&quot;&gt;
+          &lt;li data-action-evidence=&quot;failure&quot; class=&quot;hd-step-active&quot;&gt;
+            &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;1&lt;/span&gt;&lt;span&gt;실패 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 찾기&lt;/span&gt;&lt;/button&gt;
+          &lt;/li&gt;
+          &lt;li data-action-evidence=&quot;recovery&quot;&gt;
+            &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;2&lt;/span&gt;&lt;span&gt;&lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/span&gt;&lt;/button&gt;
+          &lt;/li&gt;
+          &lt;li data-action-evidence=&quot;compare&quot;&gt;
+            &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;3&lt;/span&gt;&lt;span&gt;같은 원인 사례 넘기기&lt;/span&gt;&lt;/button&gt;
+          &lt;/li&gt;
+        &lt;/ol&gt;
+        &lt;button class=&quot;hd-why-button&quot; type=&quot;button&quot; data-question=&quot;why&quot; aria-controls=&quot;hd-answer-why&quot; aria-pressed=&quot;false&quot;&gt;왜 이 행동이 먼저인가요? &lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;
+        &lt;p class=&quot;hd-meta hd-rail-meta&quot;&gt;&lt;span&gt;ClinTox · GPT-6 Luna · low&lt;/span&gt;&lt;span&gt;기존 80회 기록과 대표 실패 비교&lt;/span&gt;&lt;/p&gt;
       &lt;/aside&gt;
       &lt;main class=&quot;hd-evidence&quot; aria-label=&quot;선택한 근거&quot;&gt;
         &lt;section class=&quot;hd-answer&quot; id=&quot;hd-answer-failure&quot; data-answer=&quot;failure&quot; aria-labelledby=&quot;hd-failure-heading&quot;&gt;
@@ -2256,8 +2265,34 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision :is(a,button,summary):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 2px; }
 #clintox-harness-decision .hd-frame { background: var(--hd-paper); border: 1px solid var(--hd-rule); border-radius: 8px; text-align: left; }
 #clintox-harness-decision :is(.hd-header,.hd-answer) { padding-inline: 20px; }
-#clintox-harness-decision .hd-header { padding-block: 12px 10px; border-bottom: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-header p { margin-top: 3px; }
+#clintox-harness-decision .hd-header { padding-block: 6px; border-bottom: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-first-path {
+  display: grid;
+  grid-template-columns: minmax(0,1.13fr) 20px minmax(0,.9fr) 20px minmax(0,1.55fr);
+  align-items: stretch;
+  border: 1px solid var(--hd-rule);
+  border-radius: 6px;
+  background: var(--hd-wash);
+}
+#clintox-harness-decision .hd-first-node { min-width: 0; padding: 5px 11px; }
+#clintox-harness-decision .hd-first-node h2 { margin: 0 0 3px; color: var(--hd-blue); font-size: 13px; line-height: 1.35; font-weight: 700; }
+#clintox-harness-decision .hd-first-node p { font-size: 14px; line-height: 1.45; font-weight: 560; }
+#clintox-harness-decision .hd-path-arrow { align-self: center; justify-self: center; color: var(--hd-blue); font-size: 15px; }
+#clintox-harness-decision .hd-next-action {
+  border-inline-start: 3px solid var(--hd-line);
+  border-radius: 0 5px 5px 0;
+  background: var(--hd-select);
+}
+#clintox-harness-decision .hd-next-action .hd-action-headline { font-size: 20px; line-height: 1.35; font-weight: 750; text-wrap: balance; }
+#clintox-harness-decision .hd-plan-heading { margin: 0; font-size: 14px; font-weight: 700; }
+#clintox-harness-decision .hd-rail-meta { display: grid; gap: 2px; margin-top: 10px; }
+@media (max-width: 760px) {
+  #clintox-harness-decision .hd-first-path { grid-template-columns: minmax(0,1fr); }
+  #clintox-harness-decision .hd-first-node { padding-block: 6px; }
+  #clintox-harness-decision .hd-path-arrow { justify-self: start; margin-inline-start: 12px; line-height: 1; transform: rotate(90deg); }
+  #clintox-harness-decision .hd-next-action { border-radius: 0 0 5px 5px; }
+  #clintox-harness-decision .hd-next-action .hd-action-headline { font-size: 17px; }
+}
 #clintox-harness-decision .hd-meta { font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-term-log { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 4px; background: var(--hd-wash); }
 #clintox-harness-decision .hd-term-run-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
@@ -2314,8 +2349,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 7px; padding-top: 8px; border-top: 1px solid var(--hd-rule); }
 #clintox-harness-decision .hd-branch-opening { margin-bottom: 7px; line-height: 1.5; }
 #clintox-harness-decision .hd-branch-opening b { margin-inline-end: 8px; color: var(--hd-blue); font-size: 12px; }
-#clintox-harness-decision :is(.hd-branch-opening,.hd-next-action) { scroll-margin-block-start: 12px; }
-#clintox-harness-decision :is(.hd-branch-opening,.hd-next-action):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
+#clintox-harness-decision .hd-branch-opening { scroll-margin-block-start: 12px; }
+#clintox-harness-decision .hd-branch-opening:focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
 #clintox-harness-decision .hd-branch-close p { flex: 1 1 32rem; line-height: 1.55; }
 #clintox-harness-decision .hd-branch-close .hd-action { min-height: 44px; }
 #clintox-harness-decision .hd-ipc-code { margin-block: 6px; border: 1px solid var(--hd-rule); border-radius: 5px; background: var(--hd-wash); }
@@ -2439,8 +2474,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-frame { max-width: 1320px; margin-inline: auto; }
 #clintox-harness-decision .hd-workbench {
   display: grid;
-  grid-template-columns: clamp(235px,25vw,294px) minmax(0,1fr);
-  min-height: 538px;
+  grid-template-columns: clamp(216px,23vw,260px) minmax(0,1fr);
+  min-height: 535px;
 }
 #clintox-harness-decision .hd-action-rail {
   min-width: 0;
@@ -2448,11 +2483,6 @@ html&gt;body{padding:0}&lt;/style&gt;
   border-inline-end: 1px solid var(--hd-rule);
   background: var(--hd-wash);
 }
-#clintox-harness-decision .hd-role-context { display: grid; gap: 9px; }
-#clintox-harness-decision .hd-role-context span { color: var(--hd-blue); font-size: 12px; font-weight: 650; }
-#clintox-harness-decision .hd-role-context p { font-size: 13px; line-height: 1.5; }
-#clintox-harness-decision .hd-next-action { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-action-headline { margin-top: 5px; font-weight: 650; }
 #clintox-harness-decision .hd-action-steps { display: grid; gap: 5px; padding: 0; margin-block: 11px 8px; list-style: none; }
 #clintox-harness-decision .hd-action-steps button {
   display: grid;
@@ -2485,7 +2515,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 #clintox-harness-decision .hd-evidence { min-width: 0; display: flex; }
 #clintox-harness-decision .hd-evidence &gt; .hd-answer { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 15px 19px; }
-#clintox-harness-decision .hd-evidence &gt; .hd-answer &gt; h3 { font-size: 20px; line-height: 1.35; }
+#clintox-harness-decision .hd-evidence &gt; .hd-answer &gt; h3 { font-size: 18px; line-height: 1.35; }
 #clintox-harness-decision .hd-evidence-context { margin-top: 4px; }
 #clintox-harness-decision .hd-switcher, #clintox-harness-decision .hd-view { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; }
 #clintox-harness-decision .hd-view-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding-bottom: 7px; border-bottom: 1px solid var(--hd-rule); }
