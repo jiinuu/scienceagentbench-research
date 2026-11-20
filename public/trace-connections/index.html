@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClinTox 트레이스 연결도</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --ink: #142c40;
+      --muted: #475e73;
+      --line: #d8e3ec;
+      --paper: #fff;
+      --blue: #164e79;
+      --blue-bg: #eaf3fa;
+      --green: #1b5a49;
+      --green-bg: #eaf5f1;
+      --red: #993b36;
+      --red-bg: #fbefed;
+      --sand: #795420;
+      --sand-bg: #fbf3e7;
+      --label: 196px;
+    }
+    body {
+      margin: 0;
+      background: #f3f7fb;
+      color: var(--ink);
+      font: 14px/1.48 system-ui, "Malgun Gothic", sans-serif;
+    }
+    main { max-width: 1320px; margin: auto; padding: 24px 30px 18px; }
+    header, .board-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    header { margin-bottom: 16px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -.055em; }
+    .condition { margin-top: 6px; color: var(--muted); }
+    .conclusion { max-width: 430px; padding: 9px 13px; border-left: 3px solid var(--red); background: var(--red-bg); color: #682f29; font-weight: 660; word-break: keep-all; }
+    .board { padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+    .board-header { margin-bottom: 11px; }
+    h2 { font-size: 17px; letter-spacing: -.025em; }
+    .hint { color: var(--muted); font-size: 12px; }
+    .matrix-scroll { overflow: auto; }
+    .matrix { min-width: 960px; }
+    .stage-grid { display: grid; grid-template-columns: var(--label) repeat(6, minmax(0, 1fr)); }
+    .rail { padding: 9px 12px 0 0; color: var(--muted); font-size: 12px; }
+    .rail strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 14px; }
+    code { font: .92em ui-monospace, Consolas, monospace; }
+    .stage {
+      position: relative; margin: 0 5px; min-height: 96px; padding: 8px 9px;
+      border: 1px solid var(--line); border-radius: 7px; text-align: left;
+      color: var(--ink); background: #f8fafc; font: inherit; cursor: pointer;
+    }
+    .stage:not(:last-child)::after {
+      position: absolute; right: -12px; top: 37%; z-index: 1;
+      content: "›"; font-size: 18px; font-weight: 700; color: #7890a3;
+    }
+    .stage small, .stage b, .stage span { display: block; }
+    .stage small { min-height: 17px; color: var(--muted); font: 11px/1.5 ui-monospace, Consolas, monospace; }
+    .stage b { margin: 2px 0; font-size: 14px; letter-spacing: -.03em; }
+    .stage span { color: var(--muted); font-size: 12px; }
+    .stage.response { background: var(--blue-bg); }
+    .stage.error { background: var(--red-bg); }
+    .stage.error span { color: var(--red); font-weight: 650; }
+    .stage.recovery { background: var(--green-bg); }
+    .stage[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+    .stage:focus-visible, a:focus-visible { outline: 2px solid #0968a7; outline-offset: 2px; }
+    .links { display: grid; grid-template-columns: var(--label) repeat(6, minmax(0, 1fr)); align-items: center; margin: 7px 0 8px; }
+    .links div { margin: 0 5px; min-height: 28px; padding: 4px 5px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; }
+    .links strong { color: var(--muted); font-size: 12px; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+    .tool-column { width: var(--label); }
+    th, td { border-top: 1px solid var(--line); vertical-align: middle; }
+    tbody th { padding: 6px 8px 6px 0; text-align: left; font-weight: 650; }
+    .state { display: block; color: var(--muted); font-size: 10px; font-weight: 550; }
+    td { padding: 5px; text-align: center; color: var(--muted); }
+    .mark { display: block; padding: 3px 4px; border-radius: 4px; background: var(--blue-bg); color: var(--blue); }
+    .harness .mark { background: var(--green-bg); color: var(--green); }
+    .sdk .mark { background: #edf1f6; color: #344e65; }
+    .extension .mark { border: 1px dashed #ac946f; padding: 2px 4px; background: var(--sand-bg); color: var(--sand); }
+    .tool-view td { text-align: left; }
+    .selected { background: #f0f5fa; }
+    .tool-view .mark { padding-left: 10px; }
+    .evidence { margin-top: 12px; padding: 12px 16px; border: 1px solid #b9cfe3; border-radius: 8px; background: #f7fbff; }
+    .evidence h2 { margin-bottom: 6px; }
+    dl { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 16px; margin: 0; }
+    dl div + div { border-left: 1px solid var(--line); padding-left: 15px; }
+    dt { color: var(--muted); font-size: 11px; font-weight: 700; }
+    dd { min-height: 2.96em; margin: 3px 0 0; font-size: 13px; }
+    footer { display: flex; flex-wrap: wrap; gap: 4px 13px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    a { color: var(--blue); }
+    .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 780px) {
+      main { padding: 18px 13px; }
+      header { display: block; }
+      .conclusion { margin-top: 10px; max-width: none; }
+      .board { padding: 12px; }
+      .board-header { align-items: flex-start; }
+      dl { grid-template-columns: 1fr; gap: 8px; }
+      dl div + div { border-left: 0; padding-left: 0; }
+      dd { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>ClinTox 트레이스 연결도</h1>
+        <p class="condition">DatawiseAgent 실제 실행 한 건 · Level 3 · low · standard</p>
+      </div>
+      <p class="conclusion">04번 Luna 응답 완료 → 로컬 Python 실행 실패</p>
+    </header>
+    <section class="board" aria-labelledby="coverage-title">
+      <div class="board-header">
+        <h2 id="coverage-title">실행 순서와 도구별 기록 범위</h2>
+        <p class="hint">단계를 선택하면 아래에서 근거를 확인할 수 있습니다.</p>
+      </div>
+      <div class="matrix-scroll" role="region" aria-label="단계와 도구 비교" tabindex="0">
+        <div class="matrix">
+          <div class="stage-grid" role="group" aria-label="실행 단계 선택">
+            <div class="rail"><strong>같은 실행과 시도</strong><code>run_id</code> · <code>attempt_id</code></div>
+            <button class="stage" type="button" data-stage="0" aria-pressed="false"><small>call-04</small><b>① 요청 준비</b><span>단계와 설정 저장</span></button>
+            <button class="stage response" type="button" data-stage="1" aria-pressed="false"><small>call-04</small><b>② Luna 응답</b><span>완료 · 2,314토큰</span></button>
+            <button class="stage error" type="button" data-stage="2" aria-pressed="true"><small>call-04</small><b>③ Python 실행</b><span>실행 실패 · 1.19초</span></button>
+            <button class="stage" type="button" data-stage="3" aria-pressed="false"><small>call-05</small><b>④ 오류 전달</b><span>다음 요청에 첨부</span></button>
+            <button class="stage recovery" type="button" data-stage="4" aria-pressed="false"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>두 재실행 통과</span></button>
+            <button class="stage recovery" type="button" data-stage="5" aria-pressed="false"><small>final</small><b>⑥ 제출·채점</b><span>CSV 검증·채점 완료</span></button>
+          </div>
+          <div class="links" aria-label="기록 연결 키">
+            <strong>기록 연결 키</strong>
+            <div><code>call_id</code></div>
+            <div><code>call_id ↔ response_id</code></div>
+            <div><code>call_id · event_id</code></div>
+            <div><code>origin_call</code> 04 → 05</div>
+            <div><code>call_id</code> 05 · 06</div>
+            <div><code>attempt_id</code></div>
+          </div>
+          <table aria-label="도구별 기록과 조회 범위">
+            <colgroup><col class="tool-column"><col span="6"></colgroup>
+            <thead class="sr-only"><tr><th scope="col">도구</th><th scope="col">요청 준비</th><th scope="col">Luna 응답</th><th scope="col">Python 실행</th><th scope="col">오류 전달</th><th scope="col">수정과 재검증</th><th scope="col">제출과 채점</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Responses API / Logs<span class="state">현재 사용</span></th>
+                <td>—</td><td><span class="mark">응답·사용량</span></td><td>—</td><td><span class="mark">05의 저장 입력 조회</span></td><td><span class="mark">05·06의 모델 응답</span></td><td>—</td></tr>
+              <tr class="harness"><th scope="row">하네스 로그<span class="state">현재 사용 · events.jsonl</span></th>
+                <td><span class="mark">요청 파일</span></td><td><span class="mark">응답 파일</span></td><td><span class="mark">시작·실패</span></td><td><span class="mark">진단·첨부</span></td><td><span class="mark">재실행 결과</span></td><td><span class="mark">CSV·채점</span></td></tr>
+              <tr class="sdk"><th scope="row">Agents SDK Traces<span class="state">별도 실행의 재구성 확인</span></th>
+                <td>—</td><td><span class="mark">모델 스팬</span></td><td><span class="mark">실행 스팬</span></td><td><span class="mark">피드백 스팬</span></td><td><span class="mark">복구 스팬</span></td><td><span class="mark">검증·채점 스팬</span></td></tr>
+              <tr class="extension"><th scope="row">NVIDIA NeMo Relay<span class="state">합성 검증 · ATOF / OTLP</span></th>
+                <td>—</td><td><span class="mark">모델 호출 래퍼</span></td><td><span class="mark">로컬 실행 래퍼</span></td><td><span class="mark">앱 이벤트 추가</span></td><td><span class="mark">재실행 래퍼</span></td><td>—</td></tr>
+              <tr class="extension tool-view"><th scope="row">OpenTelemetry → Phoenix<span class="state">로컬 OTLP 수신 검증</span></th>
+                <td colspan="6"><span class="mark">기록한 스팬을 같은 <code>trace_id</code>로 전송 · Phoenix를 붙이면 탐색 화면에서 조회</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="evidence" aria-live="polite" aria-labelledby="selected-title">
+      <h2 id="selected-title">③ Python 실행의 연결 근거</h2>
+      <dl>
+        <div><dt>실제 관측</dt><dd id="observed">04번 모델 응답 뒤 Python 실행이 시작되고 1.19초 후 실패했습니다.</dd></div>
+        <div><dt>연결에 쓰인 키</dt><dd id="join">call-04 · event-016 → event-017</dd></div>
+        <div><dt>기록 출처</dt><dd id="source">로컬 worker의 실행 이벤트</dd></div>
+      </dl>
+    </section>
+    <footer>
+      <a href="../research.html#playground">연구 노트로 돌아가기</a>
+      <span>저장된 한 실행에서 원본 이벤트의 연결만 발췌했습니다.</span>
+      <a href="https://developers.openai.com/api/reference/resources/responses/methods/retrieve">Responses API</a>
+      <a href="https://openai.github.io/openai-agents-python/tracing/">Agents SDK</a>
+      <a href="https://docs.nvidia.com/nemo/relay/getting-started/quick-start/python">NeMo Relay</a>
+      <a href="https://opentelemetry.io/docs/languages/python/instrumentation/">OpenTelemetry</a>
+    </footer>
+  </main>
+  <script>
+    const evidence = [
+      ["① 요청 준비", "04번 실행용 요청의 설정과 시작 시각이 저장됐습니다. 같은 호출의 응답 기록을 이어 봅니다.", "event-014 · call-04", "하네스 요청 파일 · model_request"],
+      ["② Luna 응답", "응답 상태는 completed, 총 사용량은 2,314토큰입니다. 요청 준비부터 응답 기록까지 약 6.15초였습니다.", "call-04 ↔ response_id · event-015", "Responses API · 저장 응답 · 로컬 수신 시각"],
+      ["③ Python 실행", "04번 모델 응답 뒤 Python 실행이 시작되고 1.19초 후 실패했습니다.", "call-04 · event-016 → event-017", "로컬 worker의 실행 이벤트"],
+      ["④ 오류 전달", "05번 요청에 04번 오류 진단과 실패 코드가 실렸고 Luna 응답이 돌아왔습니다.", "origin_call 04 → call-05 · event-020/021", "하네스 요청·응답 파일 · feedback_in_request"],
+      ["⑤ 수정·재검증", "05번 수정 코드를 실행해 통과했고, 06번에서 정리한 코드를 다시 실행해 통과했습니다.", "call-05 · call-06 · event-023/029", "로컬 worker · debug 및 filter 단계"],
+      ["⑥ 제출·채점", "최종 코드를 새 환경에서 실행한 뒤 예측 CSV 공개 검사를 통과하고 채점을 마쳤습니다.", "attempt_id · event-051/053", "하네스 검증 기록 · 평가 로그"],
+    ];
+    const buttons = Array.from(document.querySelectorAll(".stage"));
+    const rows = document.querySelectorAll("tbody tr:not(.tool-view)");
+    const fields = ["selected-title", "observed", "join", "source"].map(id => document.getElementById(id));
+
+    function selectStage(index) {
+      buttons.forEach((button, position) => button.setAttribute("aria-pressed", position === index));
+      rows.forEach(row => Array.from(row.cells).slice(1).forEach((cell, position) => {
+        cell.classList.toggle("selected", position === index);
+      }));
+      fields.forEach((field, position) => {
+        field.textContent = evidence[index][position] + (position === 0 ? "의 연결 근거" : "");
+      });
+    }
+    buttons.forEach(button => button.addEventListener("click", () => selectStage(Number(button.dataset.stage))));
+    selectStage(2);
+  </script>
+</body>
+</html>
