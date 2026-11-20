@@ -1918,9 +1918,13 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;p class=&quot;hd-rq&quot;&gt;하네스 비교 담당과 이 사례표를 보고 시험할 대응을 고릅니다.&lt;/p&gt;
         &lt;/div&gt;
         &lt;section class=&quot;hd-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot;&gt;
-          &lt;div class=&quot;hd-node-label&quot;&gt;지금 할 일&lt;/div&gt;
-          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;남은 수치 오류 3건의 원인을 확인해 다음 비교 사례를 고릅니다&lt;/h3&gt;
-          &lt;p class=&quot;hd-rq&quot;&gt;Level 1·standard의 반복 2·3·5에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부와 &lt;code&gt;float32&lt;/code&gt; 변환 전후를 대조합니다. 같은 원인이 확인된 사례를 다음 비교에 넘깁니다.&lt;/p&gt;
+          &lt;div class=&quot;hd-node-label&quot;&gt;바로 실행할 것&lt;/div&gt;
+          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;수치 오류가 난 나머지 3건에서 &lt;code&gt;Ipc&lt;/code&gt; 특징값이 원인인지 확인합니다.&lt;/h3&gt;
+          &lt;ol class=&quot;hd-action-steps&quot;&gt;
+            &lt;li&gt;Level 1·standard 반복 2·3·5의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/li&gt;
+            &lt;li&gt;&lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우 &lt;code&gt;float32&lt;/code&gt; 변환 전후의 값 범위를 대조합니다.&lt;/li&gt;
+            &lt;li&gt;원인이 대표 사례와 같은 건을 다음 복구 비교에 넘깁니다.&lt;/li&gt;
+          &lt;/ol&gt;
         &lt;/section&gt;
         &lt;div class=&quot;hd-node hd-why-node&quot;&gt;
           &lt;h3 id=&quot;hd-why-heading&quot;&gt;왜 이 행동이 먼저인가요?&lt;/h3&gt;
@@ -2185,6 +2189,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-next-action { background: var(--hd-select); border-color: var(--hd-line); padding-block: 7px; }
 #clintox-harness-decision .hd-next-action .hd-node-label { color: var(--hd-blue); font-weight: 700; }
 #clintox-harness-decision .hd-next-action h3 { margin-block: 2px; line-height: 1.35; }
+#clintox-harness-decision .hd-action-steps { width: fit-content; max-width: 100%; margin: 6px auto 0; padding-inline-start: 1.5em; text-align: start; font-size: 13px; line-height: 1.55; }
+#clintox-harness-decision .hd-action-steps li::marker { color: var(--hd-blue); font-weight: 700; }
 #clintox-harness-decision .hd-why-node { width: max-content; max-width: 100%; padding: 2px 9px; background: var(--hd-paper); }
 #clintox-harness-decision .hd-why-node h3 { font-size: 13px; letter-spacing: 0; }
 #clintox-harness-decision .hd-role .hd-node-label { color: var(--hd-blue); font-weight: 650; }
