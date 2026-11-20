@@ -1905,344 +1905,320 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;p class=&quot;hd-meta&quot;&gt;GPT-6 Luna · low · 기존 80회 기록과 단일 실패 복구 비교&lt;/p&gt;
     &lt;/header&gt;
 
-    &lt;section class=&quot;hd-tree&quot; aria-label=&quot;팀 목표에서 다음 행동과 근거까지&quot;&gt;
-      &lt;div class=&quot;hd-goal-path&quot;&gt;
-        &lt;div class=&quot;hd-node hd-team&quot;&gt;
-          &lt;div class=&quot;hd-node-label&quot;&gt;팀 목표 &lt;/div&gt;
-          &lt;strong&gt;과학 에이전트의 성능·비용·실행 안정성을 비교하는 공개 리더보드를 만듭니다.&lt;/strong&gt;
-          &lt;p class=&quot;hd-rq&quot;&gt;같은 Luna라도 하네스를 바꾸면 성능과 비용은 어떻게 달라질까요? &lt;/p&gt;
+    &lt;div class=&quot;hd-workbench&quot;&gt;
+      &lt;aside class=&quot;hd-action-rail&quot; aria-label=&quot;팀 목표와 실행 순서&quot;&gt;
+        &lt;div class=&quot;hd-role-context&quot;&gt;
+          &lt;div&gt;&lt;span&gt;팀 목표&lt;/span&gt;&lt;p&gt;과학 에이전트의 성능·비용·안정성을 비교하는 리더보드를 만듭니다.&lt;/p&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;span&gt;트레이스 분석 담당&lt;/span&gt;&lt;p&gt;첫 오류부터 수정·제출까지 기록합니다.&lt;/p&gt;&lt;/div&gt;
         &lt;/div&gt;
-        &lt;div class=&quot;hd-node hd-role&quot;&gt;
-          &lt;div class=&quot;hd-node-label&quot;&gt;Trace 분석 담당 &lt;/div&gt;
-          &lt;strong&gt;ClinTox에서 첫 오류가 전달된 뒤 무엇이 바뀌고, 제출·채점까지 갔는지 사례표에 남깁니다.&lt;/strong&gt;
-          &lt;p class=&quot;hd-rq&quot;&gt;하네스 비교 담당과 이 사례표를 보고 시험할 대응을 고릅니다.&lt;/p&gt;
-        &lt;/div&gt;
-        &lt;section class=&quot;hd-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot; tabindex=&quot;-1&quot;&gt;
-          &lt;div class=&quot;hd-node-label&quot;&gt;바로 실행할 것&lt;/div&gt;
-          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;수치 오류가 난 나머지 3건에서 &lt;code&gt;Ipc&lt;/code&gt; 특징값이 원인인지 확인합니다.&lt;/h3&gt;
+        &lt;section class=&quot;hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot; tabindex=&quot;-1&quot;&gt;
+          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;바로 실행할 것&lt;/h3&gt;
+          &lt;p class=&quot;hd-action-headline&quot;&gt;2·3·5회차의 수치 오류가 &lt;code&gt;Ipc&lt;/code&gt; 때문인지 확인합니다.&lt;/p&gt;
           &lt;ol class=&quot;hd-action-steps&quot;&gt;
-            &lt;li class=&quot;hd-step-active&quot; data-action-evidence=&quot;failure&quot;&gt;Level 1·standard 반복 2·3·5의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/li&gt;
-            &lt;li data-action-evidence=&quot;recovery&quot;&gt;&lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우 &lt;code&gt;float32&lt;/code&gt; 변환 전후의 값 범위를 대조합니다.&lt;/li&gt;
-            &lt;li data-action-evidence=&quot;compare&quot;&gt;원인이 대표 사례와 같은 건을 다음 복구 비교에 넘깁니다.&lt;/li&gt;
+            &lt;li data-action-evidence=&quot;failure&quot; class=&quot;hd-step-active&quot;&gt;
+              &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;1&lt;/span&gt;&lt;span&gt;실패 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 찾기&lt;/span&gt;&lt;/button&gt;
+            &lt;/li&gt;
+            &lt;li data-action-evidence=&quot;recovery&quot;&gt;
+              &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;2&lt;/span&gt;&lt;span&gt;&lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/span&gt;&lt;/button&gt;
+            &lt;/li&gt;
+            &lt;li data-action-evidence=&quot;compare&quot;&gt;
+              &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;hd-plan-number&quot;&gt;3&lt;/span&gt;&lt;span&gt;같은 원인 사례 넘기기&lt;/span&gt;&lt;/button&gt;
+            &lt;/li&gt;
           &lt;/ol&gt;
+          &lt;button class=&quot;hd-why-button&quot; type=&quot;button&quot; data-question=&quot;why&quot; aria-controls=&quot;hd-answer-why&quot; aria-pressed=&quot;false&quot;&gt;왜 이 행동이 먼저인가요? &lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;
         &lt;/section&gt;
-        &lt;section class=&quot;hd-node hd-why-node&quot; aria-labelledby=&quot;hd-why-heading&quot;&gt;
-          &lt;h3 id=&quot;hd-why-heading&quot;&gt;왜 이 행동이 먼저인가요?&lt;/h3&gt;
-          &lt;h4 class=&quot;hd-term-intro&quot; id=&quot;hd-term-intro&quot;&gt;궁금하실 용어부터 설명드려요&lt;/h4&gt;
-          &lt;div class=&quot;hd-terms&quot; role=&quot;group&quot; aria-labelledby=&quot;hd-term-intro&quot;&gt;
-            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
-              &lt;summary&gt;
-                &lt;b&gt;수치 오류&lt;/b&gt;
-                &lt;span class=&quot;hd-term-brief&quot;&gt;무한대나 표현 범위를 넘는 값 때문에 학습이 멈췄습니다.&lt;/span&gt;
-              &lt;/summary&gt;
-              &lt;div class=&quot;hd-term-body&quot;&gt;
-                &lt;p&gt;모델이 학습 입력을 32비트 실수(&lt;code&gt;float32&lt;/code&gt;)로 검사할 때 아래 오류가 발생했습니다.&lt;/p&gt;
-                &lt;code class=&quot;hd-term-log&quot;&gt;Input X contains infinity or a value too large for dtype(&#x27;float32&#x27;).&lt;/code&gt;
-              &lt;/div&gt;
-            &lt;/details&gt;
-            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
-              &lt;summary&gt;
-                &lt;b&gt;나머지 3건&lt;/b&gt;
-                &lt;span class=&quot;hd-term-brief&quot;&gt;같은 오류 메시지가 나온 2·3·5회차입니다.&lt;/span&gt;
-              &lt;/summary&gt;
-              &lt;div class=&quot;hd-term-body&quot;&gt;
-                &lt;p class=&quot;hd-context&quot; id=&quot;hd-action-cohort&quot;&gt;Baseline · Level 1 · low · standard · 총 5회&lt;/p&gt;
-                &lt;table class=&quot;hd-term-run-table&quot; aria-labelledby=&quot;hd-action-cohort&quot;&gt;
-                  &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;회차&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;오류 기록과 확인 상태&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-                  &lt;tbody&gt;
-                    &lt;tr class=&quot;hd-term-target&quot;&gt;
-                      &lt;th scope=&quot;row&quot;&gt;2·3·5회차&lt;/th&gt;
-                      &lt;td&gt;&lt;b&gt;같은 수치 오류 · 원인 확인 대상&lt;/b&gt;&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r02-i03&lt;/code&gt;&lt;code&gt;baseline-r03-i03&lt;/code&gt;&lt;code&gt;baseline-r05-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;th scope=&quot;row&quot;&gt;1회차&lt;/th&gt;
-                      &lt;td&gt;&lt;code&gt;Ipc&lt;/code&gt; 범위 초과를 원인으로 확인&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;th scope=&quot;row&quot;&gt;4회차&lt;/th&gt;
-                      &lt;td&gt;Python 구문 오류&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r04-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
-                    &lt;/tr&gt;
-                  &lt;/tbody&gt;
-                &lt;/table&gt;
-              &lt;/div&gt;
-            &lt;/details&gt;
-            &lt;details class=&quot;hd-term&quot; name=&quot;hd-action-terms&quot;&gt;
-              &lt;summary&gt;
-                &lt;b&gt;&lt;code&gt;Ipc&lt;/code&gt;&lt;/b&gt;
-                &lt;span class=&quot;hd-term-brief&quot;&gt;분자 구조를 나타내는 값입니다. 1회차에서 범위를 넘었습니다.&lt;/span&gt;
-              &lt;/summary&gt;
-              &lt;div class=&quot;hd-term-body&quot;&gt;
-                &lt;p&gt;RDKit이 분자의 연결 구조를 숫자로 표현한 특징값입니다. 대표 1회차에서는 아래 흐름이 확인됐습니다.&lt;/p&gt;
-                &lt;ol class=&quot;hd-cast-path&quot; role=&quot;list&quot; aria-label=&quot;대표 1회차의 학습 중단 흐름&quot;&gt;
-                  &lt;li&gt;&lt;code&gt;Ipc&lt;/code&gt; 값 계산&lt;/li&gt;&lt;li&gt;&lt;code&gt;float32&lt;/code&gt; 범위 초과&lt;/li&gt;&lt;li&gt;학습 중단&lt;/li&gt;
-                &lt;/ol&gt;
-                &lt;p class=&quot;hd-context&quot;&gt;&lt;a href=&quot;https://rdkit.org/docs/source/rdkit.Chem.GraphDescriptors.html#rdkit.Chem.GraphDescriptors.Ipc&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;RDKit의 Ipc 정의&lt;/a&gt;&lt;/p&gt;
-              &lt;/div&gt;
-            &lt;/details&gt;
+      &lt;/aside&gt;
+      &lt;main class=&quot;hd-evidence&quot; aria-label=&quot;선택한 근거&quot;&gt;
+        &lt;section class=&quot;hd-answer&quot; id=&quot;hd-answer-failure&quot; data-answer=&quot;failure&quot; aria-labelledby=&quot;hd-failure-heading&quot;&gt;
+          &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 1번&lt;/b&gt; Level 1·standard의 최초 실패&lt;/p&gt;
+          &lt;h3 id=&quot;hd-failure-heading&quot; tabindex=&quot;-1&quot;&gt;같은 오류 메시지가 난 2·3·5회차의 코드를 확인합니다&lt;/h3&gt;
+          &lt;p class=&quot;hd-context hd-evidence-context&quot;&gt;Baseline 40회 · 조건당 5회 · 프로그램 실패 11건 중 수치 오류 8건&lt;/p&gt;
+          &lt;figure class=&quot;hd-fail-figure&quot;&gt;
+            &lt;table class=&quot;hd-fail-matrix&quot; aria-label=&quot;입력 레벨과 모드별 Baseline 실행 결과&quot;&gt;
+              &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;입력 레벨&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;standard&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;pro&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+              &lt;tbody&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;1&lt;/th&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_1-standard&quot; data-label=&quot;Level 1 · standard&quot; data-counts=&quot;수치 오류 4건 · 구문 오류 1건&quot; aria-pressed=&quot;true&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 1 · standard, 수치 오류 4건 · 구문 오류 1건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;5/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_1-pro&quot; data-label=&quot;Level 1 · pro&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 1 · pro, 유효 제출 5건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;2a&lt;/th&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2a-standard&quot; data-label=&quot;Level 2a · standard&quot; data-counts=&quot;수치 오류 1건 · 타깃 열 누락 1건 · 유효 제출 3건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2a · standard, 수치 오류 1건 · 타깃 열 누락 1건 · 유효 제출 3건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;2/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2a-pro&quot; data-label=&quot;Level 2a · pro&quot; data-counts=&quot;수치 오류 2건 · 유효 제출 3건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2a · pro, 수치 오류 2건 · 유효 제출 3건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;2/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;2b&lt;/th&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2b-standard&quot; data-label=&quot;Level 2b · standard&quot; data-counts=&quot;수치 오류 1건 · 유효 제출 4건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2b · standard, 수치 오류 1건 · 유효 제출 4건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;1/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2b-pro&quot; data-label=&quot;Level 2b · pro&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2b · pro, 유효 제출 5건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;3&lt;/th&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_3-standard&quot; data-label=&quot;Level 3 · standard&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 3 · standard, 유효 제출 5건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                  &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_3-pro&quot; data-label=&quot;Level 3 · pro&quot; data-counts=&quot;배열 크기 불일치 1건 · 유효 제출 4건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 3 · pro, 배열 크기 불일치 1건 · 유효 제출 4건&quot;&gt;
+                    &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
+                    &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;1/5&lt;/strong&gt;
+                  &lt;/button&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+              &lt;/tbody&gt;
+            &lt;/table&gt;
+            &lt;figcaption class=&quot;hd-legend&quot;&gt;
+              &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot; aria-hidden=&quot;true&quot;&gt;×&lt;/span&gt;입력 수치 오류&lt;/span&gt;
+              &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot; aria-hidden=&quot;true&quot;&gt;△&lt;/span&gt;기타 실행 실패&lt;/span&gt;
+              &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot; aria-hidden=&quot;true&quot;&gt;○&lt;/span&gt;유효 제출&lt;/span&gt;
+              &lt;span&gt;실패 / 전체 · 왼쪽부터 반복 1–5&lt;/span&gt;
+            &lt;/figcaption&gt;
+          &lt;/figure&gt;
+          &lt;div class=&quot;hd-readout&quot; id=&quot;hd-condition-readout&quot; aria-live=&quot;polite&quot;&gt;
+            &lt;strong data-condition-label&gt;Level 1 · standard&lt;/strong&gt;
+            &lt;span data-condition-counts&gt;수치 오류 4건 · 구문 오류 1건&lt;/span&gt;
           &lt;/div&gt;
-          &lt;div class=&quot;hd-priority-reason&quot;&gt;
-            &lt;strong&gt;부분 수정이 반복 실패에도 통하는지 보려면 원인이 같은 사례가 더 필요합니다.&lt;/strong&gt;
-            &lt;p&gt;같은 오류 메시지는 5회 중 4회에 나왔습니다. 부분 수정과 전체 재생성은 대표 1회차에서 비교했습니다.&lt;/p&gt;
+          &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+            &lt;p&gt;같은 메시지는 &lt;strong&gt;5회 중 4회&lt;/strong&gt;에 나왔습니다. 1회차의 원인을 먼저 확인했습니다.&lt;/p&gt;
+            &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;recovery&quot; data-start-view=&quot;code&quot;&gt;1회차의 변환 전후 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
           &lt;/div&gt;
         &lt;/section&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;hd-branch-grid&quot; style=&quot;--hd-branch-center:16.6667%&quot;&gt;
-        &lt;span class=&quot;hd-active-connector&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-        &lt;ul class=&quot;hd-questions&quot; aria-label=&quot;바로 실행할 것의 단계별 근거&quot;&gt;
-          &lt;li class=&quot;hd-selected&quot;&gt;
-            &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;true&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;1번 근거 · 최초 실패&lt;/span&gt;
-              &lt;strong&gt;Baseline 프로그램 실패 11건 중 8건에서 수치 오류가 발생했습니다&lt;/strong&gt;
-            &lt;/button&gt;
-          &lt;/li&gt;
-          &lt;li&gt;
-            &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;2번 근거 · 변환 전후&lt;/span&gt;
-              &lt;strong&gt;대표 1회차의 Ipc 값이 float32 변환 뒤 무한대로 바뀌었습니다&lt;/strong&gt;
-            &lt;/button&gt;
-          &lt;/li&gt;
-          &lt;li&gt;
-            &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;false&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;3번 근거 · 실행 비교&lt;/span&gt;
-              &lt;strong&gt;두 대응의 점수·비용 차이는 대표 실패 1건에서 확인했습니다&lt;/strong&gt;
-            &lt;/button&gt;
-          &lt;/li&gt;
-        &lt;/ul&gt;
-      &lt;/div&gt;
-    &lt;/section&gt;
+        &lt;section class=&quot;hd-answer&quot; id=&quot;hd-answer-recovery&quot; data-answer=&quot;recovery&quot; aria-labelledby=&quot;hd-recovery-heading&quot; hidden&gt;
+          &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 2번&lt;/b&gt; &lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/p&gt;
+          &lt;h3 id=&quot;hd-recovery-heading&quot; tabindex=&quot;-1&quot;&gt;&lt;code&gt;Ipc&lt;/code&gt; 값 하나가 &lt;code&gt;float32&lt;/code&gt; 변환 뒤 무한대가 됐습니다&lt;/h3&gt;
+          &lt;p class=&quot;hd-context hd-evidence-context&quot;&gt;대표 1회차 · &lt;code&gt;baseline-r01-i03&lt;/code&gt; · Level 1 · low · standard&lt;/p&gt;
+          &lt;div class=&quot;hd-switcher&quot; data-switcher&gt;
+          &lt;div class=&quot;hd-view-tabs&quot; role=&quot;group&quot; aria-label=&quot;Ipc 변환을 볼 단계&quot;&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;code&quot; aria-controls=&quot;hd-ipc-view-code&quot; aria-pressed=&quot;true&quot;&gt;코드 위치&lt;/button&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;cast&quot; aria-controls=&quot;hd-ipc-view-cast&quot; aria-pressed=&quot;false&quot;&gt;변환 전후&lt;/button&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;fit&quot; aria-controls=&quot;hd-ipc-view-fit&quot; aria-pressed=&quot;false&quot;&gt;학습 중단&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-ipc-view-code&quot; data-view-panel=&quot;code&quot;&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;코드에서 &lt;code&gt;Ipc&lt;/code&gt;는 어디에 쓰였나요?&lt;/h4&gt;
+            &lt;p&gt;44행 목록에 들어 있는 &lt;code&gt;Ipc&lt;/code&gt;를 61행에서 계산해 62행의 &lt;code&gt;desc&lt;/code&gt;에 넣습니다.&lt;/p&gt;
+            &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;Ipc를 계산해 학습 특징에 넣는 원본 코드&quot;&gt;
+              &lt;div&gt;&lt;span&gt;44행 · 목록&lt;/span&gt;&lt;code&gt;fn for name, fn in Descriptors.descList&lt;/code&gt;&lt;/div&gt;
+              &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;61행 · Ipc 계산&lt;/span&gt;&lt;code&gt;value = float(fn(mol))&lt;/code&gt;&lt;/div&gt;
+              &lt;div&gt;&lt;span&gt;62행 · 저장&lt;/span&gt;&lt;code&gt;desc.append(value if np.isfinite(value) else np.nan)&lt;/code&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;62행을 통과한 유한값은 76행에서 &lt;code&gt;float32&lt;/code&gt;로 변환됩니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-view=&quot;cast&quot;&gt;값은 어떻게 바뀌었나요? &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-ipc-view-cast&quot; data-view-panel=&quot;cast&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;변환 전 값은 어느 정도였나요?&lt;/h4&gt;
+            &lt;div class=&quot;hd-ipc-values&quot; role=&quot;group&quot; aria-label=&quot;대표 1회차의 Ipc 변환 전후 값&quot;&gt;
+              &lt;div&gt;&lt;span&gt;변환 전 · 유한값&lt;/span&gt;&lt;strong&gt;약 7.18 × 10&lt;sup&gt;39&lt;/sup&gt;&lt;/strong&gt;&lt;/div&gt;
+              &lt;span class=&quot;hd-ipc-arrow&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;
+              &lt;div class=&quot;hd-ipc-overflow&quot;&gt;&lt;span&gt;변환 후 · 무한대&lt;/span&gt;&lt;strong&gt;&lt;code&gt;inf&lt;/code&gt;&lt;/strong&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;p&gt;&lt;code&gt;float32&lt;/code&gt;의 최대 유한값은 약 3.40 × 10&lt;sup&gt;38&lt;/sup&gt;입니다.&lt;/p&gt;
+            &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;float32로 변환하는 원본 코드&quot;&gt;
+              &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;76행 · 변환&lt;/span&gt;&lt;code&gt;return np.asarray(rows, dtype=np.float32)&lt;/code&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;p class=&quot;hd-context&quot;&gt;저장 입력 1,335행을 다시 계산해 학습행 1건에서 확인했습니다.&lt;/p&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;변환한 학습 배열에 &lt;code&gt;inf&lt;/code&gt;가 남았습니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-view=&quot;fit&quot;&gt;학습은 어디서 멈췄나요? &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-ipc-view-fit&quot; data-view-panel=&quot;fit&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;124행의 학습 입력 검사에서 중단됐습니다&lt;/h4&gt;
+                    &lt;p&gt;&lt;code&gt;model.fit(X, y)&lt;/code&gt;가 &lt;code&gt;inf&lt;/code&gt;를 포함한 입력을 받았습니다.&lt;/p&gt;
+                    &lt;code class=&quot;hd-term-log&quot;&gt;ValueError: Input X contains infinity or a value too large for dtype(&#x27;float32&#x27;).&lt;/code&gt;
+                    &lt;div class=&quot;hd-detail-actions&quot;&gt;
+                      &lt;button class=&quot;hd-text-action&quot; type=&quot;button&quot; data-view=&quot;patch&quot;&gt;수정한 62행 보기&lt;/button&gt;
+                      &lt;button class=&quot;hd-text-action&quot; type=&quot;button&quot; data-view=&quot;reference&quot;&gt;다른 오류의 복구 기록 보기&lt;/button&gt;
+                    &lt;/div&gt;
 
-    &lt;section id=&quot;hd-answer-compare&quot; class=&quot;hd-answer hd-priority-panel&quot; data-answer=&quot;compare&quot; aria-labelledby=&quot;hd-compare-heading&quot; hidden&gt;
-      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 3번&lt;/b&gt; 대표 1회차는 같은 실패 코드와 예산으로 두 대응을 비교한 사례입니다. 원인이 같은 실행에서 이 비교를 반복합니다.&lt;/p&gt;
-      &lt;p class=&quot;hd-proposed&quot;&gt;ClinTox · 대표 실패 1건 · 대응별 1회&lt;/p&gt;
-      &lt;h3 id=&quot;hd-compare-heading&quot;&gt;두 대응 모두 유효 제출을 만들었습니다&lt;/h3&gt;
-      &lt;p class=&quot;hd-pair-lead&quot;&gt;부분 수정의 AUC가 &lt;strong&gt;0.0127&lt;/strong&gt; 높고 API 비용은 &lt;strong&gt;64.4%&lt;/strong&gt; 낮았습니다. 이 실행에서 전체 재생성의 합계 시간은 &lt;strong&gt;1.91초&lt;/strong&gt; 짧았습니다.&lt;/p&gt;
-      &lt;p class=&quot;hd-pair-budget&quot;&gt;Luna low·standard · 각 1회 호출 · 출력 상한 8,192토큰 · 응답 180초 · 실행 240초&lt;/p&gt;
-
-      &lt;table class=&quot;hd-pair-table&quot; aria-label=&quot;Ipc 부분 수정과 전체 재생성의 유효 제출, AUC, 비용과 시간&quot;&gt;
-        &lt;thead&gt;
-          &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;실행 결과&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Ipc 부분 수정&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;전체 재생성&lt;/th&gt;&lt;/tr&gt;
-        &lt;/thead&gt;
-        &lt;tbody&gt;
-          &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;제출 검사&lt;/th&gt;&lt;td&gt;&lt;span class=&quot;hd-pair-valid&quot;&gt;✓ 유효&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hd-pair-valid&quot;&gt;✓ 유효&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Macro ROC-AUC&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;0–1 · 점선 0.77&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong class=&quot;hd-pair-score&quot;&gt;0.9176&lt;/strong&gt;&lt;span class=&quot;hd-pair-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:91.75739302636153%&quot;&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong class=&quot;hd-pair-score&quot;&gt;0.9049&lt;/strong&gt;&lt;span class=&quot;hd-pair-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:90.48836736000585%&quot;&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;추가 API 비용&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;표준 단가 추정&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong&gt;$0.000344&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;1,906 입력 · 212 출력 토큰&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;$0.000966&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;1,878 입력 · 1,462 출력 토큰&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
-          &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;측정 시간&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;생성·실행·채점 합계&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong&gt;29.10초&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;모델 5.88초 · 코드 23.18초&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;27.19초&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;모델 13.73초 · 코드 13.43초&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
-        &lt;/tbody&gt;
-      &lt;/table&gt;
-
-      &lt;div class=&quot;hd-pair-trace&quot;&gt;
-        &lt;div class=&quot;hd-pair-trace-head&quot;&gt;
-          &lt;h4&gt;두 복구 경로&lt;/h4&gt;
-          &lt;div class=&quot;hd-pair-stage&quot; role=&quot;group&quot; aria-label=&quot;두 실행에서 볼 단계&quot;&gt;
-            &lt;button type=&quot;button&quot; data-paired-stage=&quot;start&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;false&quot;&gt;공통 실패&lt;/button&gt;
-            &lt;button type=&quot;button&quot; data-paired-stage=&quot;change&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;true&quot;&gt;코드 변경&lt;/button&gt;
-            &lt;button type=&quot;button&quot; data-paired-stage=&quot;finish&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;false&quot;&gt;실행·채점&lt;/button&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;2·3·5회차에서 &lt;code&gt;Ipc&lt;/code&gt;를 썼다면 변환 전 최대 절댓값, 변환 뒤 &lt;code&gt;inf&lt;/code&gt; 개수, 입력 검사 결과를 대조합니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot; data-start-view=&quot;results&quot;&gt;두 대응 결과 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
           &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;hd-pair-proof&quot; id=&quot;hd-pair-proof&quot; aria-live=&quot;polite&quot;&gt;
-          &lt;div data-paired-proof=&quot;start&quot; hidden class=&quot;hd-pair-shared&quot;&gt;
-            &lt;strong&gt;같은 첫 실패에서 시작&lt;/strong&gt;&lt;p&gt;baseline-r01-i03의 실패 코드, 마지막 traceback, 과제와 &lt;code&gt;Ipc&lt;/code&gt; 진단을 두 요청에 동일하게 전달했습니다.&lt;/p&gt;
-          &lt;/div&gt;
-          &lt;div data-paired-proof=&quot;change&quot; class=&quot;hd-pair-lanes&quot;&gt;
-            &lt;div&gt;&lt;strong&gt;부분 수정 · 한 줄 교체&lt;/strong&gt;&lt;p&gt;범위를 넘은 &lt;code&gt;Ipc&lt;/code&gt;만 결측으로 처리했습니다. 기존 학습과 예측 코드를 유지했습니다.&lt;/p&gt;&lt;/div&gt;
-            &lt;div&gt;&lt;strong&gt;전체 재생성 · 프로그램 교체&lt;/strong&gt;&lt;p&gt;수치 특징을 ±100만으로 제한하고 결측을 0으로 처리했습니다. Random Forest와 Extra Trees로 학습 코드를 재작성했습니다.&lt;/p&gt;&lt;/div&gt;
-          &lt;/div&gt;
-          &lt;div data-paired-proof=&quot;finish&quot; class=&quot;hd-pair-lanes&quot; hidden&gt;
-            &lt;div&gt;&lt;strong&gt;부분 수정 · 기준 달성&lt;/strong&gt;&lt;p&gt;실행 종료 코드 0 · 유효 제출 · AUC 0.9176&lt;/p&gt;&lt;/div&gt;
-            &lt;div&gt;&lt;strong&gt;전체 재생성 · 기준 달성&lt;/strong&gt;&lt;p&gt;실행 종료 코드 0 · 유효 제출 · AUC 0.9049&lt;/p&gt;&lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;p class=&quot;hd-context hd-pair-note&quot;&gt;추가 호출 비용에 캐시 쓰기 단가를 반영했습니다. 원본 실패와 기록은 보존했습니다. &lt;a href=&quot;https://developers.openai.com/api/docs/models/gpt-6-luna&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;Luna 공식 단가&lt;/a&gt;&lt;/p&gt;
-      &lt;details class=&quot;hd-detail hd-case-basis&quot;&gt;
-        &lt;summary&gt;이 실패를 고른 근거 보기&lt;/summary&gt;
-      &lt;div class=&quot;hd-priority-grid&quot;&gt;
-        &lt;figure class=&quot;hd-frequency&quot; aria-label=&quot;첫 재현 후보를 고른 두 가지 빈도 근거&quot;&gt;
-          &lt;figcaption&gt;전체 실패에서 가장 잦고, 같은 조건에서도 반복됐습니다.&lt;/figcaption&gt;
-          &lt;div class=&quot;hd-frequency-row&quot;&gt;
-            &lt;span&gt;Baseline 실행 실패 중 수치 오류&lt;/span&gt;&lt;strong&gt;8&lt;span&gt;/11건&lt;/span&gt;&lt;/strong&gt;
-            &lt;span class=&quot;hd-frequency-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;--hd-share:72.727%&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-          &lt;/div&gt;
-          &lt;div class=&quot;hd-frequency-row&quot;&gt;
-            &lt;span&gt;Level 1·standard 전체 실행 중 수치 오류&lt;/span&gt;&lt;strong&gt;4&lt;span&gt;/5회&lt;/span&gt;&lt;/strong&gt;
-            &lt;span class=&quot;hd-frequency-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;--hd-share:80%&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-          &lt;/div&gt;
-          &lt;button class=&quot;hd-text-action&quot; type=&quot;button&quot; data-next=&quot;failure&quot; data-condition-target=&quot;level_1-standard&quot;&gt;조건별 40회 기록 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
-        &lt;/figure&gt;
-        &lt;div class=&quot;hd-now&quot;&gt;
-          &lt;div class=&quot;hd-now-label&quot;&gt;공통으로 사용한 첫 실패&lt;/div&gt;
-          &lt;strong&gt;&lt;code&gt;baseline-r01-i03&lt;/code&gt;의 코드와 traceback을 고정했습니다.&lt;/strong&gt;
-          &lt;p&gt;양쪽에 동일한 &lt;code&gt;Ipc&lt;/code&gt; 진단과 실행 입력을 제공했습니다.&lt;/p&gt;
-          &lt;p class=&quot;hd-context&quot;&gt;&lt;/p&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;hd-cause&quot;&gt;
-        &lt;strong&gt;대표 실행 1건에서 확인한 원인&lt;/strong&gt;
-        &lt;ol class=&quot;hd-cause-steps&quot; aria-label=&quot;Ipc 변환에서 모델 입력 오류까지&quot;&gt;
-          &lt;li&gt;&lt;strong&gt;&lt;code&gt;Ipc&lt;/code&gt; 값 1건&lt;/strong&gt;&lt;span&gt;학습행에서 &lt;code&gt;float32&lt;/code&gt; 범위를 넘은 유한값&lt;/span&gt;&lt;/li&gt;
-          &lt;li&gt;&lt;strong&gt;변환 · 76행&lt;/strong&gt;&lt;span&gt;&lt;code&gt;float32&lt;/code&gt;에서 무한대로 바뀜&lt;/span&gt;&lt;/li&gt;
-          &lt;li&gt;&lt;strong&gt;학습 · 124행&lt;/strong&gt;&lt;span&gt;&lt;code&gt;model.fit&lt;/code&gt;의 입력 검사 실패&lt;/span&gt;&lt;/li&gt;
-        &lt;/ol&gt;
-        &lt;p class=&quot;hd-context&quot;&gt;저장된 학습·검증 입력 1,335행의 특징값을 로컬에서 다시 계산했습니다. 코드 76·124행과 저장된 오류 로그를 대조했습니다.&lt;/p&gt;
-      &lt;/div&gt;
-      &lt;/details&gt;
-      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
-        &lt;p&gt;&lt;strong&gt;같은 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 확인된 실행을 다음 비교에 넘깁니다.&lt;/strong&gt; 각 실패 코드에서 부분 수정과 전체 재생성을 같은 예산으로 적용해 유효 제출·AUC·비용을 비교합니다.&lt;/p&gt;
-        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-return-to-action&gt;바로 실행할 것 다시 보기 &lt;span aria-hidden=&quot;true&quot;&gt;↑&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/section&gt;
-
-    &lt;section id=&quot;hd-answer-failure&quot; class=&quot;hd-answer&quot; data-answer=&quot;failure&quot; aria-labelledby=&quot;hd-failure-heading&quot;&gt;
-      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 1번&lt;/b&gt; 오류 메시지가 반복된 회차를 찾으면 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인할 코드를 고를 수 있습니다.&lt;/p&gt;
-      &lt;h3 id=&quot;hd-failure-heading&quot;&gt;입력 수치 오류는 Level 1·standard에서 가장 많이 반복됐습니다&lt;/h3&gt;
-      &lt;p class=&quot;hd-context&quot;&gt;Baseline 40회 · 조건당 5회 · 각 칸을 누르면 오류 구성이 바뀝니다.&lt;/p&gt;
-      &lt;figure class=&quot;hd-fail-figure&quot;&gt;
-        &lt;table class=&quot;hd-fail-matrix&quot; aria-label=&quot;입력 레벨과 모드별 Baseline 실행 결과&quot;&gt;
-          &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;입력 레벨&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;standard&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;pro&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-          &lt;tbody&gt;
-            &lt;tr&gt;
-              &lt;th scope=&quot;row&quot;&gt;1&lt;/th&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_1-standard&quot; data-label=&quot;Level 1 · standard&quot; data-counts=&quot;수치 오류 4건 · 구문 오류 1건&quot; aria-pressed=&quot;true&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 1 · standard, 수치 오류 4건 · 구문 오류 1건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;5/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_1-pro&quot; data-label=&quot;Level 1 · pro&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 1 · pro, 유효 제출 5건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-              &lt;th scope=&quot;row&quot;&gt;2a&lt;/th&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2a-standard&quot; data-label=&quot;Level 2a · standard&quot; data-counts=&quot;수치 오류 1건 · 타깃 열 누락 1건 · 유효 제출 3건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2a · standard, 수치 오류 1건 · 타깃 열 누락 1건 · 유효 제출 3건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;2/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2a-pro&quot; data-label=&quot;Level 2a · pro&quot; data-counts=&quot;수치 오류 2건 · 유효 제출 3건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2a · pro, 수치 오류 2건 · 유효 제출 3건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;2/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-              &lt;th scope=&quot;row&quot;&gt;2b&lt;/th&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2b-standard&quot; data-label=&quot;Level 2b · standard&quot; data-counts=&quot;수치 오류 1건 · 유효 제출 4건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2b · standard, 수치 오류 1건 · 유효 제출 4건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot;&gt;×&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;1/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_2b-pro&quot; data-label=&quot;Level 2b · pro&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 2b · pro, 유효 제출 5건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-              &lt;th scope=&quot;row&quot;&gt;3&lt;/th&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_3-standard&quot; data-label=&quot;Level 3 · standard&quot; data-counts=&quot;유효 제출 5건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 3 · standard, 유효 제출 5건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;0/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-              &lt;td&gt;&lt;button class=&quot;hd-condition&quot; type=&quot;button&quot; data-condition=&quot;level_3-pro&quot; data-label=&quot;Level 3 · pro&quot; data-counts=&quot;배열 크기 불일치 1건 · 유효 제출 4건&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;hd-condition-readout&quot; aria-label=&quot;Level 3 · pro, 배열 크기 불일치 1건 · 유효 제출 4건&quot;&gt;
-                &lt;span class=&quot;hd-dot-strip&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot;&gt;△&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot;&gt;○&lt;/span&gt;&lt;/span&gt;
-                &lt;strong class=&quot;hd-fail-count&quot; aria-hidden=&quot;true&quot;&gt;1/5&lt;/strong&gt;
-              &lt;/button&gt;&lt;/td&gt;
-            &lt;/tr&gt;
-          &lt;/tbody&gt;
-        &lt;/table&gt;
-        &lt;figcaption class=&quot;hd-legend&quot;&gt;
-          &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-numeric&quot; aria-hidden=&quot;true&quot;&gt;×&lt;/span&gt;입력 수치 오류&lt;/span&gt;
-          &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-other&quot; aria-hidden=&quot;true&quot;&gt;△&lt;/span&gt;기타 실행 실패&lt;/span&gt;
-          &lt;span&gt;&lt;span class=&quot;hd-unit hd-unit-valid&quot; aria-hidden=&quot;true&quot;&gt;○&lt;/span&gt;유효 제출&lt;/span&gt;
-          &lt;span&gt;실패 / 전체 · 왼쪽부터 반복 1–5&lt;/span&gt;
-        &lt;/figcaption&gt;
-      &lt;/figure&gt;
-      &lt;div class=&quot;hd-readout&quot; id=&quot;hd-condition-readout&quot; aria-live=&quot;polite&quot;&gt;
-        &lt;strong data-condition-label&gt;Level 1 · standard&lt;/strong&gt;
-        &lt;span data-condition-counts&gt;수치 오류 4건 · 구문 오류 1건&lt;/span&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
-        &lt;p&gt;1회차는 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 원인으로 확인됐습니다. &lt;strong&gt;같은 메시지가 나온 2·3·5회차의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/strong&gt;&lt;/p&gt;
-        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;recovery&quot;&gt;다음 · Ipc 변환 전후 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/section&gt;
-    &lt;section id=&quot;hd-answer-recovery&quot; class=&quot;hd-answer&quot; data-answer=&quot;recovery&quot; aria-labelledby=&quot;hd-recovery-heading&quot; hidden&gt;
-      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 2번&lt;/b&gt; &lt;code&gt;Ipc&lt;/code&gt;의 &lt;code&gt;float32&lt;/code&gt; 변환 전후 대조&lt;/p&gt;
-      &lt;h3 id=&quot;hd-recovery-heading&quot;&gt;대표 1회차에서 &lt;code&gt;Ipc&lt;/code&gt; 값 하나가 &lt;code&gt;float32&lt;/code&gt; 변환 뒤 무한대로 바뀌었습니다&lt;/h3&gt;
-      &lt;p class=&quot;hd-context&quot;&gt;Baseline · Level 1 · low · standard · &lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;/p&gt;
-      &lt;div class=&quot;hd-ipc-walk&quot;&gt;
-        &lt;div class=&quot;hd-ipc-question&quot;&gt;
-          &lt;h4&gt;코드에서 &lt;code&gt;Ipc&lt;/code&gt;는 어디에 쓰였나요?&lt;/h4&gt;
-          &lt;p&gt;44행은 &lt;code&gt;Ipc&lt;/code&gt;가 포함된 RDKit 함수 목록을 가져옵니다. 61행에서 함수를 호출해 값을 계산하고, 62행에서 그 값을 &lt;code&gt;desc&lt;/code&gt;에 넣습니다.&lt;/p&gt;
-          &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;Ipc를 계산해 학습 특징에 넣는 원본 코드&quot;&gt;
-            &lt;div&gt;&lt;span&gt;44행 · 목록&lt;/span&gt;&lt;code&gt;fn for name, fn in Descriptors.descList&lt;/code&gt;&lt;/div&gt;
-            &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;61행 · Ipc 계산&lt;/span&gt;&lt;code&gt;value = float(fn(mol))&lt;/code&gt;&lt;/div&gt;
-            &lt;div&gt;&lt;span&gt;62행 · 저장&lt;/span&gt;&lt;code&gt;desc.append(value if np.isfinite(value) else np.nan)&lt;/code&gt;&lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;hd-ipc-question&quot;&gt;
-          &lt;h4&gt;유한한 값이 왜 무한대로 바뀌었나요?&lt;/h4&gt;
-          &lt;p&gt;이 값은 62행의 유한값 검사를 통과합니다. 76행에서는 최대 약 3.40 × 10&lt;sup&gt;38&lt;/sup&gt;까지 표현할 수 있는 &lt;code&gt;float32&lt;/code&gt;로 바꿉니다.&lt;/p&gt;
-          &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;float32로 변환하는 원본 코드&quot;&gt;
-            &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;76행 · 변환&lt;/span&gt;&lt;code&gt;return np.asarray(rows, dtype=np.float32)&lt;/code&gt;&lt;/div&gt;
-          &lt;/div&gt;
-          &lt;div class=&quot;hd-ipc-values&quot; role=&quot;group&quot; aria-label=&quot;대표 1회차의 Ipc 변환 전후 값&quot;&gt;
-            &lt;div&gt;&lt;span&gt;변환 전 · 유한값&lt;/span&gt;&lt;strong&gt;약 7.18 × 10&lt;sup&gt;39&lt;/sup&gt;&lt;/strong&gt;&lt;/div&gt;
-            &lt;span class=&quot;hd-ipc-arrow&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;
-            &lt;div class=&quot;hd-ipc-overflow&quot;&gt;&lt;span&gt;변환 후 · 무한대&lt;/span&gt;&lt;strong&gt;&lt;code&gt;inf&lt;/code&gt;&lt;/strong&gt;&lt;/div&gt;
-          &lt;/div&gt;
-          &lt;p class=&quot;hd-context&quot;&gt;저장된 학습·검증 입력 1,335행에서 &lt;code&gt;Ipc&lt;/code&gt; 값을 다시 계산해, 학습행 1건에서 이 변화를 확인했습니다.&lt;/p&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;hd-ipc-question&quot;&gt;
-          &lt;h4&gt;학습은 어디에서 멈췄나요?&lt;/h4&gt;
-          &lt;p&gt;변환 뒤 생긴 &lt;code&gt;inf&lt;/code&gt;가 학습 입력에 들어가, 124행의 &lt;code&gt;model.fit(X, y)&lt;/code&gt;에서 입력 검사 중 &lt;code&gt;ValueError&lt;/code&gt;가 발생했습니다.&lt;/p&gt;
-          &lt;details class=&quot;hd-detail hd-ipc-extra&quot; name=&quot;hd-ipc-context&quot;&gt;
-            &lt;summary&gt;같은 62행에 적용한 부분 수정 보기&lt;/summary&gt;
-            &lt;p&gt;62행에 &lt;code&gt;Ipc&lt;/code&gt;의 범위 검사를 추가했습니다. &lt;code&gt;float32&lt;/code&gt; 범위를 넘는 유한값은 변환 전에 결측값으로 처리했습니다.&lt;/p&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-ipc-view-patch&quot; data-view-panel=&quot;patch&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;62행에서 &lt;code&gt;Ipc&lt;/code&gt;의 범위를 검사하도록 바꿨습니다&lt;/h4&gt;
+            &lt;p&gt;&lt;code&gt;float32&lt;/code&gt; 범위를 넘는 값을 변환 전에 결측으로 처리했습니다.&lt;/p&gt;
             &lt;div class=&quot;hd-ipc-code&quot; role=&quot;group&quot; aria-label=&quot;부분 수정 실행에서 바뀐 코드&quot;&gt;
               &lt;div class=&quot;hd-ipc-code-mark&quot;&gt;&lt;span&gt;62행 · 수정&lt;/span&gt;&lt;code&gt;desc.append(np.nan if fn.__name__ == &#x27;Ipc&#x27; and np.isfinite(value) and (abs(value) &amp;gt; np.finfo(np.float32).max) else value if np.isfinite(value) else np.nan)&lt;/code&gt;&lt;/div&gt;
             &lt;/div&gt;
-          &lt;/details&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
-        &lt;p&gt;&lt;strong&gt;2·3·5회차의 코드에서 &lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우, 변환 전 최대 절댓값·변환 뒤 &lt;code&gt;inf&lt;/code&gt; 개수·학습 입력 검사 결과를 남깁니다.&lt;/strong&gt; 같은 범위 초과가 확인된 실행을 다음 비교에 넘깁니다.&lt;/p&gt;
-        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot;&gt;다음 · 두 대응 비교 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;details class=&quot;hd-detail hd-other-recoveries&quot; name=&quot;hd-ipc-context&quot;&gt;
-        &lt;summary&gt;참고 · 다른 오류를 복구한 두 사례&lt;/summary&gt;
-        &lt;p class=&quot;hd-context&quot;&gt;DatawiseAgent · Level 3 · 5번째 반복 두 건&lt;/p&gt;
-        &lt;div class=&quot;hd-stage-picker&quot; role=&quot;group&quot; aria-label=&quot;두 복구 기록에서 함께 볼 단계&quot; style=&quot;--hd-stage:0&quot;&gt;
-          &lt;button type=&quot;button&quot; data-stage=&quot;0&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;true&quot;&gt;오류 발생&lt;/button&gt;
-          &lt;button type=&quot;button&quot; data-stage=&quot;1&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;피드백 전달&lt;/button&gt;
-          &lt;button type=&quot;button&quot; data-stage=&quot;2&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;코드 수정&lt;/button&gt;
-          &lt;button type=&quot;button&quot; data-stage=&quot;3&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;재검증&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;figure class=&quot;hd-recovery-figure&quot; aria-label=&quot;두 오류의 발생, 피드백, 수정 및 최종 채점&quot;&gt;
-          &lt;div class=&quot;hd-case&quot;&gt;
-            &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;standard&lt;/strong&gt;&lt;span&gt;r05-i39&lt;/span&gt;&lt;/div&gt;
-            &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;standard 복구 경로&quot;&gt;
-              &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 4&lt;/span&gt;&lt;strong&gt;RDKit 지문 생성 인자 오류&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 5&lt;/span&gt;&lt;strong&gt;&lt;code&gt;ArgumentError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;지문 생성 후 배열에 복사&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8997&lt;/strong&gt;&lt;/li&gt;
-            &lt;/ol&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;대표 1회차의 부분 수정 기록입니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot; data-start-view=&quot;results&quot;&gt;두 대응 결과 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
           &lt;/div&gt;
-          &lt;div class=&quot;hd-case&quot;&gt;
-            &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;pro&lt;/strong&gt;&lt;span&gt;r05-i40&lt;/span&gt;&lt;/div&gt;
-            &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;pro 복구 경로&quot;&gt;
-              &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 3&lt;/span&gt;&lt;strong&gt;병렬 검증 경로 인코딩 오류&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 4&lt;/span&gt;&lt;strong&gt;&lt;code&gt;UnicodeEncodeError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;교차 검증을 단일 작업으로 변경&lt;/strong&gt;&lt;/li&gt;
-              &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8959&lt;/strong&gt;&lt;/li&gt;
-            &lt;/ol&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-ipc-view-reference&quot; data-view-panel=&quot;reference&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;다른 오류를 복구한 두 사례&lt;/h4&gt;
+            &lt;p class=&quot;hd-context&quot;&gt;DatawiseAgent · Level 3 · 5번째 반복 두 건&lt;/p&gt;
+            &lt;div class=&quot;hd-stage-picker&quot; role=&quot;group&quot; aria-label=&quot;두 복구 기록에서 함께 볼 단계&quot; style=&quot;--hd-stage:0&quot;&gt;
+              &lt;button type=&quot;button&quot; data-stage=&quot;0&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;true&quot;&gt;오류 발생&lt;/button&gt;
+              &lt;button type=&quot;button&quot; data-stage=&quot;1&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;피드백 전달&lt;/button&gt;
+              &lt;button type=&quot;button&quot; data-stage=&quot;2&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;코드 수정&lt;/button&gt;
+              &lt;button type=&quot;button&quot; data-stage=&quot;3&quot; aria-controls=&quot;hd-stage-proof&quot; aria-pressed=&quot;false&quot;&gt;재검증&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;figure class=&quot;hd-recovery-figure&quot; aria-label=&quot;두 오류의 발생, 피드백, 수정 및 최종 채점&quot;&gt;
+              &lt;div class=&quot;hd-case&quot;&gt;
+                &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;standard&lt;/strong&gt;&lt;span&gt;r05-i39&lt;/span&gt;&lt;/div&gt;
+                &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;standard 복구 경로&quot;&gt;
+                  &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 4&lt;/span&gt;&lt;strong&gt;RDKit 지문 생성 인자 오류&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 5&lt;/span&gt;&lt;strong&gt;&lt;code&gt;ArgumentError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;지문 생성 후 배열에 복사&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8997&lt;/strong&gt;&lt;/li&gt;
+                &lt;/ol&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;hd-case&quot;&gt;
+                &lt;div class=&quot;hd-case-id&quot;&gt;&lt;strong&gt;pro&lt;/strong&gt;&lt;span&gt;r05-i40&lt;/span&gt;&lt;/div&gt;
+                &lt;ol class=&quot;hd-steps&quot; aria-label=&quot;pro 복구 경로&quot;&gt;
+                  &lt;li class=&quot;hd-step hd-step-error is-stage&quot; data-stage-node=&quot;0&quot;&gt;&lt;span&gt;오류 · 호출 3&lt;/span&gt;&lt;strong&gt;병렬 검증 경로 인코딩 오류&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step&quot; data-stage-node=&quot;1&quot;&gt;&lt;span&gt;전달 · 호출 4&lt;/span&gt;&lt;strong&gt;&lt;code&gt;UnicodeEncodeError&lt;/code&gt;&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step hd-step-change&quot; data-stage-node=&quot;2&quot;&gt;&lt;span&gt;변경&lt;/span&gt;&lt;strong&gt;교차 검증을 단일 작업으로 변경&lt;/strong&gt;&lt;/li&gt;
+                  &lt;li class=&quot;hd-step hd-step-result&quot; data-stage-node=&quot;3&quot;&gt;&lt;span&gt;재검증·유효 제출&lt;/span&gt;&lt;strong&gt;AUC 0.8959&lt;/strong&gt;&lt;/li&gt;
+                &lt;/ol&gt;
+              &lt;/div&gt;
+            &lt;/figure&gt;
+            &lt;div id=&quot;hd-stage-proof&quot; class=&quot;hd-stage-proof&quot; aria-live=&quot;polite&quot;&gt;
+              &lt;p data-stage-detail=&quot;0&quot;&gt;&lt;strong&gt;오류 위치&lt;/strong&gt; standard는 RDKit 함수 호출에서, pro는 병렬 작업의 임시 경로를 등록할 때 멈췄습니다.&lt;/p&gt;
+              &lt;p data-stage-detail=&quot;1&quot; hidden&gt;&lt;strong&gt;요청 기록&lt;/strong&gt; 두 사례 모두 모델 수정 요청의 오류 항목에 원래 예외가 실제로 들어갔습니다.&lt;/p&gt;
+              &lt;p data-stage-detail=&quot;2&quot; hidden&gt;&lt;strong&gt;확인된 변경&lt;/strong&gt; standard는 분자 지문 생성과 배열 복사를 나눴고, pro는 교차 검증을 단일 작업으로 실행했습니다.&lt;/p&gt;
+              &lt;p data-stage-detail=&quot;3&quot; hidden&gt;&lt;strong&gt;실제 판정&lt;/strong&gt; standard는 호출 6, pro는 호출 5에서 정리한 코드를 재실행했습니다. 두 실행의 최종 Macro ROC-AUC는 이 배치의 기준 0.77을 넘었습니다.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;RDKit 인자와 병렬 경로 오류의 수정·재검증 기록입니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-view=&quot;fit&quot;&gt;Ipc 학습 중단으로 돌아가기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
           &lt;/div&gt;
-        &lt;/figure&gt;
-        &lt;div id=&quot;hd-stage-proof&quot; class=&quot;hd-stage-proof&quot; aria-live=&quot;polite&quot;&gt;
-          &lt;p data-stage-detail=&quot;0&quot;&gt;&lt;strong&gt;오류 위치&lt;/strong&gt; standard는 RDKit 함수 호출에서, pro는 병렬 작업의 임시 경로를 등록할 때 멈췄습니다.&lt;/p&gt;
-          &lt;p data-stage-detail=&quot;1&quot; hidden&gt;&lt;strong&gt;요청 기록&lt;/strong&gt; 두 사례 모두 모델 수정 요청의 오류 항목에 원래 예외가 실제로 들어갔습니다.&lt;/p&gt;
-          &lt;p data-stage-detail=&quot;2&quot; hidden&gt;&lt;strong&gt;확인된 변경&lt;/strong&gt; standard는 분자 지문 생성과 배열 복사를 나눴고, pro는 교차 검증을 단일 작업으로 실행했습니다.&lt;/p&gt;
-          &lt;p data-stage-detail=&quot;3&quot; hidden&gt;&lt;strong&gt;실제 판정&lt;/strong&gt; standard는 호출 6, pro는 호출 5에서 정리한 코드를 재실행했습니다. 두 실행의 최종 Macro ROC-AUC는 이 배치의 기준 0.77을 넘었습니다.&lt;/p&gt;
-        &lt;/div&gt;
-      &lt;/details&gt;
-    &lt;/section&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;section class=&quot;hd-answer&quot; id=&quot;hd-answer-compare&quot; data-answer=&quot;compare&quot; aria-labelledby=&quot;hd-compare-heading&quot; hidden&gt;
+          &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 3번&lt;/b&gt; 같은 원인인 실행을 다음 비교에 넘기기&lt;/p&gt;
+          &lt;h3 id=&quot;hd-compare-heading&quot; tabindex=&quot;-1&quot;&gt;같은 실패에서 두 대응 모두 유효 제출을 만들었습니다&lt;/h3&gt;
+          &lt;p class=&quot;hd-context hd-evidence-context&quot;&gt;대표 1회차 · 같은 실패 코드와 예산 · 대응별 1회&lt;/p&gt;
+          &lt;div class=&quot;hd-switcher&quot; data-switcher&gt;
+          &lt;div class=&quot;hd-view-tabs&quot; role=&quot;group&quot; aria-label=&quot;비교에서 볼 자료&quot;&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;results&quot; aria-controls=&quot;hd-compare-view-results&quot; aria-pressed=&quot;true&quot;&gt;결과&lt;/button&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;trace&quot; aria-controls=&quot;hd-compare-view-trace&quot; aria-pressed=&quot;false&quot;&gt;복구 경로&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-compare-view-results&quot; data-view-panel=&quot;results&quot;&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;부분 수정의 AUC가 0.0127 높고 API 비용이 64.4% 낮았습니다&lt;/h4&gt;
+            &lt;p class=&quot;hd-context&quot;&gt;전체 재생성의 합계 시간은 1.91초 짧았습니다.&lt;/p&gt;
+            &lt;table class=&quot;hd-pair-table&quot; aria-label=&quot;Ipc 부분 수정과 전체 재생성의 유효 제출, AUC, 비용과 시간&quot;&gt;
+              &lt;thead&gt;
+                &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;실행 결과&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Ipc 부분 수정&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;전체 재생성&lt;/th&gt;&lt;/tr&gt;
+              &lt;/thead&gt;
+              &lt;tbody&gt;
+                &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;제출 검사&lt;/th&gt;&lt;td&gt;&lt;span class=&quot;hd-pair-valid&quot;&gt;✓ 유효&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;hd-pair-valid&quot;&gt;✓ 유효&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Macro ROC-AUC&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;0–1 · 점선 0.77&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong class=&quot;hd-pair-score&quot;&gt;0.9176&lt;/strong&gt;&lt;span class=&quot;hd-pair-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:91.75739302636153%&quot;&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong class=&quot;hd-pair-score&quot;&gt;0.9049&lt;/strong&gt;&lt;span class=&quot;hd-pair-track&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:90.48836736000585%&quot;&gt;&lt;/i&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;추가 API 비용&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;표준 단가 추정&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong&gt;$0.000344&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;1,906 입력 · 212 출력 토큰&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;$0.000966&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;1,878 입력 · 1,462 출력 토큰&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;측정 시간&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;생성·실행·채점 합계&lt;/span&gt;&lt;/th&gt;&lt;td&gt;&lt;strong&gt;29.10초&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;모델 5.88초 · 코드 23.18초&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;strong&gt;27.19초&lt;/strong&gt;&lt;span class=&quot;hd-context hd-pair-sub&quot;&gt;모델 13.73초 · 코드 13.43초&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+              &lt;/tbody&gt;
+            &lt;/table&gt;
+            &lt;p class=&quot;hd-context hd-pair-note&quot;&gt;추가 호출 비용은 캐시 쓰기 단가를 포함한 추정입니다. &lt;a href=&quot;https://developers.openai.com/api/docs/models/gpt-6-luna&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;Luna 공식 단가&lt;/a&gt;&lt;/p&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;두 대응은 같은 실패에서 시작했고 수정 범위가 달랐습니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-view=&quot;trace&quot;&gt;어떻게 고쳤나요? &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-compare-view-trace&quot; data-view-panel=&quot;trace&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;두 대응은 어디에서 달라졌나요?&lt;/h4&gt;
+            &lt;p class=&quot;hd-context&quot;&gt;각 1회 호출 · 출력 상한 8,192토큰 · 응답 180초 · 실행 240초&lt;/p&gt;
+            &lt;div class=&quot;hd-pair-trace&quot;&gt;
+              &lt;div class=&quot;hd-pair-trace-head&quot;&gt;
+                &lt;h4&gt;두 복구 경로&lt;/h4&gt;
+                &lt;div class=&quot;hd-pair-stage&quot; role=&quot;group&quot; aria-label=&quot;두 실행에서 볼 단계&quot;&gt;
+                  &lt;button type=&quot;button&quot; data-paired-stage=&quot;start&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;true&quot;&gt;공통 실패&lt;/button&gt;
+                  &lt;button type=&quot;button&quot; data-paired-stage=&quot;change&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;false&quot;&gt;코드 변경&lt;/button&gt;
+                  &lt;button type=&quot;button&quot; data-paired-stage=&quot;finish&quot; aria-controls=&quot;hd-pair-proof&quot; aria-pressed=&quot;false&quot;&gt;실행·채점&lt;/button&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;hd-pair-proof&quot; id=&quot;hd-pair-proof&quot; aria-live=&quot;polite&quot;&gt;
+                &lt;div data-paired-proof=&quot;start&quot; class=&quot;hd-pair-shared&quot;&gt;
+                  &lt;strong&gt;같은 첫 실패에서 시작&lt;/strong&gt;&lt;p&gt;baseline-r01-i03의 실패 코드, 마지막 traceback, 과제와 &lt;code&gt;Ipc&lt;/code&gt; 진단을 두 요청에 동일하게 전달했습니다.&lt;/p&gt;
+                &lt;/div&gt;
+                &lt;div data-paired-proof=&quot;change&quot; hidden class=&quot;hd-pair-lanes&quot;&gt;
+                  &lt;div&gt;&lt;strong&gt;부분 수정 · 한 줄 교체&lt;/strong&gt;&lt;p&gt;범위를 넘은 &lt;code&gt;Ipc&lt;/code&gt;만 결측으로 처리했습니다. 기존 학습과 예측 코드를 유지했습니다.&lt;/p&gt;&lt;/div&gt;
+                  &lt;div&gt;&lt;strong&gt;전체 재생성 · 프로그램 교체&lt;/strong&gt;&lt;p&gt;수치 특징을 ±100만으로 제한하고 결측을 0으로 처리했습니다. Random Forest와 Extra Trees로 학습 코드를 재작성했습니다.&lt;/p&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div data-paired-proof=&quot;finish&quot; class=&quot;hd-pair-lanes&quot; hidden&gt;
+                  &lt;div&gt;&lt;strong&gt;부분 수정 · 기준 달성&lt;/strong&gt;&lt;p&gt;실행 종료 코드 0 · 유효 제출 · AUC 0.9176&lt;/p&gt;&lt;/div&gt;
+                  &lt;div&gt;&lt;strong&gt;전체 재생성 · 기준 달성&lt;/strong&gt;&lt;p&gt;실행 종료 코드 0 · 유효 제출 · AUC 0.9049&lt;/p&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+              &lt;p&gt;&lt;strong&gt;같은 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 확인된 실행&lt;/strong&gt;을 다음 비교에 넘깁니다.&lt;/p&gt;
+              &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;failure&quot;&gt;확인할 회차 다시 보기 &lt;span aria-hidden=&quot;true&quot;&gt;↺&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;section class=&quot;hd-answer&quot; id=&quot;hd-answer-why&quot; data-answer=&quot;why&quot; aria-labelledby=&quot;hd-why-heading&quot; hidden&gt;
+          &lt;h3 id=&quot;hd-why-heading&quot; tabindex=&quot;-1&quot;&gt;왜 이 행동이 먼저인가요?&lt;/h3&gt;
+          &lt;h4 class=&quot;hd-view-heading&quot;&gt;궁금하실 용어부터 설명드려요&lt;/h4&gt;
+          &lt;div class=&quot;hd-switcher&quot; data-switcher&gt;
+          &lt;div class=&quot;hd-view-tabs&quot; role=&quot;group&quot; aria-label=&quot;확인할 용어&quot;&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;numeric&quot; aria-controls=&quot;hd-why-numeric&quot; aria-pressed=&quot;true&quot;&gt;수치 오류&lt;/button&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;runs&quot; aria-controls=&quot;hd-why-runs&quot; aria-pressed=&quot;false&quot;&gt;나머지 3건&lt;/button&gt;
+            &lt;button type=&quot;button&quot; data-view=&quot;ipc&quot; aria-controls=&quot;hd-why-ipc&quot; aria-pressed=&quot;false&quot;&gt;Ipc&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-why-numeric&quot; data-view-panel=&quot;numeric&quot;&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;학습 입력 검사에서 멈췄습니다&lt;/h4&gt;
+            &lt;p&gt;모델이 학습 입력을 32비트 실수(&lt;code&gt;float32&lt;/code&gt;)로 검사할 때 아래 오류가 발생했습니다.&lt;/p&gt;
+            &lt;code class=&quot;hd-term-log&quot;&gt;Input X contains infinity or a value too large for dtype(&#x27;float32&#x27;).&lt;/code&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-why-runs&quot; data-view-panel=&quot;runs&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;같은 메시지가 나온 2·3·5회차입니다&lt;/h4&gt;
+            &lt;p class=&quot;hd-context&quot; id=&quot;hd-action-cohort&quot;&gt;Baseline · Level 1 · low · standard · 총 5회&lt;/p&gt;
+            &lt;table class=&quot;hd-term-run-table&quot; aria-labelledby=&quot;hd-action-cohort&quot;&gt;
+              &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;회차&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;오류 기록과 확인 상태&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+              &lt;tbody&gt;
+                &lt;tr class=&quot;hd-term-target&quot;&gt;
+                  &lt;th scope=&quot;row&quot;&gt;2·3·5회차&lt;/th&gt;
+                  &lt;td&gt;&lt;b&gt;같은 수치 오류 · 원인 확인 대상&lt;/b&gt;&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r02-i03&lt;/code&gt;&lt;code&gt;baseline-r03-i03&lt;/code&gt;&lt;code&gt;baseline-r05-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;1회차&lt;/th&gt;
+                  &lt;td&gt;&lt;code&gt;Ipc&lt;/code&gt; 범위 초과를 원인으로 확인&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r01-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+                &lt;tr&gt;
+                  &lt;th scope=&quot;row&quot;&gt;4회차&lt;/th&gt;
+                  &lt;td&gt;Python 구문 오류&lt;div class=&quot;hd-term-run-ids&quot;&gt;&lt;code&gt;baseline-r04-i03&lt;/code&gt;&lt;/div&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+              &lt;/tbody&gt;
+            &lt;/table&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-view&quot; id=&quot;hd-why-ipc&quot; data-view-panel=&quot;ipc&quot; hidden&gt;
+            &lt;h4 class=&quot;hd-view-heading&quot; tabindex=&quot;-1&quot;&gt;분자 연결 구조를 숫자로 나타낸 특징값입니다&lt;/h4&gt;
+            &lt;p&gt;RDKit이 분자의 연결 구조를 숫자로 표현한 특징값입니다. 대표 1회차에서는 아래 흐름이 확인됐습니다.&lt;/p&gt;
+            &lt;ol class=&quot;hd-cast-path&quot; role=&quot;list&quot; aria-label=&quot;대표 1회차의 학습 중단 흐름&quot;&gt;
+              &lt;li&gt;&lt;code&gt;Ipc&lt;/code&gt; 값 계산&lt;/li&gt;&lt;li&gt;&lt;code&gt;float32&lt;/code&gt; 범위 초과&lt;/li&gt;&lt;li&gt;학습 중단&lt;/li&gt;
+            &lt;/ol&gt;
+            &lt;p class=&quot;hd-context&quot;&gt;&lt;a href=&quot;https://rdkit.org/docs/source/rdkit.Chem.GraphDescriptors.html#rdkit.Chem.GraphDescriptors.Ipc&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;RDKit의 Ipc 정의&lt;/a&gt;&lt;/p&gt;
+          &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+            &lt;p&gt;같은 원인의 사례를 더 찾으면 &lt;strong&gt;부분 수정이 반복 실패에도 통하는지&lt;/strong&gt; 비교할 수 있습니다.&lt;/p&gt;
+            &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;failure&quot;&gt;확인할 회차 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
     &lt;span class=&quot;hd-sr&quot; aria-live=&quot;polite&quot; id=&quot;hd-status&quot;&gt;&lt;/span&gt;
   &lt;/div&gt;
 &lt;/div&gt;
@@ -2279,43 +2255,10 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision a { color: var(--hd-blue); text-underline-offset: 2px; }
 #clintox-harness-decision :is(a,button,summary):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 2px; }
 #clintox-harness-decision .hd-frame { background: var(--hd-paper); border: 1px solid var(--hd-rule); border-radius: 8px; text-align: left; }
-#clintox-harness-decision :is(.hd-header,.hd-tree,.hd-answer) { padding-inline: 20px; }
+#clintox-harness-decision :is(.hd-header,.hd-answer) { padding-inline: 20px; }
 #clintox-harness-decision .hd-header { padding-block: 12px 10px; border-bottom: 1px solid var(--hd-rule); }
 #clintox-harness-decision .hd-header p { margin-top: 3px; }
-#clintox-harness-decision .hd-meta, #clintox-harness-decision .hd-question-topic { font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-tree { padding-block: 12px 14px; border-bottom: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-goal-path { display: grid; justify-items: center; gap: 10px; text-align: center; }
-#clintox-harness-decision .hd-node { position: relative; width: min(100%, 720px); padding: 5px 12px; border-radius: 6px; border: 1px solid var(--hd-rule); background: var(--hd-wash); }
-#clintox-harness-decision .hd-node-label { font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-node-label a, #clintox-harness-decision .hd-rq a { margin-inline-start: 6px; }
-#clintox-harness-decision .hd-node strong { display: block; margin-block: 2px; }
-#clintox-harness-decision .hd-rq { font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-role { background: var(--hd-wash); border-color: var(--hd-rule); }
-#clintox-harness-decision .hd-next-action { background: var(--hd-select); border-color: var(--hd-line); padding-block: 7px; }
-#clintox-harness-decision .hd-next-action .hd-node-label { color: var(--hd-blue); font-weight: 700; }
-#clintox-harness-decision .hd-next-action h3 { margin-block: 2px; line-height: 1.35; }
-#clintox-harness-decision .hd-action-steps { width: fit-content; max-width: 100%; margin: 6px auto 0; padding-inline-start: 1.5em; text-align: start; font-size: 13px; line-height: 1.55; }
-#clintox-harness-decision .hd-action-steps li::marker { color: var(--hd-blue); font-weight: 700; }
-#clintox-harness-decision .hd-why-node { padding: 12px 16px; background: var(--hd-paper); text-align: start; }
-#clintox-harness-decision .hd-term-intro { margin: 3px 0 8px; font-size: 14px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-terms { border-block-start: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-term { border-block-end: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-term &gt; summary {
-  display: grid; grid-template-columns: minmax(88px,0.2fr) minmax(0,1fr) 12px; gap: 8px;
-  align-items: center; width: 100%; min-height: 44px; padding: 7px 8px;
-  color: var(--hd-ink); cursor: pointer; list-style: none;
-  transition: background-color var(--hd-fast) var(--hd-ease);
-}
-#clintox-harness-decision .hd-term &gt; summary::-webkit-details-marker { display: none; }
-#clintox-harness-decision .hd-term &gt; summary:is(:hover,:focus-visible), #clintox-harness-decision .hd-term[open] &gt; summary { background: var(--hd-wash); }
-#clintox-harness-decision .hd-term &gt; summary::after {
-  content: &quot;&quot;; justify-self: center; width: 7px; height: 7px; margin-top: -3px;
-  border-inline-end: 1.5px solid var(--hd-blue); border-block-end: 1.5px solid var(--hd-blue);
-  transform: rotate(45deg); transition: transform var(--hd-fast) var(--hd-ease);
-}
-#clintox-harness-decision .hd-term[open] &gt; summary::after { transform: rotate(225deg); margin-top: 3px; }
-#clintox-harness-decision .hd-term-brief { font-size: 13px; }
-#clintox-harness-decision .hd-term-body { padding: 7px 8px 10px; font-size: 13px; line-height: 1.55; }
+#clintox-harness-decision .hd-meta { font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-term-log { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 4px; background: var(--hd-wash); }
 #clintox-harness-decision .hd-term-run-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 #clintox-harness-decision .hd-term-run-table :is(th,td) { padding: 5px 7px; border-bottom: 1px solid var(--hd-rule); text-align: start; vertical-align: top; }
@@ -2326,24 +2269,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-cast-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 7px 0 4px; padding: 0; list-style: none; font-size: 12px; }
 #clintox-harness-decision .hd-cast-path li { display: flex; align-items: center; gap: 6px; }
 #clintox-harness-decision .hd-cast-path li + li::before { content: &quot;→&quot;; color: var(--hd-muted); }
-#clintox-harness-decision .hd-priority-reason { margin-top: 10px; padding: 6px 10px; border-inline-start: 2px solid var(--hd-line); background: var(--hd-wash); }
-#clintox-harness-decision .hd-priority-reason strong { margin-block: 0 2px; font-size: 14px; }
-#clintox-harness-decision .hd-priority-reason p { font-size: 13px; line-height: 1.5; }
-#clintox-harness-decision .hd-role .hd-node-label { color: var(--hd-blue); font-weight: 650; }
-#clintox-harness-decision .hd-role .hd-node-label a { font-weight: 400; }
-#clintox-harness-decision .hd-node + .hd-node::before { content: &quot;&quot;; position: absolute; left: 50%; top: -11px; height: 10px; width: 2px; background: var(--hd-line); transform: translateX(-50%); }
-#clintox-harness-decision .hd-branch-grid { position: relative; }
-#clintox-harness-decision .hd-branch-grid::before { content: &quot;&quot;; position: absolute; top: 0; left: 50%; width: 2px; height: 12px; background: var(--hd-line); transform: translateX(-50%); }
-#clintox-harness-decision .hd-branch-grid::after { content: &quot;&quot;; position: absolute; top: 12px; left: 16.6667%; right: 16.6667%; height: 1px; background: var(--hd-rule); }
-#clintox-harness-decision .hd-active-connector { position: absolute; z-index: 1; top: 12px; left: min(var(--hd-branch-center),50%); width: calc(max(var(--hd-branch-center),50%) - min(var(--hd-branch-center),50%)); height: 2px; background: var(--hd-line); }
-#clintox-harness-decision .hd-questions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 24px 0 0; margin: 0; list-style: none; }
-#clintox-harness-decision .hd-questions li { position: relative; min-width: 0; padding-inline: 4px; }
-#clintox-harness-decision .hd-questions li::before { content: &quot;&quot;; position: absolute; top: -12px; left: 50%; height: 12px; width: 1px; background: var(--hd-rule); }
-#clintox-harness-decision .hd-questions li.hd-selected::before { width: 2px; background: var(--hd-line); }
 #clintox-harness-decision button { color: var(--hd-ink); font: inherit; transition: background-color var(--hd-fast) var(--hd-ease), border-color var(--hd-fast) var(--hd-ease); }
-#clintox-harness-decision .hd-questions button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; width: 100%; height: 100%; min-height: 58px; padding: 6px 10px; text-align: left; border: 1px solid var(--hd-rule); border-radius: 6px; background: var(--hd-paper); }
-#clintox-harness-decision .hd-questions button:hover { background: var(--hd-wash); }
-#clintox-harness-decision .hd-questions button[aria-pressed=&quot;true&quot;] { background: var(--hd-select); border-color: var(--hd-line); }
 #clintox-harness-decision .hd-answer { padding-block: 14px 17px; }
 #clintox-harness-decision .hd-answer &gt; h3 + p { margin-top: 5px; }
 #clintox-harness-decision .hd-detail { margin-top: 8px; }
@@ -2386,17 +2312,12 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-code-change code { padding-inline: 4px; background: var(--hd-wash); border-radius: 3px; white-space: pre-wrap; }
 #clintox-harness-decision .hd-code-change:last-of-type code { background: var(--hd-select); }
 #clintox-harness-decision .hd-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 7px; padding-top: 8px; border-top: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-action-steps .hd-step-active { font-weight: 650; }
 #clintox-harness-decision .hd-branch-opening { margin-bottom: 7px; line-height: 1.5; }
 #clintox-harness-decision .hd-branch-opening b { margin-inline-end: 8px; color: var(--hd-blue); font-size: 12px; }
 #clintox-harness-decision :is(.hd-branch-opening,.hd-next-action) { scroll-margin-block-start: 12px; }
 #clintox-harness-decision :is(.hd-branch-opening,.hd-next-action):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
 #clintox-harness-decision .hd-branch-close p { flex: 1 1 32rem; line-height: 1.55; }
 #clintox-harness-decision .hd-branch-close .hd-action { min-height: 44px; }
-#clintox-harness-decision .hd-ipc-walk { max-width: 880px; }
-#clintox-harness-decision .hd-ipc-question { margin-top: 13px; }
-#clintox-harness-decision .hd-ipc-question h4 { margin: 0 0 4px; font-size: 15px; }
-#clintox-harness-decision .hd-ipc-question p { line-height: 1.55; }
 #clintox-harness-decision .hd-ipc-code { margin-block: 6px; border: 1px solid var(--hd-rule); border-radius: 5px; background: var(--hd-wash); }
 #clintox-harness-decision .hd-ipc-code &gt; div { display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 7px; align-items: baseline; padding: 5px 8px; }
 #clintox-harness-decision .hd-ipc-code &gt; div + div { border-top: 1px solid var(--hd-rule); }
@@ -2409,9 +2330,6 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-ipc-values strong { display: block; margin-top: 1px; font-size: 17px; font-variant-numeric: tabular-nums; }
 #clintox-harness-decision .hd-ipc-values .hd-ipc-overflow { background: var(--hd-error-bg); color: var(--hd-error-fg); }
 #clintox-harness-decision .hd-ipc-arrow { color: var(--hd-muted); }
-#clintox-harness-decision .hd-ipc-extra &gt; summary, #clintox-harness-decision .hd-other-recoveries &gt; summary { cursor: pointer; }
-#clintox-harness-decision .hd-other-recoveries[open] { padding-bottom: 6px; }
-#clintox-harness-decision .hd-proposed { color: var(--hd-blue); font-size: 12px; font-weight: 650; }
 #clintox-harness-decision .hd-action { margin-top: 8px; padding: 5px 9px; min-height: 34px; color: var(--hd-blue); border: 1px solid var(--hd-line); border-radius: 5px; background: var(--hd-select); }
 #clintox-harness-decision .hd-next .hd-action { margin-top: 0; }
 #clintox-harness-decision .hd-action:hover { background: var(--hd-wash); }
@@ -2432,20 +2350,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-design-outcome ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 13px; padding: 0; margin: 3px 0 0; list-style: none; font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 560px) {
-  #clintox-harness-decision :is(.hd-header,.hd-tree,.hd-answer) { padding-inline: 12px; }
-  #clintox-harness-decision .hd-goal-path { padding-left: 12px; justify-items: start; text-align: left; }
-  #clintox-harness-decision .hd-node + .hd-node::before { left: 12px; }
-  #clintox-harness-decision .hd-term &gt; summary { grid-template-columns: minmax(0,1fr) 12px; gap: 1px 8px; }
-  #clintox-harness-decision .hd-term &gt; summary::after { grid-column: 2; grid-row: 1 / span 2; }
+  #clintox-harness-decision :is(.hd-header,.hd-answer) { padding-inline: 12px; }
   #clintox-harness-decision .hd-term-run-table th[scope=&quot;row&quot;] { width: 5em; }
-  #clintox-harness-decision .hd-branch-grid { margin-left: 24px; }
-  #clintox-harness-decision .hd-branch-grid::before { left: 0; height: 100%; background: var(--hd-rule); }
-  #clintox-harness-decision :is(.hd-branch-grid::after,.hd-active-connector) { display: none; }
-  #clintox-harness-decision .hd-questions { grid-template-columns: 1fr; gap: 5px; padding-top: 7px; }
-  #clintox-harness-decision .hd-questions li { padding-left: 12px; padding-right: 0; }
-  #clintox-harness-decision .hd-questions li::before { top: 50%; left: 0; width: 12px; height: 1px; }
-  #clintox-harness-decision .hd-questions li.hd-selected::before { width: 12px; height: 2px; }
-  #clintox-harness-decision .hd-questions button { min-height: 44px; }
   #clintox-harness-decision .hd-fail-matrix th:first-child { width: 59px; }
   #clintox-harness-decision .hd-fail-matrix :is(th,td) { padding-inline: 3px; }
   #clintox-harness-decision .hd-dot-strip { gap: 2px; }
@@ -2463,30 +2369,9 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 @media (prefers-reduced-motion: reduce) {
   #clintox-harness-decision button { transition: none; }
-  #clintox-harness-decision .hd-term &gt; summary, #clintox-harness-decision .hd-term &gt; summary::after { transition: none; }
 }
 
-#clintox-harness-decision .hd-priority-panel h3 { font-size: 20px; margin-top: 1px; text-wrap: balance; }
-#clintox-harness-decision .hd-priority-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.96fr); gap: 18px; margin-top: 10px; align-items: start; }
-#clintox-harness-decision .hd-priority-grid figure { margin: 0; }
-#clintox-harness-decision .hd-frequency figcaption { margin-bottom: 6px; color: var(--hd-muted); font-size: 13px; }
-#clintox-harness-decision .hd-frequency-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; align-items: center; padding-bottom: 7px; }
-#clintox-harness-decision .hd-frequency-row &gt; span:first-child { font-size: 13px; }
-#clintox-harness-decision .hd-frequency-row strong { font-size: 17px; line-height: 1.25; color: var(--hd-blue); font-variant-numeric: tabular-nums; }
-#clintox-harness-decision .hd-frequency-row strong span { color: var(--hd-muted); font-size: 12px; font-weight: 450; }
-#clintox-harness-decision .hd-frequency-track { grid-column: 1 / -1; height: 4px; border-radius: 3px; background: var(--hd-wash); }
-#clintox-harness-decision .hd-frequency-track i { display: block; height: 100%; width: var(--hd-share); border-radius: inherit; background: var(--hd-line); }
-#clintox-harness-decision .hd-now { padding: 9px 12px; border-left: 3px solid var(--hd-line); border-radius: 4px; background: var(--hd-wash); }
-#clintox-harness-decision .hd-now-label { color: var(--hd-blue); font-weight: 650; font-size: 12px; margin-bottom: 2px; }
-#clintox-harness-decision .hd-now p { margin-top: 4px; }
-#clintox-harness-decision .hd-now .hd-context { margin-top: 5px; }
 #clintox-harness-decision .hd-text-action { display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; border: 0; text-align: left; background: transparent; color: var(--hd-blue); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
-#clintox-harness-decision .hd-cause { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-cause-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; list-style: none; padding: 0; margin: 5px 0; }
-#clintox-harness-decision .hd-cause-steps li { position: relative; padding: 4px 8px; background: var(--hd-wash); border-radius: 4px; }
-#clintox-harness-decision .hd-cause-steps span { display: block; font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-cause-steps li + li::before { content: &quot;→&quot;; position: absolute; left: -15px; top: 50%; transform: translateY(-50%); color: var(--hd-muted); }
-#clintox-harness-decision .hd-cause-steps li:last-child { background: var(--hd-error-bg); }
 #clintox-harness-decision .hd-policy-detail { margin-top: 4px; }
 #clintox-harness-decision .hd-policy-detail .hd-design { max-width: 100%; margin-top: 4px; }
 #clintox-harness-decision .hd-design figcaption { text-align: left; margin-bottom: 4px; }
@@ -2508,13 +2393,9 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-stage-proof p &gt; strong { margin-right: 4px; }
 #clintox-harness-decision .hd-stage-proof .hd-diffs { margin: 2px 0; }
 @media (max-width: 620px) {
-  #clintox-harness-decision .hd-priority-grid { grid-template-columns: 1fr; gap: 9px; }
   #clintox-harness-decision .hd-condition { padding-inline: 2px; gap: 3px; }
-  #clintox-harness-decision .hd-priority-panel h3 { font-size: 17px; }
 }
 @media (max-width: 430px) {
-  #clintox-harness-decision .hd-cause-steps { grid-template-columns: 1fr; gap: 11px; }
-  #clintox-harness-decision .hd-cause-steps li + li::before { content: &quot;↓&quot;; top: -17px; left: 8px; transform: none; }
 }
 @media (pointer: coarse) {
   #clintox-harness-decision :is(.hd-condition,.hd-stage-picker button,.hd-text-action) { min-height: 44px; }
@@ -2524,8 +2405,6 @@ html&gt;body{padding:0}&lt;/style&gt;
   #clintox-harness-decision .hd-condition { transition: none; }
 }
 
-#clintox-harness-decision .hd-pair-lead { margin-top: 5px; }
-#clintox-harness-decision .hd-pair-budget { margin: 7px 0; font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-pair-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 #clintox-harness-decision .hd-pair-table th:first-child { width: 144px; }
 #clintox-harness-decision .hd-pair-table :is(th,td) { padding: 5px 9px; text-align: left; border-bottom: 1px solid var(--hd-rule); vertical-align: middle; }
@@ -2546,7 +2425,6 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-pair-lanes &gt; div, #clintox-harness-decision .hd-pair-shared { background: var(--hd-wash); border-radius: 5px; border-inline-start: 2px solid var(--hd-line); padding: 6px 8px; }
 #clintox-harness-decision .hd-pair-proof p { font-size: 13px; margin-top: 2px; }
 #clintox-harness-decision .hd-pair-note { margin-top: 6px; }
-#clintox-harness-decision .hd-case-basis { border-top: 1px solid var(--hd-rule); padding-top: 2px; margin-top: 5px; }
 @media (max-width: 560px) {
   #clintox-harness-decision .hd-pair-table th:first-child { width: 80px; }
   #clintox-harness-decision .hd-pair-table :is(th,td) { padding-inline: 4px; }
@@ -2557,15 +2435,100 @@ html&gt;body{padding:0}&lt;/style&gt;
   #clintox-harness-decision .hd-pair-stage button { min-height: 44px; }
 }
 
+
+#clintox-harness-decision .hd-frame { max-width: 1320px; margin-inline: auto; }
+#clintox-harness-decision .hd-workbench {
+  display: grid;
+  grid-template-columns: clamp(235px,25vw,294px) minmax(0,1fr);
+  min-height: 538px;
+}
+#clintox-harness-decision .hd-action-rail {
+  min-width: 0;
+  padding: 15px 16px;
+  border-inline-end: 1px solid var(--hd-rule);
+  background: var(--hd-wash);
+}
+#clintox-harness-decision .hd-role-context { display: grid; gap: 9px; }
+#clintox-harness-decision .hd-role-context span { color: var(--hd-blue); font-size: 12px; font-weight: 650; }
+#clintox-harness-decision .hd-role-context p { font-size: 13px; line-height: 1.5; }
+#clintox-harness-decision .hd-next-action { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-action-headline { margin-top: 5px; font-weight: 650; }
+#clintox-harness-decision .hd-action-steps { display: grid; gap: 5px; padding: 0; margin-block: 11px 8px; list-style: none; }
+#clintox-harness-decision .hd-action-steps button {
+  display: grid;
+  grid-template-columns: 23px minmax(0,1fr);
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--hd-rule);
+  border-radius: 5px;
+  background: var(--hd-paper);
+  text-align: start;
+}
+#clintox-harness-decision .hd-plan-number { text-align: center; color: var(--hd-muted); font-weight: 650; }
+#clintox-harness-decision .hd-step-active .hd-plan-number { color: var(--hd-blue); }
+#clintox-harness-decision .hd-why-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--hd-blue);
+  text-align: start;
+  font-size: 13px;
+}
+#clintox-harness-decision .hd-evidence { min-width: 0; display: flex; }
+#clintox-harness-decision .hd-evidence &gt; .hd-answer { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 15px 19px; }
+#clintox-harness-decision .hd-evidence &gt; .hd-answer &gt; h3 { font-size: 20px; line-height: 1.35; }
+#clintox-harness-decision .hd-evidence-context { margin-top: 4px; }
+#clintox-harness-decision .hd-switcher, #clintox-harness-decision .hd-view { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; }
+#clintox-harness-decision .hd-view-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding-bottom: 7px; border-bottom: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-view-tabs button {
+  padding: 4px 10px;
+  min-height: 36px;
+  background: var(--hd-paper);
+  border: 1px solid var(--hd-rule);
+  border-radius: 4px;
+  font-size: 13px;
+}
+#clintox-harness-decision :is(.hd-action-steps button,.hd-why-button,.hd-view-tabs button):hover { border-color: var(--hd-line); }
+#clintox-harness-decision :is(.hd-action-steps button,.hd-why-button,.hd-view-tabs button)[aria-pressed=&quot;true&quot;] {
+  color: var(--hd-blue);
+  border-color: var(--hd-line);
+  background: var(--hd-select);
+  font-weight: 650;
+}
+#clintox-harness-decision .hd-view-heading { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+#clintox-harness-decision :is(.hd-view-heading,.hd-branch-opening) { align-self: flex-start; max-width: 100%; }
+#clintox-harness-decision #hd-answer-why &gt; .hd-view-heading { margin: 5px 0 0; color: var(--hd-muted); }
+#clintox-harness-decision .hd-view p { line-height: 1.55; }
+#clintox-harness-decision .hd-detail-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; }
+#clintox-harness-decision .hd-evidence .hd-branch-close { margin-top: auto; padding-top: 9px; }
+#clintox-harness-decision .hd-branch-close p { flex-basis: 22rem; }
+#clintox-harness-decision :is(.hd-view-heading,.hd-evidence &gt; .hd-answer &gt; h3):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
+@media (max-width: 880px) {
+  #clintox-harness-decision .hd-workbench { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  #clintox-harness-decision .hd-action-rail { border-inline-end: 0; border-bottom: 1px solid var(--hd-rule); }
+  #clintox-harness-decision .hd-evidence { min-height: 440px; }
+}
+@media (max-width: 560px) {
+  #clintox-harness-decision .hd-evidence &gt; .hd-answer { padding: 12px; }
+  #clintox-harness-decision .hd-evidence &gt; .hd-answer &gt; h3 { font-size: 17px; }
+  #clintox-harness-decision .hd-view-tabs button { min-height: 44px; }
+}
 &lt;/style&gt;
 
 &lt;script&gt;
 (() =&gt; {
   const root = document.getElementById(&quot;clintox-harness-decision&quot;);
-  const tree = root.querySelector(&quot;.hd-branch-grid&quot;);
-  const questions = [...tree.querySelectorAll(&quot;[data-question]&quot;)];
+  const questions = [...root.querySelectorAll(&quot;[data-question]&quot;)];
   const answers = [...root.querySelectorAll(&quot;[data-answer]&quot;)];
-  const nextAction = root.querySelector(&quot;.hd-next-action&quot;);
   const actionSteps = [...root.querySelectorAll(&quot;[data-action-evidence]&quot;)];
   const conditions = [...root.querySelectorAll(&quot;[data-condition]&quot;)];
   const readout = root.querySelector(&quot;#hd-condition-readout&quot;);
@@ -2583,24 +2546,22 @@ html&gt;body{padding:0}&lt;/style&gt;
     if (reduceMotion.matches || !element.animate) return;
     element.getAnimations().forEach((animation) =&gt; animation.cancel());
     element.animate(
-      [{ transform: &quot;translateY(4px)&quot;, opacity: 0.76 }, { transform: &quot;translateY(0)&quot;, opacity: 1 }],
+      [{ opacity: 0.8 }, { opacity: 1 }],
       { duration: 150, easing: &quot;cubic-bezier(.2,0,.38,.9)&quot; }
     );
   }
 
   function goToReadingStart(target) {
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: &quot;start&quot;, behavior: reduceMotion.matches ? &quot;auto&quot; : &quot;smooth&quot; });
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top &lt; 0 || bounds.bottom &gt; window.innerHeight) target.scrollIntoView({ block: &quot;nearest&quot; });
   }
 
   function selectQuestion(button, animate = true) {
-    const index = questions.indexOf(button);
     questions.forEach((question) =&gt; {
       const selected = question === button;
       question.setAttribute(&quot;aria-pressed&quot;, String(selected));
-      question.parentElement.classList.toggle(&quot;hd-selected&quot;, selected);
     });
-    tree.style.setProperty(&quot;--hd-branch-center&quot;, ((index + 0.5) / questions.length * 100) + &quot;%&quot;);
     actionSteps.forEach((step) =&gt; step.classList.toggle(&quot;hd-step-active&quot;, step.dataset.actionEvidence === button.dataset.question));
     answers.forEach((answer) =&gt; { answer.hidden = answer.dataset.answer !== button.dataset.question; });
     const answer = answers.find((panel) =&gt; !panel.hidden);
@@ -2669,13 +2630,30 @@ html&gt;body{padding:0}&lt;/style&gt;
     next.addEventListener(&quot;click&quot;, () =&gt; {
       const question = questions.find((button) =&gt; button.dataset.question === next.dataset.next);
       const answer = selectQuestion(question);
-      const condition = conditions.find((button) =&gt; button.dataset.condition === next.dataset.conditionTarget);
-      if (condition) selectCondition(condition);
-      goToReadingStart(answer.querySelector(&quot;.hd-branch-opening&quot;));
+      if (next.dataset.startView) {
+        selectView(answer.querySelector(&quot;[data-switcher]&quot;), next.dataset.startView);
+      }
+      goToReadingStart(answer.querySelector(&quot;.hd-branch-opening, h3&quot;));
       saveSelection();
     });
   });
-  root.querySelector(&quot;[data-return-to-action]&quot;).addEventListener(&quot;click&quot;, () =&gt; goToReadingStart(nextAction));
+  function selectView(switcher, name, focus = false) {
+    const tabs = switcher.querySelectorAll(&quot;:scope &gt; .hd-view-tabs [data-view]&quot;);
+    const views = [...switcher.querySelectorAll(&quot;:scope &gt; [data-view-panel]&quot;)];
+    const selected = views.find((view) =&gt; view.dataset.viewPanel === name);
+    tabs.forEach((tab) =&gt; tab.setAttribute(&quot;aria-pressed&quot;, String(tab.dataset.view === name)));
+    views.forEach((view) =&gt; { view.hidden = view !== selected; });
+    if (focus) goToReadingStart(selected.querySelector(&quot;.hd-view-heading&quot;));
+    return selected;
+  }
+
+  root.querySelectorAll(&quot;[data-view]&quot;).forEach((button) =&gt; {
+    button.addEventListener(&quot;click&quot;, () =&gt; {
+      if (isSelected(button)) return;
+      const destination = selectView(button.closest(&quot;[data-switcher]&quot;), button.dataset.view, !button.closest(&quot;.hd-view-tabs&quot;));
+      revealChange(destination);
+    });
+  });
   const pairedStages = [...root.querySelectorAll(&quot;[data-paired-stage]&quot;)];
   const pairedProof = [...root.querySelectorAll(&quot;[data-paired-proof]&quot;)];
   pairedStages.forEach((stage) =&gt; {
