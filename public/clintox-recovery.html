@@ -1905,7 +1905,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;p class=&quot;hd-meta&quot;&gt;GPT-6 Luna · low · 기존 80회 기록과 단일 실패 복구 비교&lt;/p&gt;
     &lt;/header&gt;
 
-    &lt;section class=&quot;hd-tree&quot; aria-label=&quot;팀 목표에서 이번 연구 질문까지&quot;&gt;
+    &lt;section class=&quot;hd-tree&quot; aria-label=&quot;팀 목표에서 다음 행동과 근거까지&quot;&gt;
       &lt;div class=&quot;hd-goal-path&quot;&gt;
         &lt;div class=&quot;hd-node hd-team&quot;&gt;
           &lt;div class=&quot;hd-node-label&quot;&gt;팀 목표 &lt;/div&gt;
@@ -1917,26 +1917,34 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;strong&gt;ClinTox에서 첫 오류가 전달된 뒤 무엇이 바뀌고, 제출·채점까지 갔는지 사례표에 남깁니다.&lt;/strong&gt;
           &lt;p class=&quot;hd-rq&quot;&gt;하네스 비교 담당과 이 사례표를 보고 시험할 대응을 고릅니다.&lt;/p&gt;
         &lt;/div&gt;
+        &lt;section class=&quot;hd-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot;&gt;
+          &lt;div class=&quot;hd-node-label&quot;&gt;지금 할 일&lt;/div&gt;
+          &lt;h3 id=&quot;hd-next-action-title&quot;&gt;남은 수치 오류 3건의 원인을 확인해 다음 비교 사례를 고릅니다&lt;/h3&gt;
+          &lt;p class=&quot;hd-rq&quot;&gt;Level 1·standard의 반복 2·3·5에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부와 &lt;code&gt;float32&lt;/code&gt; 변환 전후를 대조합니다. 같은 원인이 확인된 사례를 다음 비교에 넘깁니다.&lt;/p&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;hd-node hd-why-node&quot;&gt;
+          &lt;h3 id=&quot;hd-why-heading&quot;&gt;왜 이 행동이 먼저인가요?&lt;/h3&gt;
+        &lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;hd-branch-grid&quot; style=&quot;--hd-branch-center:83.3333%&quot;&gt;
         &lt;span class=&quot;hd-active-connector&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-        &lt;ul class=&quot;hd-questions&quot; aria-label=&quot;ClinTox에서 확인할 질문&quot;&gt;
+        &lt;ul class=&quot;hd-questions&quot; aria-labelledby=&quot;hd-why-heading&quot;&gt;
           &lt;li&gt;
             &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;false&quot;&gt;
               &lt;span class=&quot;hd-question-topic&quot;&gt;최초 실패&lt;/span&gt;
-              &lt;strong&gt;어떤 오류가 어느 조건에서 반복됐나?&lt;/strong&gt;
+              &lt;strong&gt;같은 조건에서 수치 오류가 5회 중 4회 발생했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
           &lt;li&gt;
             &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;
               &lt;span class=&quot;hd-question-topic&quot;&gt;복구 과정&lt;/span&gt;
-              &lt;strong&gt;오류를 받은 뒤 무엇을 바꿔 제출했나?&lt;/strong&gt;
+              &lt;strong&gt;복구 기록 2건에서 오류 전달·수정·재검증을 확인했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
           &lt;li class=&quot;hd-selected&quot;&gt;
             &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;true&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;실행 비교 &lt;span class=&quot;hd-tag&quot;&gt;완료&lt;/span&gt;&lt;/span&gt;
-              &lt;strong&gt;같은 실패에서 어떤 대응이 나았나?&lt;/strong&gt;
+              &lt;span class=&quot;hd-question-topic&quot;&gt;실행 비교&lt;/span&gt;
+              &lt;strong&gt;두 대응의 점수·비용 차이는 대표 실패 1건에서 확인했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
         &lt;/ul&gt;
@@ -2167,16 +2175,21 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-header p { margin-top: 3px; }
 #clintox-harness-decision .hd-meta, #clintox-harness-decision .hd-question-topic { font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-tree { padding-block: 12px 14px; border-bottom: 1px solid var(--hd-rule); }
-#clintox-harness-decision .hd-goal-path { display: grid; justify-items: center; gap: 12px; text-align: center; }
+#clintox-harness-decision .hd-goal-path { display: grid; justify-items: center; gap: 10px; text-align: center; }
 #clintox-harness-decision .hd-node { position: relative; width: min(100%, 720px); padding: 5px 12px; border-radius: 6px; border: 1px solid var(--hd-rule); background: var(--hd-wash); }
 #clintox-harness-decision .hd-node-label { font-size: 12px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-node-label a, #clintox-harness-decision .hd-rq a { margin-inline-start: 6px; }
 #clintox-harness-decision .hd-node strong { display: block; margin-block: 2px; }
 #clintox-harness-decision .hd-rq { font-size: 12px; color: var(--hd-muted); }
-#clintox-harness-decision .hd-role { background: var(--hd-select); border-color: var(--hd-line); }
+#clintox-harness-decision .hd-role { background: var(--hd-wash); border-color: var(--hd-rule); }
+#clintox-harness-decision .hd-next-action { background: var(--hd-select); border-color: var(--hd-line); padding-block: 7px; }
+#clintox-harness-decision .hd-next-action .hd-node-label { color: var(--hd-blue); font-weight: 700; }
+#clintox-harness-decision .hd-next-action h3 { margin-block: 2px; line-height: 1.35; }
+#clintox-harness-decision .hd-why-node { width: max-content; max-width: 100%; padding: 2px 9px; background: var(--hd-paper); }
+#clintox-harness-decision .hd-why-node h3 { font-size: 13px; letter-spacing: 0; }
 #clintox-harness-decision .hd-role .hd-node-label { color: var(--hd-blue); font-weight: 650; }
 #clintox-harness-decision .hd-role .hd-node-label a { font-weight: 400; }
-#clintox-harness-decision .hd-node + .hd-node::before { content: &quot;&quot;; position: absolute; left: 50%; top: -13px; height: 12px; width: 2px; background: var(--hd-line); transform: translateX(-50%); }
+#clintox-harness-decision .hd-node + .hd-node::before { content: &quot;&quot;; position: absolute; left: 50%; top: -11px; height: 10px; width: 2px; background: var(--hd-line); transform: translateX(-50%); }
 #clintox-harness-decision .hd-branch-grid { position: relative; }
 #clintox-harness-decision .hd-branch-grid::before { content: &quot;&quot;; position: absolute; top: 0; left: 50%; width: 2px; height: 12px; background: var(--hd-line); transform: translateX(-50%); }
 #clintox-harness-decision .hd-branch-grid::after { content: &quot;&quot;; position: absolute; top: 12px; left: 16.6667%; right: 16.6667%; height: 1px; background: var(--hd-rule); }
@@ -2189,7 +2202,6 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-questions button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; width: 100%; height: 100%; min-height: 58px; padding: 6px 10px; text-align: left; border: 1px solid var(--hd-rule); border-radius: 6px; background: var(--hd-paper); }
 #clintox-harness-decision .hd-questions button:hover { background: var(--hd-wash); }
 #clintox-harness-decision .hd-questions button[aria-pressed=&quot;true&quot;] { background: var(--hd-select); border-color: var(--hd-line); }
-#clintox-harness-decision .hd-tag { color: var(--hd-blue); font-weight: 650; margin-left: 4px; }
 #clintox-harness-decision .hd-answer { padding-block: 14px 17px; }
 #clintox-harness-decision .hd-answer &gt; h3 + p { margin-top: 5px; }
 #clintox-harness-decision .hd-detail { margin-top: 8px; }
