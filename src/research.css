@@ -218,6 +218,7 @@ body {
 .brand { font-weight: 700; font-size: 16px; }
 .brand-mark { background: var(--ink); border-radius: 9px; }
 .brand-label { padding-left: 7px; border-left: 1px solid var(--line); }
+.topbar-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0 16px; margin-inline-start: auto; }
 .all-scenes {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   font-weight: 650; font-size: 14px;
@@ -273,7 +274,8 @@ body {
   .research-index { padding-top: 20px; }
   .scene-row { gap: 8px; padding-inline: 4px; }
   .topbar-inner { display: flex; gap: 7px; }
-  .all-scenes { margin-left: auto; white-space: nowrap; font-size: 13px; }
+  .topbar-links { column-gap: 8px; }
+  .all-scenes { white-space: nowrap; font-size: 13px; }
   .case-layout { display: block; padding-top: 7px; }
   .run-grid .steps { display: none; }
   .run-select.mobile-select { padding: 0; }

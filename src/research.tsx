@@ -333,7 +333,10 @@ function App() {
     <header className="topbar">
       <div className="topbar-inner">
         <a href="#today/plan" className="brand"><span className="brand-mark"><FlaskConical size={17} aria-hidden="true"/></span>ScienceAgent<span className="brand-label">연구 노트</span></a>
-        {route && <a href="#playground" className="all-scenes"><Layers3 size={16} aria-hidden="true" />전체 주제</a>}
+        <nav className="topbar-links" aria-label="연구 노트 이동">
+          {route && <a href="#playground" className="all-scenes"><Layers3 size={16} aria-hidden="true" />전체 주제</a>}
+          <a href="/clintox-recovery.html" className="all-scenes" aria-label="ClinTox 복구 비교">복구 비교</a>
+        </nav>
       </div>
     </header>
     <main id="content" tabIndex={-1}>{route ? <ResearchCase {...route} /> : <ResearchIndex />}</main>
