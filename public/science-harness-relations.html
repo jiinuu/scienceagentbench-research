@@ -2009,6 +2009,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
           &lt;svg class=&quot;hg-connectors&quot; id=&quot;hg-edges&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
           &lt;div id=&quot;hg-left&quot; class=&quot;hg-side hg-left&quot;&gt;&lt;/div&gt;
           &lt;div id=&quot;hg-core&quot; class=&quot;hg-core&quot;&gt;&lt;/div&gt;
+          &lt;p id=&quot;hg-wheel-status&quot; class=&quot;hg-wheel-status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
           &lt;div id=&quot;hg-right&quot; class=&quot;hg-side hg-right&quot;&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div class=&quot;viz-row hg-relationship-pages&quot;&gt;
@@ -2052,6 +2053,40 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
   #science-harness-evidence .hg-left {grid-area:1 / 1}
   #science-harness-evidence .hg-core {grid-area:1 / 2}
   #science-harness-evidence .hg-right {grid-area:1 / 3}
+  #science-harness-evidence .hg-wheel {display:grid; gap:.35em; min-width:0}
+  #science-harness-evidence .hg-wheel-option {
+    display:flex; align-items:center; justify-content:center; gap:.5em;
+    justify-self:center; box-sizing:border-box; width:min(93%, 18em); min-height:2.65em;
+    padding:.28em .55em; color:var(--foreground); border:1px solid transparent;
+    border-radius:.55em; line-height:1.2; background:color-mix(in srgb,var(--muted) 65%,var(--background))
+  }
+  #science-harness-evidence .hg-wheel-option:hover {border-color:var(--border)}
+  #science-harness-evidence .hg-wheel :focus-visible {outline:2px solid var(--ring); outline-offset:2px}
+  #science-harness-evidence .hg-wheel .hg-pill-text {white-space:normal; overflow-wrap:anywhere}
+  #science-harness-evidence .hg-wheel [aria-current] {min-height:2.85em}
+  #science-harness-evidence .hg-wheel .hg-spot&gt;.hg-relation {display:none}
+  #science-harness-evidence .hg-wheel-chevron {
+    flex:0 0 auto; width:.38em; height:.38em; border-right:1px solid currentColor;
+    border-bottom:1px solid currentColor; transform:rotate(45deg); margin-bottom:.12em
+  }
+  #science-harness-evidence [data-wheel-direction=&quot;up&quot;] .hg-wheel-chevron {
+    transform:rotate(225deg); margin:.12em 0 0
+  }
+  #science-harness-evidence .hg-wheel-hint {text-align:center; white-space:normal}
+  #science-harness-evidence .hg-wheel-status {
+    position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #science-harness-evidence .hg-wheel[data-entering] [aria-current] .hg-pill-text {
+      animation:hg-wheel-enter .17s ease-out both
+    }
+    #science-harness-evidence .hg-wheel[data-entering=&quot;up&quot;] {--hg-wheel-slide:-.35em}
+    #science-harness-evidence .hg-wheel[data-entering=&quot;down&quot;] {--hg-wheel-slide:.35em}
+  }
+  @keyframes hg-wheel-enter {
+    from {opacity:.42; transform:translateY(var(--hg-wheel-slide))}
+    to {opacity:1; transform:translateY(0)}
+  }
   #science-harness-evidence .hg-connectors {
     position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
     color:color-mix(in srgb,var(--border),var(--muted-foreground) 36%);
@@ -2213,7 +2248,11 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     reports_metric:5, model_used_by:2, model_tested_on:2 };
   const kindOrder = [&quot;harness&quot;,&quot;benchmark&quot;,&quot;model&quot;,&quot;source&quot;,&quot;protocol&quot;,&quot;mechanism&quot;,&quot;metric&quot;,&quot;evaluation&quot;];
   const categorySelect = q(&quot;#hg-category&quot;);
-  const graphStarts = {&quot;01&quot;:&quot;harness:datawise&quot;,&quot;02&quot;:&quot;benchmark:terminal-bench-science&quot;,all:&quot;benchmark:terminal-bench-science&quot;};
+  const graphStarts = {&quot;01&quot;:&quot;harness:datawise&quot;,&quot;02&quot;:&quot;harness:mini-swe-agent&quot;,all:&quot;harness:mini-swe-agent&quot;};
+  const graphCore = q(&quot;#hg-core&quot;);
+  const centralButton = () =&gt; graphCore.querySelector(&#x27;button[aria-current=&quot;true&quot;]&#x27;);
+  const availableHarnesses = data.nodes.filter(item =&gt; item.kind === &quot;harness&quot; &amp;&amp; linkedRows.has(item.id))
+    .sort((a,b) =&gt; sortName(a.label,b.label));
   const categories = new Map(data.categories.map(item =&gt; [item.id,item]));
   let category = &quot;02&quot;;
   const inCategory = id =&gt; category === &quot;all&quot; || byId.get(id)?.categories.includes(category);
@@ -2263,6 +2302,23 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
       &#x27;&lt;span class=&quot;hg-node-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;hg-pill-text&quot;&gt;&#x27;+esc(node.label)+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;+
       &#x27;&lt;span class=&quot;hg-relation text-small text-muted&quot;&gt;&#x27;+esc(caption || heading)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;
   }
+  function wheelPicker(node, entering) {
+    const selected = nodeButton(node,&quot;선택한 &quot;+types[node.kind],true);
+    const harnesses = availableHarnesses.filter(item =&gt; inCategory(item.id));
+    if (harnesses.length &lt; 2) return selected;
+    const index = harnesses.findIndex(item =&gt; item.id === node.id);
+    const before = harnesses.at(index &lt; 0 ? -1 : index-1);
+    const after = harnesses[(index+1)%harnesses.length];
+    const preview = (option, direction, step) =&gt;
+      &#x27;&lt;button class=&quot;btn hg-wheel-option&quot; type=&quot;button&quot; data-wheel-direction=&quot;&#x27;+direction+
+      &#x27;&quot; data-pick-harness=&quot;&#x27;+esc(option.id)+&#x27;&quot; aria-label=&quot;&#x27;+step+&#x27; &#x27;+esc(option.label)+
+      &#x27;&quot; title=&quot;&#x27;+esc(option.label)+&#x27;&quot;&gt;&lt;span class=&quot;hg-wheel-chevron&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27;+
+      &#x27;&lt;span class=&quot;hg-pill-text&quot;&gt;&#x27;+esc(option.label)+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;;
+    return &#x27;&lt;div class=&quot;hg-wheel&quot; role=&quot;group&quot; aria-label=&quot;하네스 선택&quot; aria-describedby=&quot;hg-wheel-help&quot;&#x27;+
+      (entering ? &#x27; data-entering=&quot;&#x27;+entering+&#x27;&quot;&#x27; : &#x27;&#x27;)+&#x27;&gt;&#x27;+
+      preview(before,&quot;up&quot;,&quot;이전 하네스&quot;)+selected+preview(after,&quot;down&quot;,&quot;다음 하네스&quot;)+
+      &#x27;&lt;p id=&quot;hg-wheel-help&quot; class=&quot;hg-wheel-hint text-small text-muted&quot;&gt;휠 또는 ↑↓로 선택&lt;/p&gt;&lt;/div&gt;&#x27;;
+  }
   function anchor(a,b) {
     const x = a.left+a.width/2, y = a.top+a.height/2;
     const dx = b.left+b.width/2-x, dy = b.top+b.height/2-y;
@@ -2273,7 +2329,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     return {x:x+length*dx,y:y+length*dy};
   }
   function drawEdges() {
-    const core = q(&quot;#hg-core button&quot;);
+    const core = centralButton();
     const svg = q(&quot;#hg-edges&quot;);
     const bounds = svg.getBoundingClientRect();
     if (!core || !bounds.width || !bounds.height) return;
@@ -2350,7 +2406,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
       (description ? &#x27;&lt;p&gt;&#x27;+esc(description)+&#x27;&lt;/p&gt;&#x27; : &#x27;&#x27;)+fields+results+settings+
       (inspect || citation ? &#x27;&lt;div class=&quot;viz-row&quot;&gt;&#x27;+inspect+citation+&#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;);
   }
-  function renderGraph() {
+  function renderGraph(entering) {
     const node = byId.get(cursor);
     const neighbors = graphNeighbors(cursor);
     const offset = relationshipPage * neighborSize;
@@ -2361,7 +2417,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
       return nodeButton(node,caption,false,main.outbound);
     }).join(&quot;&quot;);
     const middle = Math.ceil(shown.length/2);
-    q(&quot;#hg-core&quot;).innerHTML = nodeButton(node,&quot;선택한 &quot;+types[node.kind],true);
+    graphCore.innerHTML = wheelPicker(node,entering);
     q(&quot;#hg-left&quot;).innerHTML = paint(shown.slice(0,middle));
     q(&quot;#hg-right&quot;).innerHTML = paint(shown.slice(middle));
     q(&quot;#hg-edge-count&quot;).textContent = neighbors.length
@@ -2383,9 +2439,47 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     if (!byId.has(id) || !inCategory(id)) return;
     if (id !== cursor) {trail.push(cursor); cursor = id; relationshipPage = 0;}
     renderGraph();
-    if (focus) q(&quot;#hg-core button&quot;).focus({preventScroll:true});
+    if (focus) centralButton().focus({preventScroll:true});
     save();
   }
+  function pickHarness(button) {
+    if (!button) return;
+    const retainFocus = graphCore.contains(document.activeElement);
+    cursor = button.dataset.pickHarness;
+    trail = [];
+    relationshipPage = 0;
+    renderGraph(button.dataset.wheelDirection);
+    if (retainFocus) centralButton().focus({preventScroll:true});
+    else q(&quot;#hg-wheel-status&quot;).textContent = label(cursor)+&quot; 선택&quot;;
+    save();
+  }
+  function stepWheel(direction) {
+    pickHarness(graphCore.querySelector(&#x27;[data-wheel-direction=&quot;&#x27;+direction+&#x27;&quot;]&#x27;));
+  }
+  graphCore.addEventListener(&quot;keydown&quot;,event =&gt; {
+    if (!event.target.closest(&quot;.hg-wheel&quot;) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== &quot;ArrowUp&quot; &amp;&amp; event.key !== &quot;ArrowDown&quot;) return;
+    event.preventDefault();
+    stepWheel(event.key === &quot;ArrowUp&quot; ? &quot;up&quot; : &quot;down&quot;);
+  });
+  let wheelMotion = 0;
+  let lastWheelAt = -Infinity;
+  let lastPickAt = -Infinity;
+  graphCore.addEventListener(&quot;wheel&quot;,event =&gt; {
+    if (!event.target.closest(&quot;.hg-wheel&quot;) || event.ctrlKey || event.metaKey ||
+        !event.deltaY || Math.abs(event.deltaX) &gt; Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const now = performance.now();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1);
+    if (now-lastWheelAt &gt; 170 || Math.sign(wheelMotion) !== Math.sign(delta)) wheelMotion = 0;
+    lastWheelAt = now;
+    wheelMotion += delta;
+    if (Math.abs(wheelMotion) &lt; 36 || now-lastPickAt &lt; 110) return;
+    const step = wheelMotion &lt; 0 ? &quot;up&quot; : &quot;down&quot;;
+    wheelMotion = 0;
+    lastPickAt = now;
+    stepWheel(step);
+  },{passive:false});
   const tableColumns = {
     conditions:[
       [&quot;benchmark&quot;,&quot;벤치마크&quot;],[&quot;harness&quot;,&quot;하네스&quot;],[&quot;model&quot;,&quot;모델&quot;],[&quot;tasks&quot;,&quot;과제&quot;],[&quot;repeats&quot;,&quot;반복&quot;],
@@ -2527,6 +2621,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     const button = event.target.closest(&quot;button&quot;);
     if (!button) return;
     const {node,searchNode,action,sort,view,page,clearScope,openEvaluation} = button.dataset;
+    if (button.dataset.pickHarness) return pickHarness(button);
     if (node) return go(node);
     if (searchNode) return selectSearch(searchNode);
     if (openEvaluation) {
