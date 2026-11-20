@@ -6,7 +6,19 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ClinTox 복구 비교</title>
-<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100dvh - 2rem - 48px);margin:0 auto;border:0}</style>
+<style>
+:root {
+  color-scheme: light dark;
+  --clintox-canvas: light-dark(#f4f3f0,#181d20);
+  --clintox-grid: light-dark(rgba(18,32,42,.08),rgba(244,243,240,.065));
+  background-color: var(--clintox-canvas);
+  background-image: linear-gradient(to right,var(--clintox-grid) 1px,transparent 1px), linear-gradient(to bottom,var(--clintox-grid) 1px,transparent 1px);
+  background-size: 48px 48px;
+}
+html,body { margin: 0; }
+body { box-sizing: border-box; padding: 1rem; background: transparent; }
+iframe { display: block; width: 100%; max-width: 1320px; height: calc(100dvh - 2rem - 48px); margin: 0 auto; border: 0; border-radius: 14px; }
+</style>
 
 <style>
 .research-return { display:flex; align-items:center; min-height:40px; margin:0 auto 8px; max-width:1320px; color:CanvasText; font:650 14px/1.4 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif }
@@ -1532,6 +1544,7 @@ svg.lucide {
 }
 
 html&gt;body{padding:0}&lt;/style&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;amp;family=Noto+Sans+KR:wght@400;500;600;700;800&amp;amp;display=swap&quot;&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
@@ -2233,16 +2246,24 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;/div&gt;
 
 &lt;style&gt;
+html, body { background: transparent; }
 #clintox-harness-decision {
   color-scheme: light dark;
-  --hd-paper: light-dark(#ffffff,#17202c);
-  --hd-wash: light-dark(#f5f7fb,#1d2938);
-  --hd-ink: light-dark(#152033,#eef4fb);
-  --hd-muted: light-dark(#485975,#b7c4d6);
-  --hd-rule: light-dark(#dbe3ee,#3a485c);
-  --hd-blue: light-dark(#174a92,#aac9ff);
-  --hd-select: light-dark(#ecf3ff,#233e63);
-  --hd-line: light-dark(#285bb4,#8db4ff);
+  --hd-paper: light-dark(#fffefa,#20282b);
+  --hd-wash: light-dark(#f3f0e9,#293134);
+  --hd-ink: light-dark(#0e1011,#f4f4ee);
+  --hd-muted: light-dark(#526068,#c0cbd1);
+  --hd-rule: light-dark(#d8d8d1,#414c50);
+  --hd-blue: light-dark(#07557a,#a7ddf7);
+  --hd-select: light-dark(#e5f1f5,#274353);
+  --hd-line: light-dark(#2778a3,#8ccde9);
+  --hd-rail: light-dark(#f8f6f0,#242c2f);
+  --hd-lead: light-dark(#172d3a,#294555);
+  --hd-lead-ink: #f5fafb;
+  --hd-lead-label: #a7dbf4;
+  --hd-cta: light-dark(#07557a,#a5d9f1);
+  --hd-cta-hover: light-dark(#064663,#c1e7f8);
+  --hd-cta-ink: light-dark(#fff,#102535);
   --hd-ease: cubic-bezier(.2,0,.38,.9);
   --hd-fast: 150ms;
   --hd-error-bg: light-dark(#fbeae8,#492a30);
@@ -2251,7 +2272,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   --hd-other-fg: light-dark(#785019,#ffda9b);
   --hd-ok-bg: light-dark(#e5f4ec,#1e3b34);
   --hd-ok-fg: light-dark(#1b633c,#b3e6c9);
-  font: 14px/1.53 &quot;Pretendard&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,system-ui,sans-serif;
+  --font-sans: &quot;Funnel Display&quot;,&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;
+  font: 14px/1.53 var(--font-sans);
   color: var(--hd-ink);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -2263,7 +2285,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision h3 { font-size: 17px; letter-spacing: -.025em; }
 #clintox-harness-decision a { color: var(--hd-blue); text-underline-offset: 2px; }
 #clintox-harness-decision :is(a,button,summary):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 2px; }
-#clintox-harness-decision .hd-frame { background: var(--hd-paper); border: 1px solid var(--hd-rule); border-radius: 8px; text-align: left; }
+#clintox-harness-decision .hd-frame { background: var(--hd-paper); border: 1px solid var(--hd-rule); border-radius: 14px; overflow: clip; box-shadow: 0 10px 26px rgba(16,24,30,.11); text-align: left; }
 #clintox-harness-decision :is(.hd-header,.hd-answer) { padding-inline: 20px; }
 #clintox-harness-decision .hd-header { padding-block: 6px; border-bottom: 1px solid var(--hd-rule); }
 #clintox-harness-decision .hd-first-path {
@@ -2281,9 +2303,12 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-next-action {
   border-inline-start: 3px solid var(--hd-line);
   border-radius: 0 5px 5px 0;
-  background: var(--hd-select);
+  background: var(--hd-lead);
+  color: var(--hd-lead-ink);
 }
-#clintox-harness-decision .hd-next-action .hd-action-headline { font-size: 20px; line-height: 1.35; font-weight: 750; text-wrap: balance; }
+#clintox-harness-decision .hd-next-action .hd-action-headline { color: var(--hd-lead-ink); font-size: 20px; line-height: 1.35; font-weight: 750; text-wrap: balance; }
+#clintox-harness-decision .hd-next-action h2 { color: var(--hd-lead-label); }
+#clintox-harness-decision .hd-next-action code { color: inherit; background: rgba(255,255,255,.14); }
 #clintox-harness-decision .hd-plan-heading { margin: 0; font-size: 14px; font-weight: 700; }
 #clintox-harness-decision .hd-rail-meta { display: grid; gap: 2px; margin-top: 10px; }
 @media (max-width: 760px) {
@@ -2365,9 +2390,9 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-ipc-values strong { display: block; margin-top: 1px; font-size: 17px; font-variant-numeric: tabular-nums; }
 #clintox-harness-decision .hd-ipc-values .hd-ipc-overflow { background: var(--hd-error-bg); color: var(--hd-error-fg); }
 #clintox-harness-decision .hd-ipc-arrow { color: var(--hd-muted); }
-#clintox-harness-decision .hd-action { margin-top: 8px; padding: 5px 9px; min-height: 34px; color: var(--hd-blue); border: 1px solid var(--hd-line); border-radius: 5px; background: var(--hd-select); }
+#clintox-harness-decision .hd-action { margin-top: 8px; padding: 5px 10px; min-height: 34px; color: var(--hd-cta-ink); border: 1px solid var(--hd-cta); border-radius: 7px; background: var(--hd-cta); font-weight: 650; }
 #clintox-harness-decision .hd-next .hd-action { margin-top: 0; }
-#clintox-harness-decision .hd-action:hover { background: var(--hd-wash); }
+#clintox-harness-decision .hd-action:hover { background: var(--hd-cta-hover); }
 #clintox-harness-decision .hd-followup { margin-top: 8px; color: var(--hd-muted); }
 #clintox-harness-decision .hd-design { max-width: 824px; text-align: center; }
 #clintox-harness-decision .hd-design-shared { padding: 6px 9px; border-radius: 5px; background: var(--hd-wash); }
@@ -2481,24 +2506,25 @@ html&gt;body{padding:0}&lt;/style&gt;
   min-width: 0;
   padding: 15px 16px;
   border-inline-end: 1px solid var(--hd-rule);
-  background: var(--hd-wash);
+  background: var(--hd-rail);
 }
-#clintox-harness-decision .hd-action-steps { display: grid; gap: 5px; padding: 0; margin-block: 11px 8px; list-style: none; }
+#clintox-harness-decision .hd-action-steps { position: relative; display: grid; gap: 5px; padding: 0; margin-block: 11px 8px; list-style: none; }
+#clintox-harness-decision .hd-action-steps::before { content: &quot;&quot;; position: absolute; inset: 21px auto 21px 20px; width: 1px; background: var(--hd-rule); pointer-events: none; }
 #clintox-harness-decision .hd-action-steps button {
-  display: grid;
+  position: relative; display: grid;
   grid-template-columns: 23px minmax(0,1fr);
   align-items: center;
   gap: 7px;
   width: 100%;
   min-height: 44px;
   padding: 5px 8px;
-  border: 1px solid var(--hd-rule);
+  border: 1px solid transparent;
   border-radius: 5px;
-  background: var(--hd-paper);
+  background: transparent;
   text-align: start;
 }
-#clintox-harness-decision .hd-plan-number { text-align: center; color: var(--hd-muted); font-weight: 650; }
-#clintox-harness-decision .hd-step-active .hd-plan-number { color: var(--hd-blue); }
+#clintox-harness-decision .hd-plan-number { display: grid; place-items: center; justify-self: center; width: 20px; height: 20px; border: 1px solid var(--hd-rule); border-radius: 50%; color: var(--hd-muted); background: var(--hd-rail); font-size: 12px; font-weight: 650; }
+#clintox-harness-decision .hd-step-active .hd-plan-number { border-color: var(--hd-cta); background: var(--hd-cta); color: var(--hd-cta-ink); }
 #clintox-harness-decision .hd-why-button {
   display: flex;
   align-items: center;
@@ -2524,7 +2550,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   min-height: 36px;
   background: var(--hd-paper);
   border: 1px solid var(--hd-rule);
-  border-radius: 4px;
+  border-radius: 999px;
   font-size: 13px;
 }
 #clintox-harness-decision :is(.hd-action-steps button,.hd-why-button,.hd-view-tabs button):hover { border-color: var(--hd-line); }
