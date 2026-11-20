@@ -1917,13 +1917,13 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;strong&gt;ClinTox에서 첫 오류가 전달된 뒤 무엇이 바뀌고, 제출·채점까지 갔는지 사례표에 남깁니다.&lt;/strong&gt;
           &lt;p class=&quot;hd-rq&quot;&gt;하네스 비교 담당과 이 사례표를 보고 시험할 대응을 고릅니다.&lt;/p&gt;
         &lt;/div&gt;
-        &lt;section class=&quot;hd-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot;&gt;
+        &lt;section class=&quot;hd-node hd-next-action&quot; aria-labelledby=&quot;hd-next-action-title&quot; tabindex=&quot;-1&quot;&gt;
           &lt;div class=&quot;hd-node-label&quot;&gt;바로 실행할 것&lt;/div&gt;
           &lt;h3 id=&quot;hd-next-action-title&quot;&gt;수치 오류가 난 나머지 3건에서 &lt;code&gt;Ipc&lt;/code&gt; 특징값이 원인인지 확인합니다.&lt;/h3&gt;
           &lt;ol class=&quot;hd-action-steps&quot;&gt;
-            &lt;li&gt;Level 1·standard 반복 2·3·5의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/li&gt;
-            &lt;li&gt;&lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우 &lt;code&gt;float32&lt;/code&gt; 변환 전후의 값 범위를 대조합니다.&lt;/li&gt;
-            &lt;li&gt;원인이 대표 사례와 같은 건을 다음 복구 비교에 넘깁니다.&lt;/li&gt;
+            &lt;li class=&quot;hd-step-active&quot; data-action-evidence=&quot;failure&quot;&gt;Level 1·standard 반복 2·3·5의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/li&gt;
+            &lt;li data-action-evidence=&quot;recovery&quot;&gt;&lt;code&gt;Ipc&lt;/code&gt;를 쓴 경우 &lt;code&gt;float32&lt;/code&gt; 변환 전후의 값 범위를 대조합니다.&lt;/li&gt;
+            &lt;li data-action-evidence=&quot;compare&quot;&gt;원인이 대표 사례와 같은 건을 다음 복구 비교에 넘깁니다.&lt;/li&gt;
           &lt;/ol&gt;
         &lt;/section&gt;
         &lt;section class=&quot;hd-node hd-why-node&quot; aria-labelledby=&quot;hd-why-heading&quot;&gt;
@@ -1986,24 +1986,24 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;/div&gt;
         &lt;/section&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;hd-branch-grid&quot; style=&quot;--hd-branch-center:83.3333%&quot;&gt;
+      &lt;div class=&quot;hd-branch-grid&quot; style=&quot;--hd-branch-center:16.6667%&quot;&gt;
         &lt;span class=&quot;hd-active-connector&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-        &lt;ul class=&quot;hd-questions&quot; aria-label=&quot;우선순위 판단 근거&quot;&gt;
-          &lt;li&gt;
-            &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;false&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;최초 실패&lt;/span&gt;
+        &lt;ul class=&quot;hd-questions&quot; aria-label=&quot;바로 실행할 것의 단계별 근거&quot;&gt;
+          &lt;li class=&quot;hd-selected&quot;&gt;
+            &lt;button type=&quot;button&quot; data-question=&quot;failure&quot; aria-controls=&quot;hd-answer-failure&quot; aria-pressed=&quot;true&quot;&gt;
+              &lt;span class=&quot;hd-question-topic&quot;&gt;1번 근거 · 최초 실패&lt;/span&gt;
               &lt;strong&gt;Baseline 프로그램 실패 11건 중 8건에서 수치 오류가 발생했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
           &lt;li&gt;
             &lt;button type=&quot;button&quot; data-question=&quot;recovery&quot; aria-controls=&quot;hd-answer-recovery&quot; aria-pressed=&quot;false&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;복구 과정&lt;/span&gt;
+              &lt;span class=&quot;hd-question-topic&quot;&gt;2번 근거 · 복구 과정&lt;/span&gt;
               &lt;strong&gt;복구 기록 2건에서 오류 전달·수정·재검증을 확인했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
-          &lt;li class=&quot;hd-selected&quot;&gt;
-            &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;true&quot;&gt;
-              &lt;span class=&quot;hd-question-topic&quot;&gt;실행 비교&lt;/span&gt;
+          &lt;li&gt;
+            &lt;button type=&quot;button&quot; data-question=&quot;compare&quot; aria-controls=&quot;hd-answer-compare&quot; aria-pressed=&quot;false&quot;&gt;
+              &lt;span class=&quot;hd-question-topic&quot;&gt;3번 근거 · 실행 비교&lt;/span&gt;
               &lt;strong&gt;두 대응의 점수·비용 차이는 대표 실패 1건에서 확인했습니다&lt;/strong&gt;
             &lt;/button&gt;
           &lt;/li&gt;
@@ -2011,7 +2011,8 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;/div&gt;
     &lt;/section&gt;
 
-    &lt;section id=&quot;hd-answer-compare&quot; class=&quot;hd-answer hd-priority-panel&quot; data-answer=&quot;compare&quot; aria-labelledby=&quot;hd-compare-heading&quot;&gt;
+    &lt;section id=&quot;hd-answer-compare&quot; class=&quot;hd-answer hd-priority-panel&quot; data-answer=&quot;compare&quot; aria-labelledby=&quot;hd-compare-heading&quot; hidden&gt;
+      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 3번&lt;/b&gt; 대표 1회차는 같은 실패 코드와 예산으로 두 대응을 비교한 사례입니다. 원인이 같은 실행에서 이 비교를 반복합니다.&lt;/p&gt;
       &lt;p class=&quot;hd-proposed&quot;&gt;ClinTox · 대표 실패 1건 · 대응별 1회&lt;/p&gt;
       &lt;h3 id=&quot;hd-compare-heading&quot;&gt;두 대응 모두 유효 제출을 만들었습니다&lt;/h3&gt;
       &lt;p class=&quot;hd-pair-lead&quot;&gt;부분 수정의 AUC가 &lt;strong&gt;0.0127&lt;/strong&gt; 높고 API 비용은 &lt;strong&gt;64.4%&lt;/strong&gt; 낮았습니다. 이 실행에서 전체 재생성의 합계 시간은 &lt;strong&gt;1.91초&lt;/strong&gt; 짧았습니다.&lt;/p&gt;
@@ -2086,9 +2087,14 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;p class=&quot;hd-context&quot;&gt;저장된 학습·검증 입력 1,335행의 특징값을 로컬에서 다시 계산했습니다. 코드 76·124행과 저장된 오류 로그를 대조했습니다.&lt;/p&gt;
       &lt;/div&gt;
       &lt;/details&gt;
+      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+        &lt;p&gt;&lt;strong&gt;같은 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 확인된 실행을 다음 비교에 넘깁니다.&lt;/strong&gt; 각 실패 코드에서 부분 수정과 전체 재생성을 같은 예산으로 적용해 유효 제출·AUC·비용을 비교합니다.&lt;/p&gt;
+        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-return-to-action&gt;바로 실행할 것 다시 보기 &lt;span aria-hidden=&quot;true&quot;&gt;↑&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
     &lt;/section&gt;
 
-    &lt;section id=&quot;hd-answer-failure&quot; class=&quot;hd-answer&quot; data-answer=&quot;failure&quot; aria-labelledby=&quot;hd-failure-heading&quot; hidden&gt;
+    &lt;section id=&quot;hd-answer-failure&quot; class=&quot;hd-answer&quot; data-answer=&quot;failure&quot; aria-labelledby=&quot;hd-failure-heading&quot;&gt;
+      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 1번&lt;/b&gt; 오류 메시지가 반복된 회차를 찾으면 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인할 코드를 고를 수 있습니다.&lt;/p&gt;
       &lt;h3 id=&quot;hd-failure-heading&quot;&gt;입력 수치 오류는 Level 1·standard에서 가장 많이 반복됐습니다&lt;/h3&gt;
       &lt;p class=&quot;hd-context&quot;&gt;Baseline 40회 · 조건당 5회 · 각 칸을 누르면 오류 구성이 바뀝니다.&lt;/p&gt;
       &lt;figure class=&quot;hd-fail-figure&quot;&gt;
@@ -2152,9 +2158,13 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;strong data-condition-label&gt;Level 1 · standard&lt;/strong&gt;
         &lt;span data-condition-counts&gt;수치 오류 4건 · 구문 오류 1건&lt;/span&gt;
       &lt;/div&gt;
-      &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot;&gt;같은 실패의 실행 결과 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+        &lt;p&gt;1회차는 &lt;code&gt;Ipc&lt;/code&gt; 범위 초과가 원인으로 확인됐습니다. &lt;strong&gt;같은 메시지가 나온 2·3·5회차의 코드에서 &lt;code&gt;Ipc&lt;/code&gt; 사용 여부를 확인합니다.&lt;/strong&gt;&lt;/p&gt;
+        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;recovery&quot;&gt;다음 · 복구 기록 읽기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
     &lt;/section&gt;
     &lt;section id=&quot;hd-answer-recovery&quot; class=&quot;hd-answer&quot; data-answer=&quot;recovery&quot; aria-labelledby=&quot;hd-recovery-heading&quot; hidden&gt;
+      &lt;p class=&quot;hd-branch-opening&quot; tabindex=&quot;-1&quot;&gt;&lt;b&gt;바로 실행할 것 2번&lt;/b&gt; 두 복구 사례에서 오류 위치와 재검증 결과를 함께 남긴 방식은 &lt;code&gt;Ipc&lt;/code&gt;의 변환 전후를 비교할 때도 쓸 수 있습니다.&lt;/p&gt;
       &lt;h3 id=&quot;hd-recovery-heading&quot;&gt;RDKit 인자와 병렬 경로 오류가 각각 복구됐습니다&lt;/h3&gt;
       &lt;p class=&quot;hd-context&quot;&gt;DatawiseAgent · Level 3 · 5번째 반복 두 건&lt;/p&gt;
       &lt;div class=&quot;hd-stage-picker&quot; role=&quot;group&quot; aria-label=&quot;두 복구 기록에서 함께 볼 단계&quot; style=&quot;--hd-stage:0&quot;&gt;
@@ -2189,9 +2199,9 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;p data-stage-detail=&quot;2&quot; hidden&gt;&lt;strong&gt;확인된 변경&lt;/strong&gt; standard는 분자 지문 생성과 배열 복사를 나눴고, pro는 교차 검증을 단일 작업으로 실행했습니다.&lt;/p&gt;
         &lt;p data-stage-detail=&quot;3&quot; hidden&gt;&lt;strong&gt;실제 판정&lt;/strong&gt; standard는 호출 6, pro는 호출 5에서 정리한 코드를 재실행했습니다. 두 실행의 최종 Macro ROC-AUC는 이 배치의 기준 0.77을 넘었습니다.&lt;/p&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;hd-next&quot;&gt;
-        &lt;p&gt;입력 수치 오류에 대한 두 대응도 실행·채점했습니다.&lt;/p&gt;
-        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot;&gt;수치 오류 대응 결과 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
+      &lt;div class=&quot;hd-next hd-branch-close&quot;&gt;
+        &lt;p&gt;&lt;strong&gt;&lt;code&gt;Ipc&lt;/code&gt;의 변환 전후 값 범위와 학습 입력 검사 결과를 함께 남깁니다.&lt;/strong&gt; 대표 사례와 원인이 같은 실행은 두 대응을 다시 비교할 후보가 됩니다.&lt;/p&gt;
+        &lt;button class=&quot;hd-action&quot; type=&quot;button&quot; data-next=&quot;compare&quot;&gt;다음 · 두 대응 비교 보기 &lt;span aria-hidden=&quot;true&quot;&gt;→&lt;/span&gt;&lt;/button&gt;
       &lt;/div&gt;
     &lt;/section&gt;
     &lt;span class=&quot;hd-sr&quot; aria-live=&quot;polite&quot; id=&quot;hd-status&quot;&gt;&lt;/span&gt;
@@ -2337,6 +2347,13 @@ html&gt;body{padding:0}&lt;/style&gt;
 #clintox-harness-decision .hd-code-change code { padding-inline: 4px; background: var(--hd-wash); border-radius: 3px; white-space: pre-wrap; }
 #clintox-harness-decision .hd-code-change:last-of-type code { background: var(--hd-select); }
 #clintox-harness-decision .hd-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 7px; padding-top: 8px; border-top: 1px solid var(--hd-rule); }
+#clintox-harness-decision .hd-action-steps .hd-step-active { font-weight: 650; }
+#clintox-harness-decision .hd-branch-opening { margin-bottom: 7px; line-height: 1.5; }
+#clintox-harness-decision .hd-branch-opening b { margin-inline-end: 8px; color: var(--hd-blue); font-size: 12px; }
+#clintox-harness-decision :is(.hd-branch-opening,.hd-next-action) { scroll-margin-block-start: 12px; }
+#clintox-harness-decision :is(.hd-branch-opening,.hd-next-action):focus-visible { outline: 2px solid var(--hd-blue); outline-offset: 3px; }
+#clintox-harness-decision .hd-branch-close p { flex: 1 1 32rem; line-height: 1.55; }
+#clintox-harness-decision .hd-branch-close .hd-action { min-height: 44px; }
 #clintox-harness-decision .hd-proposed { color: var(--hd-blue); font-size: 12px; font-weight: 650; }
 #clintox-harness-decision .hd-action { margin-top: 8px; padding: 5px 9px; min-height: 34px; color: var(--hd-blue); border: 1px solid var(--hd-line); border-radius: 5px; background: var(--hd-select); }
 #clintox-harness-decision .hd-next .hd-action { margin-top: 0; }
@@ -2491,6 +2508,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   const tree = root.querySelector(&quot;.hd-branch-grid&quot;);
   const questions = [...tree.querySelectorAll(&quot;[data-question]&quot;)];
   const answers = [...root.querySelectorAll(&quot;[data-answer]&quot;)];
+  const nextAction = root.querySelector(&quot;.hd-next-action&quot;);
+  const actionSteps = [...root.querySelectorAll(&quot;[data-action-evidence]&quot;)];
   const conditions = [...root.querySelectorAll(&quot;[data-condition]&quot;)];
   const readout = root.querySelector(&quot;#hd-condition-readout&quot;);
   const conditionLabel = readout.querySelector(&quot;[data-condition-label]&quot;);
@@ -2512,6 +2531,11 @@ html&gt;body{padding:0}&lt;/style&gt;
     );
   }
 
+  function goToReadingStart(target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: &quot;start&quot;, behavior: reduceMotion.matches ? &quot;auto&quot; : &quot;smooth&quot; });
+  }
+
   function selectQuestion(button, animate = true) {
     const index = questions.indexOf(button);
     questions.forEach((question) =&gt; {
@@ -2520,6 +2544,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       question.parentElement.classList.toggle(&quot;hd-selected&quot;, selected);
     });
     tree.style.setProperty(&quot;--hd-branch-center&quot;, ((index + 0.5) / questions.length * 100) + &quot;%&quot;);
+    actionSteps.forEach((step) =&gt; step.classList.toggle(&quot;hd-step-active&quot;, step.dataset.actionEvidence === button.dataset.question));
     answers.forEach((answer) =&gt; { answer.hidden = answer.dataset.answer !== button.dataset.question; });
     const answer = answers.find((panel) =&gt; !panel.hidden);
     status.textContent = answer.querySelector(&quot;h3&quot;).textContent;
@@ -2589,11 +2614,11 @@ html&gt;body{padding:0}&lt;/style&gt;
       const answer = selectQuestion(question);
       const condition = conditions.find((button) =&gt; button.dataset.condition === next.dataset.conditionTarget);
       if (condition) selectCondition(condition);
-      question.focus({ preventScroll: true });
-      answer.scrollIntoView({ block: &quot;nearest&quot; });
+      goToReadingStart(answer.querySelector(&quot;.hd-branch-opening&quot;));
       saveSelection();
     });
   });
+  root.querySelector(&quot;[data-return-to-action]&quot;).addEventListener(&quot;click&quot;, () =&gt; goToReadingStart(nextAction));
   const pairedStages = [...root.querySelectorAll(&quot;[data-paired-stage]&quot;)];
   const pairedProof = [...root.querySelectorAll(&quot;[data-paired-proof]&quot;)];
   pairedStages.forEach((stage) =&gt; {
