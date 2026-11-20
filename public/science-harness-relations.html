@@ -1979,7 +1979,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     &lt;h1&gt;과학 에이전트 하네스&lt;/h1&gt;
     &lt;p class=&quot;text-small text-muted&quot; id=&quot;hg-coverage&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
   &lt;/header&gt;
-  &lt;div class=&quot;viz-row hg-category&quot;&gt;
+  &lt;div class=&quot;viz-row hg-category&quot; id=&quot;hg-category-wrap&quot; hidden&gt;
     &lt;label class=&quot;form-label&quot; for=&quot;hg-category&quot;&gt;조사 범위&lt;/label&gt;
     &lt;select id=&quot;hg-category&quot; class=&quot;form-select&quot;&gt;
       &lt;option value=&quot;01&quot;&gt;1 · 과학 데이터&lt;/option&gt;
@@ -1994,12 +1994,33 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     &lt;/select&gt;
   &lt;/div&gt;
   &lt;div class=&quot;nav nav-pills&quot; role=&quot;tablist&quot; aria-label=&quot;자료 보기&quot;&gt;
-    &lt;button type=&quot;button&quot; id=&quot;hg-tab-graph&quot; class=&quot;nav-link active&quot; role=&quot;tab&quot; aria-controls=&quot;hg-graph&quot; aria-selected=&quot;true&quot;&gt;관계 그래프&lt;/button&gt;
+    &lt;button type=&quot;button&quot; id=&quot;hg-tab-structures&quot; class=&quot;nav-link active&quot; role=&quot;tab&quot; aria-controls=&quot;hg-structures&quot; aria-selected=&quot;true&quot;&gt;구조 비교&lt;/button&gt;
+    &lt;button type=&quot;button&quot; id=&quot;hg-tab-graph&quot; class=&quot;nav-link&quot; role=&quot;tab&quot; aria-controls=&quot;hg-graph&quot; aria-selected=&quot;false&quot;&gt;관계 그래프&lt;/button&gt;
     &lt;button type=&quot;button&quot; id=&quot;hg-tab-conditions&quot; class=&quot;nav-link&quot; role=&quot;tab&quot; aria-controls=&quot;hg-conditions&quot; aria-selected=&quot;false&quot;&gt;실험 조건&lt;/button&gt;
     &lt;button type=&quot;button&quot; id=&quot;hg-tab-measurements&quot; class=&quot;nav-link&quot; role=&quot;tab&quot; aria-controls=&quot;hg-measurements&quot; aria-selected=&quot;false&quot;&gt;측정값&lt;/button&gt;
   &lt;/div&gt;
 
-  &lt;section id=&quot;hg-graph&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;hg-tab-graph&quot;&gt;
+  &lt;section id=&quot;hg-structures&quot; class=&quot;hg-structure-panel&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;hg-tab-structures&quot;&gt;
+    &lt;p&gt;하네스는 과제 하나에서 모델을 언제 호출하고, 도구·실행 결과로 다음 행동과 종료를 어떻게 결정할지 구현한 실행 코드입니다.&lt;/p&gt;
+    &lt;div class=&quot;table-responsive&quot;&gt;
+      &lt;table class=&quot;table table-sm&quot; aria-label=&quot;싱글턴과 멀티턴 실행 구조&quot;&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;실행 구조&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;모델 호출과 피드백&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;근거&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:direct&quot;&gt;SAB Direct Prompting&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;싱글턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;과제 → 전체 코드 생성 1회 → 제출&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://arxiv.org/html/2410.05080v2&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;ScienceAgentBench §3 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:openscholar-rag&quot;&gt;OpenScholar 기본 RAG&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;싱글턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;질문 → 문헌 검색 → 문단을 붙여 답변 생성 1회&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://www.nature.com/articles/s41586-025-10072-4&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;OpenScholar · RAG 기준선 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:self-debug-sab&quot;&gt;SAB Self-Debug&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;전체 코드 생성 → 실행 → 실행 피드백 → 코드 재생성&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://arxiv.org/html/2410.05080v2&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;ScienceAgentBench §3 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:datawise&quot;&gt;DatawiseAgent&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;계획 → 셀 단위 실행 ↔ 오류 디버깅 → 후처리&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://aclanthology.org/2025.emnlp-main.58.pdf#page=4&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;DatawiseAgent §3 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:data-interpreter&quot;&gt;Data Interpreter&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;의존성 그래프 → 단계 실행 → 검증·수정&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://aclanthology.org/2025.findings-acl.1016/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;Data Interpreter · 방법 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:dsstar&quot;&gt;DS-STAR&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;파일 분석 → 계획·실행 → 검증 → 단계 추가·되돌리기&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://arxiv.org/html/2509.21825v4&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;DS-STAR §3 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:matplotagent&quot;&gt;MatPlotAgent&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;시각화 요청 → 코드 실행 → 그림 검토 → 수정&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://aclanthology.org/2024.findings-acl.701/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;MatPlotAgent · 방법 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:react&quot;&gt;ReAct&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;다음 행동 결정 → 도구 실행 → 관찰 → 다음 행동&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://arxiv.org/abs/2210.03629&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;ReAct · 원 논문 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-open-structure=&quot;harness:openscholar&quot;&gt;OpenScholar 자기 피드백&lt;/button&gt;&lt;span class=&quot;hg-secondary-line text-small text-muted&quot;&gt;멀티턴&lt;/span&gt;&lt;/th&gt;&lt;td&gt;검색 → 초안 생성 → 자기 피드백 → 답변 수정&lt;/td&gt;&lt;td&gt;&lt;a class=&quot;btn btn-ghost&quot; href=&quot;https://www.nature.com/articles/s41586-025-10072-4&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;OpenScholar · Self-feedback 원문&quot;&gt;원문&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section id=&quot;hg-graph&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;hg-tab-graph&quot; hidden&gt;
     &lt;div class=&quot;viz-row hg-graph-controls&quot;&gt;
       &lt;div class=&quot;hg-search&quot;&gt;
         &lt;label class=&quot;form-label&quot; for=&quot;hg-search&quot;&gt;노드 검색&lt;/label&gt;
@@ -2035,6 +2056,8 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
 &lt;style&gt;
   #science-harness-evidence {display:grid; gap:calc(var(--font-size-base) * .9); color:var(--foreground); min-width:0}
   #science-harness-evidence [hidden] {display:none !important}
+  #science-harness-evidence .hg-structure-panel:not([hidden]) {display:grid; gap:calc(var(--font-size-base) * .8)}
+  #science-harness-evidence #hg-category-wrap[hidden] {display:none}
   #science-harness-evidence .hg-category {gap:calc(var(--font-size-base) * .65); align-items:center}
   #science-harness-evidence .hg-category label {margin:0}
   #science-harness-evidence .hg-category select {width:auto; min-height:2.5rem}
@@ -2173,15 +2196,17 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
   const data = JSON.parse(await new Response(decoded).text());
   const byId = new Map(data.nodes.map(node =&gt; [node.id, node]));
   const inspector = JSON.parse(document.getElementById(&quot;hg-inspector&quot;).textContent);
+  const executionRoles = {&quot;harness:antigravity-cli&quot;:&quot;product&quot;,&quot;harness:claude-code&quot;:&quot;product&quot;,&quot;harness:codex&quot;:&quot;product&quot;,&quot;harness:pi&quot;:&quot;product&quot;,&quot;harness:opencode&quot;:&quot;product&quot;,&quot;harness:openclaw&quot;:&quot;product&quot;,&quot;harness:hermes-agent&quot;:&quot;product&quot;,&quot;harness:kimi-code&quot;:&quot;product&quot;,&quot;harness:claude-agent-sdk&quot;:&quot;sdk&quot;,&quot;harness:codex-sdk&quot;:&quot;sdk&quot;,&quot;harness:kimi-agent-sdk&quot;:&quot;sdk&quot;,&quot;harness:software-agent-sdk&quot;:&quot;sdk&quot;,&quot;harness:human&quot;:&quot;reference&quot;,&quot;harness:direct&quot;:&quot;execution_structure&quot;,&quot;harness:openscholar-rag&quot;:&quot;execution_structure&quot;,&quot;harness:self-debug-sab&quot;:&quot;execution_structure&quot;,&quot;harness:datawise&quot;:&quot;execution_structure&quot;,&quot;harness:data-interpreter&quot;:&quot;execution_structure&quot;,&quot;harness:dsstar&quot;:&quot;execution_structure&quot;,&quot;harness:matplotagent&quot;:&quot;execution_structure&quot;,&quot;harness:react&quot;:&quot;execution_structure&quot;,&quot;harness:openscholar&quot;:&quot;execution_structure&quot;};
   function nature(node) {
     if (node.kind === &quot;source&quot; &amp;&amp; (inspector.paper[node.id] || /peer_reviewed|preprint/.test(node.evidence_type ?? &quot;&quot;))) return &quot;paper&quot;;
     if (node.kind === &quot;model&quot; &amp;&amp; node.model_class === &quot;model_set&quot;) return &quot;model_set&quot;;
-    return node.kind;
+    return executionRoles[node.id] ?? node.kind;
   }
   const typeLabel = node =&gt; types[nature(node)];
   const types = {
     harness:&quot;하네스&quot;, benchmark:&quot;벤치마크&quot;, model:&quot;모델&quot;, model_set:&quot;모델 묶음&quot;, paper:&quot;논문&quot;, source:&quot;출처&quot;,
     protocol:&quot;프로토콜&quot;, evaluation:&quot;실험&quot;, mechanism:&quot;설계 요소&quot;, metric:&quot;지표&quot;,
+    execution_structure:&quot;실행 구조&quot;, product:&quot;에이전트 제품&quot;, sdk:&quot;개발 SDK&quot;, reference:&quot;비교 기준&quot;,
   };
   const roles = {
     backbone:&quot;주 모델&quot;, internal_plan_verifier:&quot;계획 검증기&quot;, plot_judge:&quot;그림 채점 모델&quot;,
@@ -2306,7 +2331,7 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
   let cursor = graphStarts[category];
   let trail = [];
   let relationshipPage = 0;
-  let tab = &quot;graph&quot;;
+  let tab = &quot;structures&quot;;
   const pageSize = 10;
   const neighborSize = 8;
   const views = Object.fromEntries([&quot;conditions&quot;,&quot;measurements&quot;].map(view =&gt; [view,{
@@ -2680,11 +2705,13 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     mountTable(view);
     renderTable(view);
   }
-  for (const view of [&quot;graph&quot;,&quot;conditions&quot;,&quot;measurements&quot;]) {
+  for (const view of [&quot;structures&quot;,&quot;graph&quot;,&quot;conditions&quot;,&quot;measurements&quot;]) {
     q(&quot;#hg-tab-&quot;+view).addEventListener(&quot;click&quot;,() =&gt; {
       tab = view;
-      if(view===&quot;graph&quot;) requestAnimationFrame(drawEdges);
-      else renderTable(view);
+      q(&quot;#hg-category-wrap&quot;).hidden = view === &quot;structures&quot;;
+      renderCoverage();
+      if (view === &quot;graph&quot;) requestAnimationFrame(drawEdges);
+      if (Object.hasOwn(views, view)) renderTable(view);
       save();
     });
   }
@@ -2721,6 +2748,13 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
     const button = event.target.closest(&quot;button&quot;);
     if (!button) return;
     const {node,searchNode,action,sort,view,page,clearScope,openEvaluation} = button.dataset;
+    const structureId = button.dataset.openStructure;
+    if (structureId) {
+      const entry = byId.get(structureId);
+      if (!inCategory(structureId)) changeCategory(entry.categories[0], false);
+      q(&quot;#hg-tab-graph&quot;).click();
+      return go(structureId);
+    }
     if (button.dataset.pickNode) return pickNode(button);
     if (button.dataset.storyStep != null) return selectStoryStep(Number(button.dataset.storyStep));
     if (node) return go(node);
@@ -2756,6 +2790,10 @@ html[data-visualize-page-inline-inset] &gt; body { padding-inline: var(--page-co
   root.addEventListener(&quot;input&quot;,event =&gt; filter(event,&quot;INPUT&quot;));
   root.addEventListener(&quot;change&quot;,event =&gt; filter(event,&quot;SELECT&quot;));
   function renderCoverage() {
+    if (tab === &quot;structures&quot;) {
+      q(&quot;#hg-coverage&quot;).textContent = &quot;9개 실행 구조 · 싱글턴과 멀티턴&quot;;
+      return;
+    }
     const summary = categories.get(category)?.summary ?? data.summary;
     q(&quot;#hg-coverage&quot;).textContent = n(summary.evaluated_benchmarks)+&quot;개 벤치·비교군 · &quot;+
       n(summary.evaluation_conditions)+&quot;개 실험 · &quot;+n(summary.measurement_rows)+&quot;개 측정값&quot;;
