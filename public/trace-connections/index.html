@@ -31,10 +31,13 @@
     main { max-width: 1320px; margin: auto; padding: 24px 30px 18px; }
     header, .board-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     header { margin-bottom: 16px; }
-    h1, h2, p { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -.055em; }
     .condition { margin-top: 6px; color: var(--muted); }
-    .conclusion { max-width: 430px; padding: 9px 13px; border-left: 3px solid var(--red); background: var(--red-bg); color: #682f29; font-weight: 660; word-break: keep-all; }
+    .view-nav { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+    .view-nav a { padding: 8px 12px; border-radius: 5px; color: var(--muted); font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .view-nav a[aria-current] { color: var(--paper); background: var(--blue); }
+    .conclusion { padding: 4px 9px; border-radius: 4px; background: var(--red-bg); color: #682f29; font-size: 12px; font-weight: 650; }
     .board { padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
     .board-header { margin-bottom: 11px; }
     h2 { font-size: 17px; letter-spacing: -.025em; }
@@ -87,17 +90,63 @@
     dt { color: var(--muted); font-size: 11px; font-weight: 700; }
     dd { min-height: 2.96em; margin: 3px 0 0; font-size: 13px; }
     footer { display: flex; flex-wrap: wrap; gap: 4px 13px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .method-links:not([hidden]) { display: contents; }
     a { color: var(--blue); }
+    .study-grid { display: grid; grid-template-columns: minmax(195px, .26fr) minmax(0, 1fr); gap: 16px; }
+    .study-list, .check-list { display: grid; gap: 6px; align-content: start; }
+    .choice {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px;
+      color: var(--ink); background: #f8fafc; text-decoration: none;
+    }
+    .choice[aria-current] { border-color: var(--blue); background: var(--blue-bg); }
+    .choice small { color: var(--muted); font-size: 12px; }
+    .choice small, .choice b { word-break: keep-all; }
+    .choice:hover { border-color: #89abbf; }
+    .analysis {
+      display: grid; align-content: start; gap: 13px; min-width: 0;
+      padding: 16px 18px; border: 1px solid var(--line); border-radius: 8px;
+    }
+    .analysis[hidden] { display: none; }
+    .analysis h3 { font-size: 20px; letter-spacing: -.045em; line-height: 1.3; }
+    .analysis .aim { margin-top: 5px; color: var(--muted); }
+    .analysis dl { grid-template-columns: 1fr 1fr; }
+    .analysis dt { color: var(--blue); font-size: 12px; }
+    .analysis dd { min-height: 0; font-size: 14px; line-height: 1.58; word-break: keep-all; }
+    .analysis .note { padding: 9px 11px; border-left: 3px solid #88a9bf; background: #f3f7fa; font-size: 13px; word-break: keep-all; }
+    .analysis-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; font-size: 13px; }
+    .advance { padding: 7px 11px; border: 1px solid #b9cfe3; border-radius: 6px; background: #f7fbff; font-weight: 650; text-decoration: none; }
+    .advance:hover { background: var(--blue-bg); }
+    .check-list { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 13px; }
+    .check-list b { display: block; }
+    .check-list .metric { color: var(--blue); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+    .chain li { position: relative; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--blue-bg); }
+    .chain li:not(:last-child)::after { position: absolute; right: -10px; top: 27%; content: "›"; color: #58788f; font-weight: 700; }
+    .chain li:nth-child(2) { background: var(--red-bg); }
+    .chain li:last-child { background: var(--green-bg); }
+    .chain b, .chain code { display: block; }
+    .chain b { font-size: 13px; word-break: keep-all; }
+    .chain code { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+    .cases li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .cases b { display: block; }
     .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); white-space: nowrap; }
     @media (max-width: 780px) {
       main { padding: 18px 13px; }
       header { display: block; }
-      .conclusion { margin-top: 10px; max-width: none; }
+      .view-nav { width: max-content; max-width: 100%; margin-top: 12px; }
+      .view-nav a { padding: 8px; }
       .board { padding: 12px; }
       .board-header { align-items: flex-start; }
-      dl { grid-template-columns: 1fr; gap: 8px; }
+      dl, .study-grid, .analysis dl, .cases { grid-template-columns: 1fr; gap: 8px; }
       dl div + div { border-left: 0; padding-left: 0; }
       dd { min-height: 0; }
+      .study-list { grid-template-columns: 1fr 1fr; }
+      .study-list .choice, .check-list .choice { display: block; }
+      .choice small { display: block; }
+      .chain { grid-template-columns: 1fr; gap: 5px; }
+      .chain li:not(:last-child)::after { content: none; }
     }
   </style>
 </head>
@@ -106,14 +155,19 @@
     <header>
       <div>
         <h1>ClinTox 트레이스 연결도</h1>
-        <p class="condition">DatawiseAgent 실제 실행 한 건 · Level 3 · low · standard</p>
+        <p class="condition" id="view-caption">DatawiseAgent 실제 실행 한 건 · Level 3 · low · standard</p>
       </div>
-      <p class="conclusion">04번 Luna 응답 완료 → 로컬 Python 실행 실패</p>
+      <nav class="view-nav" aria-label="트레이스 리서치">
+        <a href="#methods" data-view="methods" aria-current="location">1. 기록 범위</a>
+        <a href="#papers" data-view="papers">2. 논문 방법</a>
+        <a href="#checks" data-view="checks">3. 검증 결과</a>
+      </nav>
     </header>
+    <div data-view-panel="methods">
     <section class="board" aria-labelledby="coverage-title">
       <div class="board-header">
         <h2 id="coverage-title">실행 순서와 도구별 기록 범위</h2>
-        <p class="hint">단계를 선택하면 아래에서 근거를 확인할 수 있습니다.</p>
+        <p class="conclusion">04번 Luna 응답 완료 → 로컬 Python 실행 실패</p>
       </div>
       <div class="matrix-scroll" role="region" aria-label="단계와 도구 비교" tabindex="0">
         <div class="matrix">
@@ -162,13 +216,97 @@
         <div><dt>기록 출처</dt><dd id="source">로컬 worker의 실행 이벤트</dd></div>
       </dl>
     </section>
+    </div>
+
+    <section class="board" data-view-panel="papers" aria-labelledby="papers-title" hidden>
+      <div class="board-header">
+        <h2 id="papers-title">논문이 남긴 증거와 우리 트레이스의 적용 지점</h2>
+      </div>
+      <div class="study-grid">
+        <nav class="study-list" aria-label="논문 선택">
+          <a class="choice" href="#papers/vcc" data-paper="vcc"><b>VCC</b><small>요약에서 원본 찾기</small></a>
+          <a class="choice" href="#papers/agentrx" data-paper="agentrx"><b>AgentRx</b><small>규칙 위반 지점 찾기</small></a>
+          <a class="choice" href="#papers/sscbench" data-paper="sscbench"><b>SSCBench</b><small>증거가 보인 시점</small></a>
+          <a class="choice" href="#papers/traceprobe" data-paper="traceprobe"><b>TraceProbe</b><small>두 경로 비교</small></a>
+          <a class="choice" href="#papers/signals" data-paper="signals"><b>Signals</b><small>반복 문제 묶기</small></a>
+        </nav>
+        <article class="analysis" aria-labelledby="paper-title">
+          <div>
+            <h3 id="paper-title"></h3>
+            <p class="aim" id="paper-aim"></p>
+          </div>
+          <dl>
+            <div><dt>논문에서 한 일</dt><dd id="paper-method"></dd></div>
+            <div><dt id="paper-scope"></dt><dd id="paper-adaptation"></dd></div>
+          </dl>
+          <p class="note" id="paper-evidence"></p>
+          <div class="analysis-actions">
+            <a id="paper-source">논문 원문</a>
+            <a class="advance" id="paper-next"></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
+      <div class="board-header">
+        <h2 id="checks-title">저장 기록으로 검증한 세 단계</h2>
+        <p class="hint">실행 80건 · 신규 모델 호출 0건</p>
+      </div>
+      <nav class="check-list" aria-label="검증 단계 선택">
+        <a class="choice" href="#checks/ids" data-check="ids"><b>① ID 연결</b><span class="metric">287/287 호출</span></a>
+        <a class="choice" href="#checks/feedback" data-check="feedback"><b>② 피드백 전달</b><span class="metric">26/26 후속 응답</span></a>
+        <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
+      </nav>
+      <article class="analysis" data-check-panel="ids" aria-labelledby="ids-title">
+        <h3 id="ids-title">요청과 응답 287쌍의 ID를 원본과 대조했습니다</h3>
+        <dl>
+          <div><dt>같은 호출에 속한 기록</dt><dd>앱의 <code>run_id / attempt_id / call_id</code>로 묶었습니다. 저장 응답의 <code>response.id</code>와 서버 요청 ID가 두 기록에서 모두 일치했습니다.</dd></div>
+          <div><dt>Python 실행 연결</dt><dd>시작과 종료 252쌍을 확인했습니다. 213쌍은 같은 호출의 응답으로, 최종 재실행 39쌍은 시도 ID로 연결했습니다.</dd></div>
+        </dl>
+        <p class="note">응답 ID를 받기 전에 오류가 난 경우에도 앱 호출 ID로 기록을 보존할 수 있음을 합성 검사로 확인했습니다.</p>
+        <div class="analysis-actions"><a href="#methods">도구별 기록 범위 보기</a><a class="advance" href="#checks/feedback">다음 · 피드백 전달 →</a></div>
+      </article>
+      <article class="analysis" data-check-panel="feedback" aria-labelledby="feedback-title" hidden>
+        <div>
+          <h3 id="feedback-title">피드백 26건에 후속 응답이 돌아왔습니다</h3>
+          <p class="aim">그중 2건은 실패 코드와 진단이 앞선 Python 실패와 일치했습니다. 아래는 해당 사례 한 건입니다.</p>
+        </div>
+        <ol class="chain" aria-label="실제 사례의 원본 JSONL 줄과 연결 순서">
+          <li><b>응답에 코드 포함</b><code>call-04 · 15행</code></li>
+          <li><b>Python 실행 실패</b><code>call-04 · 17행</code></li>
+          <li><b>오류·실패 코드 첨부</b><code>call-05 · 20행</code></li>
+          <li><b>후속 응답 수신</b><code>call-05 · 21행</code></li>
+          <li><b>수정·정리 재실행 통과</b><code>call-05/06 · 23/29행</code></li>
+        </ol>
+        <p class="note">첨부는 하네스가 저장한 요청 입력을 기준으로 확인했습니다. 후속 응답에서 그 진단을 활용했는지는 응답 내용이나 행동으로 추가 확인해야 합니다.</p>
+        <div class="analysis-actions"><a href="#papers/sscbench">증거가 보인 시점 · SSCBench</a><a class="advance" href="#checks/replay">다음 · 오프라인 복원 →</a></div>
+      </article>
+      <article class="analysis" data-check-panel="replay" aria-labelledby="replay-title" hidden>
+        <div>
+          <h3 id="replay-title">원본 줄을 보존하며 이벤트 1,802개를 복원했습니다</h3>
+          <p class="aim">원본 JSONL 80개의 검증 전후 해시가 일치했습니다.</p>
+        </div>
+        <ul class="cases" aria-label="합성 검증의 주요 입력과 판정">
+          <li><b>정상 전달 · 다른 실행의 같은 호출 번호</b>같은 시도 안에서만 요청과 응답을 연결</li>
+          <li><b>결과 누락 · 저장 입력이 불완전함</b>미첨부와 첨부 미확인을 구분</li>
+          <li><b>중간에 끊긴 스트림 · 명시적 불완전 응답</b>번호 공백과 종결 수신 여부를 각각 표시</li>
+          <li><b>중복 이벤트 · 내용이 다른 같은 ID</b>첫 원본 줄을 보존하고 내용 충돌은 오류로 표시</li>
+        </ul>
+        <p class="note">스트림 판정에는 합성 기록을 사용했습니다. 기존 80건은 동기 응답으로 저장됐습니다.</p>
+        <div class="analysis-actions"><a href="#papers/vcc">원본 줄 보존 · VCC</a></div>
+      </article>
+    </section>
+
     <footer>
       <a href="../research.html#playground">연구 노트로 돌아가기</a>
-      <span>저장된 한 실행에서 원본 이벤트의 연결만 발췌했습니다.</span>
-      <a href="https://developers.openai.com/api/reference/resources/responses/methods/retrieve">Responses API</a>
-      <a href="https://openai.github.io/openai-agents-python/tracing/">Agents SDK</a>
-      <a href="https://docs.nvidia.com/nemo/relay/getting-started/quick-start/python">NeMo Relay</a>
-      <a href="https://opentelemetry.io/docs/languages/python/instrumentation/">OpenTelemetry</a>
+      <span class="method-links" id="method-links">
+        <span>저장된 한 실행에서 원본 이벤트의 연결만 발췌했습니다.</span>
+        <a href="https://developers.openai.com/api/reference/resources/responses/methods/retrieve">Responses API</a>
+        <a href="https://openai.github.io/openai-agents-python/tracing/">Agents SDK</a>
+        <a href="https://docs.nvidia.com/nemo/relay/getting-started/quick-start/python">NeMo Relay</a>
+        <a href="https://opentelemetry.io/docs/languages/python/instrumentation/">OpenTelemetry</a>
+      </span>
     </footer>
   </main>
   <script>
@@ -196,5 +334,6 @@
     buttons.forEach(button => button.addEventListener("click", () => selectStage(Number(button.dataset.stage))));
     selectStage(2);
   </script>
+  <script src="./research.js" defer></script>
 </body>
 </html>
