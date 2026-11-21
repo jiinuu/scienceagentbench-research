@@ -71,6 +71,7 @@ export const sourceFields: Record<string, string> = {
   input_index: "후속 입력 순번", field: "후속 입력 필드", schema_passed: "공개 형식 통과",
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
   macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
+  worker_id: "워커 ID", operation: "실행 종류",
   atof_scope: "Relay 구간 확인", atof_line: "Relay ATOF 원본 행", atof_id: "Relay 구간 ID",
   atof_parent: "Relay 상위 ID",
 };
@@ -95,6 +96,7 @@ export function conditionLabel(run: Run) {
 export function harnessLabel(run: Run) {
   const name = run.condition.harness;
   if (run.group === "queue" || run.name.endsWith("-queue")) return "스케줄러 검증";
+  if (run.group === "transport") return "Luna API 전송 검증";
   return name === "datawise" ? "DatawiseAgent" : name === "baseline" ? "Baseline" : name === "luna-probe" ? "Luna API" : name ?? "실행 기록";
 }
 

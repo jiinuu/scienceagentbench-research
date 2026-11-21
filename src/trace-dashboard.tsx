@@ -255,8 +255,13 @@ function Inspector({ run, selected, tab, setTab, open }: {
     event: selected.kind, line: selected.line, call: selected.call, recorded_status: selected.recordedStatus,
     observed_at: selected.at, ...selected.details,
   }, null, 2) : "";
-  const matching = run.feedback.find(item => item.attachment === selected?.id || item.origin === selected?.id
-    || (selected?.links.includes(item.origin ?? "") && item.exactFailure));
+  const matching = run.feedback.find(item => {
+    if (!selected) return false;
+    if (item.attachment === selected.id || item.origin === selected.id) return true;
+    const origin = run.events.find(event => event.id === item.origin);
+    return item.exactFailure && origin &&
+      (selected.links.includes(origin.id) || origin.links.includes(selected.id));
+  });
   const otherLinks = selected?.links.filter(id => !matching || ![matching.origin, matching.attachment, matching.response].includes(id)) ?? [];
   const data = selected && Object.entries(selected.details);
   return <aside className="inspector pane" aria-label="이벤트 근거와 수집 도구">
