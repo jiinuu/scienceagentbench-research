@@ -4,14 +4,17 @@ const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const nullable = z.string().nullable();
 const traceEvent = z.object({
   id: z.string(), line: z.number().int().positive(), source: z.string(), kind: z.string(),
-  call: nullable, stage: nullable, recordedStatus: nullable,
+  call: nullable, stage: nullable, recordedStatus: nullable, recordedKind: z.string().optional(),
+  observationId: z.string().optional(),
   status: z.enum(["pass", "fail", "observed", "pending"]),
+  intervalStatus: z.enum(["pass", "fail", "observed", "pending"]).optional(),
   at: nullable, durationMs: z.number().nullable(), offsetMs: z.number().nullable(),
   details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
 });
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
+  experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
   outcome: z.enum(["passed", "recovered", "failed", "pending"]),
   condition: z.object({ harness: nullable, input_level: nullable, effort: nullable, reasoning_mode: nullable, model: nullable }),
   elapsedMs: z.number(), calls: z.number(), events: z.array(traceEvent),
@@ -60,7 +63,8 @@ const queueLabels: Record<string, string> = {
 };
 export const issueLabels: Record<string, string> = {
   python: "Python 실행 실패", validation: "공개 스키마 검사 실패",
-  transport: "HTTP 응답 미수신", model: "모델 호출 오류", evaluation: "평가 오류",
+  transport: "HTTP 전송 실패", model: "API 응답 문제", evaluation: "평가 오류",
+  scheduler: "실행 프로세스 종료 오류", termination: "정상 완료 없이 종료",
 };
 export const sourceFields: Record<string, string> = {
   event_type: "이벤트 유형", sequence_number: "수신 순번", input_tokens: "입력 토큰",
@@ -72,6 +76,7 @@ export const sourceFields: Record<string, string> = {
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
   macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
   worker_id: "워커 ID", operation: "실행 종류",
+  reason: "종료 사유", stdout_chars: "표준 출력 문자 수", stderr_chars: "오류 출력 문자 수",
   atof_scope: "Relay 구간 확인", atof_line: "Relay ATOF 원본 행", atof_id: "Relay 구간 ID",
   atof_parent: "Relay 상위 ID",
 };
@@ -111,10 +116,75 @@ export function firstEvent(run: Run) {
   return run.firstFailure ?? run.events.find(event => event.kind === "model_call" || event.kind === "request_input")?.id ?? run.events[0]?.id ?? "";
 }
 
+export function executionIdentity(run: Run) {
+  if (run.experiment) return run.experiment;
+  const attempt = /^(.+)-a([1-9][0-9]*)$/.exec(run.name);
+  return { id: run.group + "/" + (attempt?.[1] ?? run.name), name: attempt?.[1] ?? run.name, attempt: Number(attempt?.[2] ?? 1) };
+}
+
+export function executionGroups(runs: Run[]) {
+  const groups = new Map<string, { id: string; name: string; attempts: Run[] }>();
+  for (const run of runs) {
+    const { id, name } = executionIdentity(run);
+    const current = groups.get(id) ?? { id, name, attempts: [] };
+    current.attempts.push(run);
+    groups.set(id, current);
+  }
+  for (const group of groups.values()) {
+    group.attempts.sort((a, b) => executionIdentity(b).attempt - executionIdentity(a).attempt);
+  }
+  return [...groups.values()];
+}
+
+type LogGroup = { id: string; label: string; events: TraceEvent[]; problems: number; stage: string | null };
+export function logGroups(run: Run) {
+  const groups = new Map<string, LogGroup>();
+  const issues = new Set(run.issues.map(item => item.evidence));
+  let beganCalls = false;
+  for (const event of run.events) {
+    const id = event.call ?? (beganCalls ? "final" : "setup");
+    if (event.call) beganCalls = true;
+    const label = event.call?.replace(/^call-/, "호출 ") ?? (beganCalls ? "마무리·채점" : "실행 준비");
+    const group = groups.get(id) ?? { id, label, events: [], problems: 0, stage: null };
+    group.events.push(event);
+    if (issues.has(event.id)) group.problems++;
+    group.stage ??= event.stage;
+    groups.set(id, group);
+  }
+  return [...groups.values()];
+}
+
+export function logLabel(event: TraceEvent) {
+  if (event.recordedKind === "span_start" && event.kind !== "span_start") return eventLabel(event) + " 시작";
+  if (event.kind === "execution_result" && typeof event.details.operation === "string") {
+    return (eventLabels[event.details.operation] ?? "실행") + " 결과";
+  }
+  if (event.kind === "transport_attempt") {
+    if (event.recordedStatus === "started") return "HTTP 전송 시도";
+    if (event.details.http_status) return "HTTP 응답 헤더";
+    return "HTTP 응답 미수신";
+  }
+  if (event.recordedKind === event.kind && ["python_execution", "public_validation", "evaluation"].includes(event.kind)) {
+    return eventLabel(event) + (event.recordedStatus === "started" ? " 시작" : " 결과");
+  }
+  return eventLabel(event);
+}
+
+export function problemLabel(run: Run, event: TraceEvent) {
+  const issue = run.issues.find(item => item.evidence === event.id);
+  if (typeof event.details.http_status === "number" && event.details.http_status >= 400) {
+    return "HTTP " + event.details.http_status + " 응답";
+  }
+  if (event.recordedStatus === "incomplete" || event.recordedStatus === "response.incomplete") return "모델 응답 미완료";
+  return issueLabels[issue?.code ?? ""] ?? eventLabel(event);
+}
+
 export function eventGroup(event: TraceEvent): "model" | "worker" | "proof" | "flow" {
-  if (["request_input", "model_call", "model_response", "model_error", "stream_receipt", "stream_end", "transport_attempt", "response_retrieval"].includes(event.kind)) return "model";
-  if (["python_execution", "execution_result", "worker_lifecycle", "resource_sample"].includes(event.kind)) return "worker";
-  if (["validation", "public_validation", "evaluation", "submission", "artifact_check", "artifact_lineage"].includes(event.kind)) return "proof";
+  const kind = (event.kind === "span_end" || event.kind === "execution_result") && typeof event.details.operation === "string"
+    ? event.details.operation : event.kind;
+  if (["request_input", "model_call", "model_response", "model_error", "stream_receipt", "stream_end", "transport_attempt", "response_retrieval"].includes(kind)) return "model";
+  if (["python_execution", "execution_result", "worker_lifecycle", "resource_sample"].includes(kind)) return "worker";
+  if (["validation", "public_validation", "evaluation", "submission", "artifact_check", "artifact_lineage"].includes(kind)) return "proof";
   return "flow";
 }
 
@@ -144,9 +214,9 @@ type Check = { name: string; value: string; tone: "pass" | "fail" | "pending"; e
 export function checksFor(run: Run): Check[] {
   const responseCount = run.events.filter(e => e.kind === "model_response").length;
   const modelError = run.events.find(e => e.kind === "model_error");
-  const workerError = run.events.find(e => e.kind === "python_execution" && e.status === "fail");
-  const validationError = run.events.find(e => e.kind === "public_validation" && e.status === "fail");
-  const evaluation = run.events.filter(e => e.kind === "evaluation" && e.status !== "fail").at(-1);
+  const workerError = run.events.find(e => e.id === run.issues.find(item => item.code === "python")?.evidence);
+  const validationError = run.events.find(e => e.id === run.issues.find(item => item.code === "validation")?.evidence);
+  const evaluation = run.events.filter(e => (e.kind === "evaluation" || e.details.operation === "evaluation") && e.status === "pass").at(-1);
   const responseLinks = run.verification.responseLinks ?? 0;
   const incomplete = !run.calls || !responseCount || responseLinks !== responseCount;
   const responseCheck: Check = modelError
@@ -156,7 +226,7 @@ export function checksFor(run: Run): Check[] {
   const workerCheck: Check = workerError
     ? { name: "Python 실행 결과", value: "실행 실패 관측", tone: "fail", evidence: workerError.id }
     : { name: "Python 실행 결과", value: "실행 종료 확인", tone: "pass",
-        evidence: run.events.find(e => e.kind === "python_execution" && e.status === "pass")?.id };
+        evidence: run.events.find(e => (e.kind === "python_execution" || e.details.operation === "python_execution") && e.status === "pass")?.id };
   if (!workerCheck.evidence) {
     workerCheck.value = "실행 기록 없음";
     workerCheck.tone = "pending";
@@ -174,7 +244,7 @@ function alignable(run: Run) {
 
 function signature(event: TraceEvent) {
   const kind = event.kind === "request_input" ? "model_call" : event.kind;
-  const effect = event.kind === "state_transition" ? event.details.next_state ?? event.details.next_stage : event.status;
+  const effect = event.kind === "state_transition" ? event.details.next_state ?? event.details.next_stage : event.intervalStatus ?? event.status;
   return [kind, event.stage ?? "", effect ?? ""].join("/");
 }
 
@@ -197,7 +267,8 @@ export function comparePaths(run: Run, peer: Run) {
 export function relatedRuns(all: Run[], run: Run) {
   const { input_level, effort, reasoning_mode, model } = run.condition;
   if (!input_level || !effort || !reasoning_mode || !model) return [];
-  return all.filter(r => r.id !== run.id && r.group === run.group && r.condition.input_level === input_level
+  const identity = executionIdentity(run).id;
+  return all.filter(r => executionIdentity(r).id !== identity && r.group === run.group && r.condition.input_level === input_level
     && r.condition.effort === effort && r.condition.reasoning_mode === reasoning_mode && r.condition.model === model)
     .sort((a, b) => Number(a.condition.harness === run.condition.harness) - Number(b.condition.harness === run.condition.harness));
 }
@@ -207,7 +278,9 @@ export function issuesFor(runs: Run[]) {
   for (const run of runs) {
     for (const issue of run.issues) {
       const matches = result.get(issue.code) ?? [];
-      matches.push({ run, evidence: issue.evidence });
+      if (!matches.some(item => executionIdentity(item.run).id === executionIdentity(run).id)) {
+        matches.push({ run, evidence: issue.evidence });
+      }
       result.set(issue.code, matches);
     }
   }

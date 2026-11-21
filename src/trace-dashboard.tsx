@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown,
-  CircleAlert, CircleCheck, Clock3, Code2, Database, Fingerprint, GitCompareArrows, Layers3,
+  CircleAlert, CircleCheck, Database, GitCompareArrows, Layers3,
   ListTree, Radio, Search, Terminal, Workflow,
 } from "lucide-react";
 import {
-  checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventLabel, eventOutcome, firstEvent,
-  harnessLabel, issueLabels, issuesFor, relatedRuns, safeLink, snapshotSchema, sourceFields, stageLabel, statusLabels,
+  checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventOutcome, executionGroups,
+  executionIdentity, firstEvent, harnessLabel, issueLabels, issuesFor, logGroups, logLabel, problemLabel,
+  relatedRuns, safeLink, snapshotSchema, sourceFields, stageLabel, statusLabels,
   type Run, type Snapshot, type TraceEvent,
 } from "./trace-dashboard-data";
 import "./trace-dashboard.css";
@@ -37,19 +38,23 @@ function listIcon(event: TraceEvent) {
   return event.kind === "attachment" ? <ArrowRight size={15} /> : <Workflow size={15} />;
 }
 
-function RunList({ snapshot, selected, selectRun, group, setGroup }: {
-  snapshot: Snapshot; selected: Run; selectRun: (run: Run) => void;
+function RunList({ snapshot, executions, selected, selectRun, group, setGroup }: {
+  snapshot: Snapshot; executions: ReturnType<typeof executionGroups>; selected: Run; selectRun: (run: Run) => void;
   group: string; setGroup: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [withIssues, setWithIssues] = useState(false);
   const selectedRef = useRef<HTMLButtonElement>(null);
-  const runs = snapshot.runs.filter(run => (group === "all" || run.group === group) &&
-    [run.name, harnessLabel(run), conditionLabel(run), statusLabels[run.outcome]].join(" ")
+  const selectedExecution = executionIdentity(selected).id;
+  const grouped = executions.filter(execution => group === "all" || execution.attempts[0].group === group);
+  const runs = grouped.filter(execution => (!withIssues || execution.attempts.some(run => run.issues.length)) &&
+    [execution.name, ...execution.attempts.map(run => [run.name, harnessLabel(run), conditionLabel(run), statusLabels[run.outcome]].join(" "))].join(" ")
       .toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(b.id === snapshot.recommendedRun) - Number(a.id === snapshot.recommendedRun));
+    .sort((a, b) => Number(b.attempts.some(run => run.id === snapshot.recommendedRun)) -
+      Number(a.attempts.some(run => run.id === snapshot.recommendedRun)));
   useEffect(() => { selectedRef.current?.scrollIntoView({ block: "nearest" }); }, [selected.id]);
-  return <aside className="run-pane pane" aria-label="실행 목록">
-    <div className="pane-title"><h2>실행 목록</h2><span className="mono subtext">{runs.length} / {snapshot.runs.length}</span></div>
+  return <aside className="run-pane pane" aria-label="에이전트 실행 목록">
+    <div className="pane-title"><h2>에이전트 실행</h2><span className="mono subtext">{runs.length} / {executions.length}</span></div>
     <div className="run-controls">
       <label className="search-field"><Search size={15}/><input aria-label="실행 검색" placeholder="실행, 조건 또는 상태 검색"
         value={query} onChange={event => setQuery(event.target.value)} /></label>
@@ -57,63 +62,97 @@ function RunList({ snapshot, selected, selectRun, group, setGroup }: {
         <option value="all">전체 기록</option>
         {snapshot.groups.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
       </select><ChevronDown size={13}/></label>
+      <div className="run-filters" aria-label="실행 상태">
+        <button aria-pressed={!withIssues} onClick={() => setWithIssues(false)}>전체</button>
+        <button aria-pressed={withIssues} onClick={() => setWithIssues(true)}>문제 있는 실행</button>
+      </div>
     </div>
     <div className="run-list scroller">
-      {runs.length ? runs.map(run => {
-        const active = run.id === selected.id;
-        return <button className={"run-row" + (active ? " selected" : "")} key={run.id} onClick={() => selectRun(run)}
+      {runs.length ? runs.map(execution => {
+        const active = execution.id === selectedExecution;
+        const matchingAttempt = withIssues ? execution.attempts.find(attempt => attempt.issues.length) : undefined;
+        const run = matchingAttempt ?? (active ? selected : execution.attempts[0]);
+        return <button className={"run-row" + (active ? " selected" : "")} key={execution.id} onClick={() => selectRun(run)}
           aria-current={active ? "true" : undefined} ref={active ? selectedRef : undefined}>
           <span className="run-row-main"><strong>{harnessLabel(run)}</strong><Dot status={run.outcome}/></span>
-          <span className="run-row-id mono">{run.name}</span>
-          <span className="run-row-meta"><span>{conditionLabel(run) || "단독 검증"}</span><span>{statusLabels[run.outcome]}</span></span>
+          <span className="run-row-id mono">{execution.name}</span>
+          <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
+            <span>{statusLabels[run.outcome]}</span></span>
         </button>;
       }) : <p className="empty-note">검색과 일치하는 실행이 없습니다.</p>}
     </div>
   </aside>;
 }
 
-function SummaryMetric({ icon, label, value, tone, action }: {
-  icon: ReactNode; label: string; value: string; tone?: string; action?: () => void;
-}) {
-  const content = <>{icon}<span><small>{label}</small><strong>{value}</strong></span>{action && <ArrowUpRight size={14} className="metric-arrow"/>}</>;
-  return action ? <button className={"metric " + (tone ?? "")} onClick={action}>{content}</button>
-    : <div className={"metric " + (tone ?? "")}>{content}</div>;
-}
-
-function Timeline({ run, selected, includeAll, open }: {
-  run: Run; selected: TraceEvent | undefined; includeAll: boolean; open: OpenEvidence;
+function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, open }: {
+  run: Run; groups: ReturnType<typeof logGroups>; selected: TraceEvent | undefined;
+  expanded: string | null; expand: (id: string | null) => void; problemsOnly: boolean; open: OpenEvidence;
 }) {
   const active = useRef<HTMLButtonElement>(null);
   const currentSelected = selected?.id;
   const span = Math.max(run.elapsedMs, 1);
-  const events = run.events.filter(event => includeAll || event.primary || event.id === currentSelected);
+  const issues = new Set(run.issues.map(issue => issue.evidence));
+  const visible = problemsOnly ? groups.filter(group => group.problems) : groups;
   useEffect(() => {
     const row = active.current;
-    if (row?.parentElement) row.parentElement.scrollTop = Math.max(0, row.offsetTop - row.parentElement.clientHeight * 0.36);
-  }, [currentSelected, includeAll]);
+    const viewport = row?.closest<HTMLElement>(".timeline-list");
+    if (!row || !viewport) return;
+    const position = row.getBoundingClientRect();
+    const bounds = viewport.getBoundingClientRect();
+    if (position.top < bounds.top + 39 || position.bottom > bounds.bottom - 39) {
+      viewport.scrollTop += position.top - bounds.top - viewport.clientHeight * 0.38;
+    }
+  }, [run.id, currentSelected, expanded, problemsOnly]);
+
   return <>
     <div className="timeline-head timeline-grid" aria-hidden="true">
-      <span>활동</span>
+      <span>호출과 관측 기록</span>
       <span className="timeline-axis mono"><span>0</span><span>{elapsed(span / 2)}</span><span>{elapsed(span)}</span></span>
-      <span>소요</span>
+      <span>기록</span>
     </div>
-    <div className="timeline-list scroller" aria-label="실행 타임라인">
-      {!events.length && <p className="empty-note">이 실행에서 표시할 이벤트가 없습니다.</p>}
-      {events.map(event => {
-        const selectedRow = event.id === currentSelected;
-        const left = Math.min(98, (event.offsetMs ?? 0) / span * 100);
-        const width = Math.min((event.durationMs ?? 0) / span * 100, 100 - left);
-        return <button key={event.id} className={"timeline-row timeline-grid" + (selectedRow ? " selected" : "")}
-          aria-pressed={selectedRow} onClick={() => open(event.id)} ref={selectedRow ? active : undefined}>
-          <span className="timeline-meta">
-            <span className={"event-icon ink-" + (event.status === "fail" ? "fail" : eventGroup(event))}>{listIcon(event)}</span>
-            <span className="timeline-label"><strong>{eventLabel(event)}</strong><small>{[event.call, event.stage && stageLabel(event.stage)].filter(Boolean).join(" · ") || eventOutcome(event)}</small></span>
+    <div className="timeline-list scroller" aria-label="호출별 원자 로그">
+      {!visible.length && <p className="empty-note">{problemsOnly ? "이 시도에서 관측된 문제 로그가 없습니다." : "이 시도의 로그가 없습니다."}</p>}
+      {visible.map(group => {
+        const isOpen = problemsOnly || expanded === group.id;
+        const rows = problemsOnly ? group.events.filter(event => issues.has(event.id)) : group.events;
+        let start = Infinity, end = 0;
+        for (const event of group.events) {
+          if (event.offsetMs === null) continue;
+          start = Math.min(start, event.offsetMs);
+          end = Math.max(end, event.offsetMs);
+        }
+        const left = Number.isFinite(start) ? Math.min(98, start / span * 100) : null;
+        const width = left === null ? 0 : Math.min((end - start) / span * 100, 100 - left);
+        const header = <>
+          <span className="call-name">
+            {!problemsOnly && <ChevronDown size={15}/>}
+            <strong>{group.label}</strong>{group.stage && <small>{stageLabel(group.stage)}</small>}
           </span>
-          <span className={"time-track ink-" + (event.status === "fail" ? "fail" : eventGroup(event))} aria-hidden="true">
-            {event.offsetMs !== null && <i style={{ left: left + "%", width: width ? "max(5px, " + width + "%)" : "5px" }} className={width ? "time-bar" : "time-point"} />}
+          <span className={"time-track ink-" + (group.problems ? "fail" : "worker")} aria-hidden="true">
+            {left !== null && <i className={width ? "time-bar" : "time-point"} style={{ left: left + "%", width: width ? "max(5px, " + width + "%)" : "5px" }}/>}
           </span>
-          <span className="event-duration mono">{event.durationMs === null ? eventOutcome(event) : elapsed(event.durationMs)}</span>
-        </button>;
+          <span className="call-count">{group.problems ? <span className="call-problem"><CircleAlert size={13}/>문제 {group.problems}</span> : <span>{group.events.length}개</span>}</span>
+        </>;
+        return <section className={"call-block" + (group.problems ? " has-problem" : "")} key={group.id}>
+          {problemsOnly ? <div className="call-row timeline-grid">{header}</div>
+            : <button className="call-row timeline-grid" aria-expanded={isOpen} aria-controls={"call-logs-" + group.id}
+              onClick={() => expand(isOpen ? null : group.id)}>{header}</button>}
+          <div id={"call-logs-" + group.id} hidden={!isOpen}>
+            {isOpen && rows.map(event => {
+              const selectedRow = event.id === currentSelected;
+              const problem = issues.has(event.id);
+              return <button key={event.id} className={"timeline-row atomic-row" + (selectedRow ? " selected" : "")}
+                aria-pressed={selectedRow} onClick={() => open(event.id)} ref={selectedRow ? active : undefined}>
+                <span className="timeline-meta">
+                  <span className={"event-icon ink-" + (problem ? "fail" : eventGroup(event))}>{problem ? <CircleAlert size={15}/> : listIcon(event)}</span>
+                  <span className="timeline-label"><strong>{logLabel(event)}</strong><small className="mono">L{event.line}</small></span>
+                </span>
+                <span className={problem ? "log-status log-status-problem" : "log-status"}>{problem ? "문제" : eventOutcome(event)}</span>
+                <span className="event-duration mono">{event.offsetMs === null ? "—" : "+" + elapsed(event.offsetMs)}</span>
+              </button>;
+            })}
+          </div>
+        </section>;
       })}
     </div>
   </>;
@@ -122,7 +161,7 @@ function Timeline({ run, selected, includeAll, open }: {
 function EvidenceLink({ run, id, open, label }: { run: Run; id: string | null; open: OpenEvidence; label?: string }) {
   const event = run.events.find(item => item.id === id);
   return event ? <button className="evidence-link" onClick={() => open(event.id, run)}>
-    <span>{label ?? eventLabel(event)}</span><span className="mono">L{event.line}</span><ArrowUpRight size={13} />
+    <span>{label ?? logLabel(event)}</span><span className="mono">L{event.line}</span><ArrowUpRight size={13} />
   </button> : <span className="subtext">{label ?? "기록 미확인"}</span>;
 }
 
@@ -154,6 +193,7 @@ function PaperAnalysis({ run, all, method, setMethod, open, showOriginal }: {
 }) {
   const policy = methods.find(item => item.id === method)!;
   const peers = all.filter(item => item.group === run.group);
+  const totalExecutions = executionGroups(peers).length;
   const issues = issuesFor(peers);
   const paths = [...run.feedback].sort((a, b) => Number(b.exactFailure) - Number(a.exactFailure));
   return <div className="analysis-pane scroller">
@@ -168,7 +208,7 @@ function PaperAnalysis({ run, all, method, setMethod, open, showOriginal }: {
         <EvidenceLink run={run} id={paths[0]?.attachment ?? null} open={open} label="피드백 첨부"/>
         <EvidenceLink run={run} id={run.submission} open={open} label="최종 제출"/>
       </div>
-      <button className="plain-button" onClick={showOriginal}><ListTree size={16}/>원본 행 전체 보기<ArrowRight size={15}/></button>
+      <button className="plain-button" onClick={showOriginal}><ListTree size={16}/>선택한 호출의 로그 열기<ArrowRight size={15}/></button>
     </>}
     {method === "AgentRx" && <>
       <p className="analysis-copy">ClinTox에 적용한 규칙으로 요청 연결, Python 실행 결과, 최종 제출을 검사합니다.</p>
@@ -194,10 +234,10 @@ function PaperAnalysis({ run, all, method, setMethod, open, showOriginal }: {
       <Comparison key={run.id} run={run} all={all} open={open}/>
     </>}
     {method === "Signals" && <>
-      <p className="analysis-copy">같은 기록 묶음 {peers.length}건에서 실패 유형별로 발생한 실행을 집계합니다.</p>
+      <p className="analysis-copy">같은 기록 묶음의 에이전트 실행 {totalExecutions}건에서 관측된 문제를 집계합니다.</p>
       {issues.length ? <div className="analysis-list">{issues.map(issue => <div className="issue-row" key={issue.code}>
-        <div><strong>{issueLabels[issue.code] ?? issue.code}</strong><small className="mono">{issue.matches.length} / {peers.length}건</small></div>
-        <div className="issue-meter" aria-hidden="true"><i style={{ width: issue.matches.length / peers.length * 100 + "%" }}/></div>
+        <div><strong>{issueLabels[issue.code] ?? issue.code}</strong><small className="mono">{issue.matches.length} / {totalExecutions}건</small></div>
+        <div className="issue-meter" aria-hidden="true"><i style={{ width: issue.matches.length / totalExecutions * 100 + "%" }}/></div>
         <div className="issue-links">{issue.matches.slice(0, 3).map(proof => <EvidenceLink key={proof.run.id}
           run={proof.run} id={proof.evidence} open={open} label={proof.run.name}/>)}</div>
         {issue.matches.length > 3 && <details className="more-issues">
@@ -236,7 +276,7 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
       const state = item.proof?.verified ? "검증" : count ? "수집" : "미계측";
       const heading = <><div><strong>{item.name}</strong><small>{item.caption}</small></div>
         <span className={count ? "source-state collected" : "source-state"}><Dot status={count ? "passed" : "pending"}/>{state}{count ? " " + count : ""}</span></>;
-      return observed.length || link ? <details className="source-entry" key={item.name}>
+      return observed.length || link ? <details className="source-entry" key={item.name} name="trace-source">
         <summary className="source-item">{heading}<ChevronDown size={14}/></summary>
         <div className="source-evidence">
           {link && <a className="evidence-link" href={link} target="_blank" rel="noreferrer">도구의 기록 열기<ArrowUpRight size={13}/></a>}
@@ -247,59 +287,44 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
   </div>;
 }
 
-function Inspector({ run, selected, tab, setTab, open }: {
-  run: Run; selected: TraceEvent | undefined; tab: "event" | "sources"; setTab: (tab: "event" | "sources") => void; open: OpenEvidence;
+function Inspector({ run, selected, showFeedback }: {
+  run: Run; selected: TraceEvent | undefined; showFeedback?: () => void;
 }) {
   const [copied, setCopied] = useState("");
   const raw = selected ? JSON.stringify({
-    event: selected.kind, line: selected.line, call: selected.call, recorded_status: selected.recordedStatus,
-    observed_at: selected.at, ...selected.details,
+    kind: selected.recordedKind ?? selected.kind, event_id: selected.observationId ?? selected.id,
+    call_id: selected.call, status: selected.recordedStatus, timestamp: selected.at,
+    ...Object.fromEntries(Object.entries(selected.details).filter(([key]) => !key.startsWith("atof_"))),
   }, null, 2) : "";
-  const matching = run.feedback.find(item => {
-    if (!selected) return false;
-    if (item.attachment === selected.id || item.origin === selected.id) return true;
-    const origin = run.events.find(event => event.id === item.origin);
-    return item.exactFailure && origin &&
-      (selected.links.includes(origin.id) || origin.links.includes(selected.id));
-  });
-  const otherLinks = selected?.links.filter(id => !matching || ![matching.origin, matching.attachment, matching.response].includes(id)) ?? [];
-  const data = selected && Object.entries(selected.details);
-  return <aside className="inspector pane" aria-label="이벤트 근거와 수집 도구">
-    <div className="pane-title"><h2>근거</h2><Fingerprint size={17}/></div>
-    <nav className="inspector-tabs" aria-label="근거 종류">
-      <button aria-pressed={tab === "event"} onClick={() => setTab("event")}>선택 이벤트</button>
-      <button aria-pressed={tab === "sources"} onClick={() => setTab("sources")}>수집 도구</button>
-    </nav>
+  const relevant = selected ? Object.entries(selected.details).filter(([key]) =>
+    ["error_type", "http_status", "reason", "returncode", "schema_passed", "field"].includes(key)) : [];
+  const issue = run.issues.some(item => item.evidence === selected?.id);
+  return <aside className="inspector pane" aria-label="선택한 로그" id="selected-log">
+    <div className="pane-title"><h2>선택한 로그</h2><span className="subtext">원본 1행</span></div>
     <div className="inspector-content scroller">
-      {tab === "sources" ? <SourcePanel run={run} open={open}/> : selected ? <>
-        <div className="event-heading" key={selected.id}>
-          <span className={"event-icon ink-" + (selected.status === "fail" ? "fail" : eventGroup(selected))}>{listIcon(selected)}</span>
-          <h3>{eventLabel(selected)}</h3><span className={"event-state state-" + selected.status}>{eventOutcome(selected)}</span>
+      {selected ? <>
+        <div className="event-heading" aria-live="polite" key={selected.id}>
+          <span className={"event-icon ink-" + (issue ? "fail" : eventGroup(selected))}>{issue ? <CircleAlert size={16}/> : listIcon(selected)}</span>
+          <h3>{issue ? problemLabel(run, selected) : logLabel(selected)}</h3>
+          <span className={"event-state state-" + (issue ? "fail" : selected.status)}>{issue ? "문제" : eventOutcome(selected)}</span>
         </div>
         <div className="origin mono" title={selected.source + " 원본 " + selected.line + "행"}>{selected.source} <span>· L{selected.line}</span></div>
-        <dl className="facts"><div><dt>호출</dt><dd>{selected.call ?? "—"}</dd></div>
-          <div><dt>단계</dt><dd>{stageLabel(selected.stage)}</dd></div>
-          <div><dt>시작 위치</dt><dd>+{elapsed(selected.offsetMs)}</dd></div>
-          <div><dt>소요 시간</dt><dd>{elapsed(selected.durationMs)}</dd></div></dl>
-        {matching && <div className="relation">
-          <h4>{matching.exactFailure ? "같은 진단이 다음 요청에 실렸습니다" : "연결된 피드백 기록"}</h4>
-          <EvidenceLink run={run} id={matching.origin} open={open} label={matching.origin ? "실행 결과" : "발생 근거 미확인"}/>
-          <EvidenceLink run={run} id={matching.attachment} open={open} label="후속 요청 입력"/>
-          <EvidenceLink run={run} id={matching.response} open={open} label={matching.response ? "후속 응답" : "후속 응답 미확인"}/>
-        </div>}
-        {data?.length ? <dl className="detail-facts">{data.map(([key, value]) =>
-          <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{value === null ? "—" : String(value)}</dd></div>)}</dl> : null}
-        {otherLinks.length ? <div className="related"><h4>연결 이벤트</h4>{otherLinks.map(id =>
-          <EvidenceLink key={id} run={run} id={id} open={open}/>)}</div> : null}
+        <dl className="facts">
+          <div><dt>위치</dt><dd>{[selected.call, selected.stage && stageLabel(selected.stage)].filter(Boolean).join(" · ") || "실행 단위"}</dd></div>
+          <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
+        </dl>
+        {relevant.length > 0 && <dl className="detail-facts">{relevant.map(([key, value]) =>
+          <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{value === null ? "—" : String(value)}</dd></div>)}</dl>}
         <details className="raw" key={selected.id}>
-          <summary><Braces size={15}/>마스킹된 이벤트 JSON<ChevronDown size={14}/></summary>
+          <summary><Braces size={15}/>이 행의 기록 필드<ChevronDown size={14}/></summary>
           <pre tabIndex={0}>{raw}</pre>
           <button className="plain-button" onClick={async () => {
             try { await navigator.clipboard.writeText(raw); setCopied(selected.id); }
             catch { setCopied("unavailable"); }
           }}>{copied === selected.id ? "복사됨" : copied === "unavailable" ? "복사 권한 미확인" : "JSON 복사"}</button>
         </details>
-      </> : <p className="empty-note">타임라인에서 근거를 확인할 이벤트를 선택하세요.</p>}
+        {showFeedback && <button className="plain-button inspector-next" onClick={showFeedback}>오류 전달 분석 열기<ArrowRight size={14}/></button>}
+      </> : <p className="empty-note">호출을 펼쳐 로그를 선택하세요.</p>}
     </div>
   </aside>;
 }
@@ -317,12 +342,17 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
 }) {
   const [runId, setRunId] = useState(readLocation().get("run") ?? snapshot.recommendedRun);
   const run = snapshot.runs.find(item => item.id === runId) ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
+  const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
+  const logSections = useMemo(() => logGroups(run), [run]);
+  const execution = executionIdentity(run);
+  const attempts = executions.find(group => group.id === execution.id)?.attempts ?? [run];
   const [eventId, setEventId] = useState(readLocation().get("event") ?? firstEvent(run));
   const selected = run.events.find(event => event.id === eventId) ?? run.events.find(event => event.id === firstEvent(run));
   const [group, setGroup] = useState(snapshot.scope === "sample" ? "all" : run.group);
-  const [includeAll, setIncludeAll] = useState(false);
-  const [view, setView] = useState<"timeline" | "analysis">("timeline");
-  const [inspect, setInspect] = useState<"event" | "sources">("event");
+  const [expanded, setExpanded] = useState<string | null>(() =>
+    logSections.find(section => section.events.some(event => event.id === selected?.id))?.id ?? null);
+  const [problemsOnly, setProblemsOnly] = useState(false);
+  const [view, setView] = useState<"logs" | "sources" | "analysis">("logs");
   const [method, setMethod] = useState<Method>("AgentRx");
 
   function choose(nextRun: Run, id: string) {
@@ -332,16 +362,18 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
     window.history.replaceState(null, "", url);
     setRunId(nextRun.id);
     setEventId(id);
-    setInspect("event");
+    const section = (nextRun.id === run.id ? logSections : logGroups(nextRun)).find(group => group.events.some(event => event.id === id));
+    setExpanded(section?.id ?? null);
   }
 
   const open: OpenEvidence = (id, other = run) => {
     if (group !== "all" && other.group !== group) setGroup(other.group);
     choose(other, id);
-    setView("timeline");
+    if (other.id !== run.id || !other.issues.some(issue => issue.evidence === id)) setProblemsOnly(false);
+    setView("logs");
   };
   const failure = run.events.find(event => event.id === run.firstFailure);
-  const delivered = run.feedback.find(path => path.exactFailure) ?? run.feedback.find(path => path.status === "matched_input" && path.response);
+  const feedback = run.feedback.find(path => path.origin === selected?.id || path.attachment === selected?.id);
   const dataGroup = snapshot.groups.find(item => item.id === run.group);
   const fileDate = new Date(snapshot.createdAt);
   const date = Number.isFinite(+fileDate) ? new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric" }).format(fileDate) : "";
@@ -355,48 +387,56 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
     </header>
     <main className="shell">
       <div className="heading">
-        <div><h1>실행 트레이스</h1><p>실패 지점에서 후속 요청과 최종 판정까지 확인합니다.</p></div>
+        <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
         <div className="snapshot">
           <span title={fileName}><Dot status="passed"/>{fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 검증 기록"}</span>
-          <small>{snapshot.runs.length}개 실행{date && " · 스냅샷 " + date}</small>
+          <small>{executions.length}개 실행{date && " · 스냅샷 " + date}</small>
           {reset && <button className="reset-button" onClick={reset}>기본 기록</button>}
         </div>
       </div>
       <div className="workbench">
-        <RunList snapshot={snapshot} selected={run} group={group} setGroup={setGroup} selectRun={item => {
+        <RunList snapshot={snapshot} executions={executions} selected={run} group={group} setGroup={setGroup} selectRun={item => {
           choose(item, firstEvent(item));
-          setView("timeline");
-          setIncludeAll(false);
+          setView("logs");
+          setProblemsOnly(false);
         }}/>
         <section className="center-pane pane" aria-label="실행 흐름과 분석">
           <div className="run-title">
             <div><div className="run-heading"><h2>{harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
-              <p className="run-caption"><span className="mono">{run.name}</span>{dataGroup && <span>{dataGroup.label}</span>}</p></div>
-            <div className="run-facts"><strong className="mono">{elapsed(run.elapsedMs)}</strong><span>{run.calls}회 호출{conditionLabel(run) && " · " + conditionLabel(run)}</span></div>
+              <p className="run-caption"><span className="mono">{execution.name}</span>{conditionLabel(run) && <span>{conditionLabel(run)}</span>}
+                {dataGroup && <span>{dataGroup.label}</span>}</p></div>
+            <div className="run-facts"><strong className="mono">{elapsed(run.elapsedMs)}</strong><span>{run.calls}회 호출 · 로그 {run.events.length}행</span>
+              {attempts.length > 1 && <select aria-label="실행 시도" value={run.id} onChange={event => {
+                const next = attempts.find(attempt => attempt.id === event.target.value);
+                if (next) open(firstEvent(next), next);
+              }}>{attempts.map(attempt => <option value={attempt.id} key={attempt.id}>시도 {executionIdentity(attempt).attempt} · {statusLabels[attempt.outcome]}</option>)}</select>}
+            </div>
           </div>
-          <div className="summary-strip">
-            <SummaryMetric icon={failure ? <CircleAlert size={17}/> : <Clock3 size={17}/>} label="첫 실패"
-              value={failure ? eventLabel(failure) : "관측 없음"} tone={failure ? "metric-fail" : undefined} action={failure ? () => open(failure.id) : undefined}/>
-            <SummaryMetric icon={<Workflow size={17}/>} label="오류 전달"
-              value={delivered?.response ? "후속 응답 확인" : run.feedback.length ? "첨부 기록 있음" : "기록 없음"} action={run.feedback.length ? () => { setView("analysis"); setMethod("SSCBench"); } : undefined}/>
-            <SummaryMetric icon={<CircleCheck size={17}/>} label="최종 제출"
-              value={run.valid ? "검증 통과" : run.submission ? "제출 기록 있음" : "기록 없음"} tone={run.valid ? "metric-pass" : undefined}
-              action={run.submission ? () => open(run.submission!) : undefined}/>
-          </div>
+          {failure ? <button className="problem-spotlight" aria-controls="selected-log" onClick={() => open(failure.id)}>
+            <CircleAlert size={19}/><span><small>첫 관측 문제</small><strong>{problemLabel(run, failure)}</strong></span>
+            <span className="problem-location"><strong>{[failure.call?.replace(/^call-/, "호출 "), failure.stage && stageLabel(failure.stage)].filter(Boolean).join(" · ") || "실행 단위"}</strong>
+              <small className="mono">{failure.source} · L{failure.line}</small></span><ArrowUpRight size={16}/>
+          </button> : <div className="problem-spotlight clear">
+            <CircleCheck size={18}/><span><strong>{run.outcome === "pending" ? "종료 및 문제 기록 확인 중" : "관측된 문제 로그 없음"}</strong></span>
+          </div>}
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
-              <button aria-pressed={view === "timeline"} onClick={() => setView("timeline")}><ListTree size={16}/>타임라인</button>
+              <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
+              <button aria-pressed={view === "sources"} onClick={() => setView("sources")}><Database size={15}/>수집 도구</button>
               <button aria-pressed={view === "analysis"} onClick={() => setView("analysis")}><GitCompareArrows size={16}/>논문 분석</button>
             </nav>
-            {view === "timeline" && <button className="toggle-events" aria-pressed={includeAll} onClick={() => setIncludeAll(!includeAll)}>
-              <Code2 size={15}/>{includeAll ? "주요 단계만" : "모든 이벤트"}
+            {view === "logs" && run.issues.length > 0 && <button className="toggle-events" aria-pressed={problemsOnly} onClick={() => setProblemsOnly(!problemsOnly)}>
+              <CircleAlert size={14}/>문제 로그만 <span className="mono">{run.issues.length}</span>
             </button>}
           </div>
-          {view === "timeline" ? <Timeline run={run} selected={selected} includeAll={includeAll} open={open}/>
-            : <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
-              showOriginal={() => { setIncludeAll(true); setView("timeline"); }}/>}
+          {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
+            expand={setExpanded} problemsOnly={problemsOnly} open={open}/>}
+          {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open}/></div>}
+          {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
+            showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
-        <Inspector run={run} selected={selected} tab={inspect} setTab={setInspect} open={open}/>
+        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected}
+          showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
     </main>
   </div>;
