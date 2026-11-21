@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown,
   CircleAlert, CircleCheck, Database, GitCompareArrows, Layers3,
-  ListTree, Radio, Search, Terminal, Workflow, X,
+  ListTree, LockKeyhole, Radio, Search, Terminal, Workflow, X,
 } from "lucide-react";
 import {
   checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventOutcome, executionGroups,
@@ -17,6 +17,8 @@ import "./trace-dashboard.css";
 
 const PLAN = "https://scienceagentbench-research.vercel.app/trace-connections/";
 const SAMPLE = import.meta.env.BASE_URL + "data/trace-dashboard.sample.json";
+const LOCAL_RECORDS = "/__clintox_trace_workspace.json";
+const LOOPBACK_RECORDS = "http://127.0.0.1:4185" + LOCAL_RECORDS;
 const methods = [
   { id: "VCC", label: "원본 행", href: "https://arxiv.org/abs/2603.29678" },
   { id: "AgentRx", label: "단계 검사", href: "https://aclanthology.org/2026.findings-emnlp.598/" },
@@ -45,6 +47,8 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests";
+type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
   return <i className={"dot dot-" + status} aria-hidden="true" />;
@@ -356,32 +360,67 @@ function ReasoningSummary({ event, sample, fixture, openResponse }: {
 type Body = NonNullable<TraceEvent["body"]>;
 type IORecord = { event: TraceEvent; body: Body; label: string };
 
-function IOPanel({ part, title, pretty }: {
-  part: Body["parts"][keyof Body["parts"]]; title: string; pretty?: boolean;
-}) {
-  let display = part?.text ?? "";
-  if (pretty && display && !part?.omittedAt) {
-    try { display = JSON.stringify(JSON.parse(display), null, 2); } catch { /* Input can be plain text. */ }
+const ioPageSize = 60_000;
+
+function ioPageOffsets(text: string) {
+  const offsets = [0];
+  let start = 0;
+  while (text.length - start > ioPageSize) {
+    let end = start + ioPageSize;
+    const lineEnd = text.lastIndexOf("\n", end - 1);
+    const lastChar = text.charCodeAt(end - 1);
+    if (lineEnd >= start + ioPageSize / 2) end = lineEnd + 1;
+    else if (lastChar >= 0xd800 && lastChar <= 0xdbff) end--;
+    offsets.push(end);
+    start = end;
   }
+  return [...offsets, text.length];
+}
+
+function IOPanel({ part, title }: {
+  part: Body["parts"][keyof Body["parts"]]; title: string;
+}) {
+  const text = part?.text ?? "";
+  const offsets = useMemo(() => ioPageOffsets(text), [text]);
+  const count = offsets.length - 1;
+  const [page, setPage] = useState(0);
+  const [copyStatus, setCopyStatus] = useState("");
   return <section className="io-content" aria-label={title}>
     <div className="io-panel-heading"><h3>{title}</h3>
       {part && <span>{part.chars.toLocaleString("ko-KR")}자{part.omittedAt && (part.omittedAt === "start" ? " · 끝부분만 표시" : " · 앞부분만 표시")}</span>}
     </div>
-    {display ? <pre tabIndex={0}>{display}</pre> :
+    {count > 1 && <div className="io-pages">
+      <button type="button" disabled={page === 0} aria-label="이전 페이지" onClick={() => setPage(page - 1)}><ArrowLeft size={14}/></button>
+      <label><select aria-label={title + " 페이지"} value={page} onChange={event => setPage(Number(event.target.value))}>
+        {offsets.slice(0, -1).map((start, index) => <option key={start} value={index}>{index + 1}</option>)}
+      </select> / {count}</label>
+      <button type="button" disabled={page === count - 1} aria-label="다음 페이지" onClick={() => setPage(page + 1)}><ArrowRight size={14}/></button>
+      <button type="button" className="io-copy" aria-live="polite" onClick={async () => {
+        try { await navigator.clipboard.writeText(text); setCopyStatus("복사됨"); }
+        catch { setCopyStatus("복사 권한 확인"); }
+      }}>{copyStatus || "본문 전체 복사"}</button>
+    </div>}
+    {text ? <pre key={page} tabIndex={0}>{text.slice(offsets[page], offsets[page + 1])}</pre> :
       <p className="io-empty">{part ? "기록된 출력 없음" : "본문 기록 없음"}</p>}
   </section>;
 }
+
+const requestParts = [
+  ["input", "요청 입력"], ["system", "시스템 메시지"], ["instructions", "API 지시문"],
+] as const;
 
 function IODialog({ records, initial, close }: { records: IORecord[]; initial: IORecord; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [currentId, choose] = useState(initial.event.id);
   const [stderr, setStderr] = useState((initial.body.parts.stderr?.chars ?? 0) > 0);
-  const [system, setSystem] = useState(false);
+  const [message, setMessage] = useState<(typeof requestParts)[number][0]>("input");
   const current = records.find(record => record.event.id === currentId) ?? initial;
   const { body, event } = current;
   const parts = body.parts;
   const source = { saved: "저장된 요청·응답", observed: "실행 시 수집", reconstructed: "저장 로그에서 복원" }[body.origin];
   const python = Boolean(parts.code || parts.stdout || parts.stderr);
+  const messages = requestParts.filter(([key]) => parts[key]);
+  const [messageKey, messageLabel] = messages.find(([key]) => key === message) ?? messages[0] ?? requestParts[0];
   useEffect(() => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
   }, []);
@@ -396,34 +435,35 @@ function IODialog({ records, initial, close }: { records: IORecord[]; initial: I
       {records.map(record => <button type="button" key={record.event.id} aria-pressed={record.event.id === event.id} onClick={() => {
         choose(record.event.id);
         setStderr((record.body.parts.stderr?.chars ?? 0) > 0);
-        setSystem(false);
+        setMessage("input");
       }}>{record.label}</button>)}
     </nav>}
     {python ? <div className="io-columns">
-      <IOPanel part={parts.code} title={event.details.execution_mode === "replay" ? "재실행 코드" : "실행 코드"}/>
+      <IOPanel key={event.id} part={parts.code} title={event.details.execution_mode === "replay" ? "재실행 코드" : "실행 코드"}/>
       <div className="io-output">
         <nav className="io-choices" aria-label="Python 출력 종류">
           <button type="button" aria-pressed={!stderr} onClick={() => setStderr(false)}>표준 출력</button>
           <button type="button" aria-pressed={stderr} onClick={() => setStderr(true)}>오류 출력</button>
         </nav>
-        <IOPanel part={stderr ? parts.stderr : parts.stdout} title={stderr ? "stderr" : "stdout"}/>
+        <IOPanel key={event.id + String(stderr)} part={stderr ? parts.stderr : parts.stdout} title={stderr ? "stderr" : "stdout"}/>
       </div>
     </div> : <div className="io-message">
-      {parts.system && <nav className="io-choices" aria-label="Luna 요청 내용">
-        <button type="button" aria-pressed={!system} onClick={() => setSystem(false)}>요청 입력</button>
-        <button type="button" aria-pressed={system} onClick={() => setSystem(true)}>시스템 지시</button>
+      {messages.length > 1 && <nav className="io-choices" aria-label="Luna 요청 내용">
+        {messages.map(([key, label]) => <button key={key} type="button"
+          aria-pressed={messageKey === key} onClick={() => setMessage(key)}>{label}</button>)}
       </nav>}
-      <IOPanel part={parts.output ?? (system ? parts.system : parts.input)}
-        title={parts.output ? "Luna 응답 본문" : system ? "시스템 지시" : "Luna에 보낸 입력"} pretty={!system}/>
+      <IOPanel key={event.id + messageKey} part={parts.output ?? parts[messageKey]}
+        title={parts.output ? "Luna 응답 본문" : messageKey === "input" ? "Luna에 보낸 입력" : messageLabel}/>
     </div>}
   </dialog>;
 }
 
-function Inspector({ run, selected, sample, open, showFeedback, fileOpen }: {
-  run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void; fileOpen: () => void;
+function Inspector({ run, selected, sample, open, showFeedback, connectIO, connecting, showIO, setShowIO }: {
+  run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void;
+  connectIO: () => void; connecting: boolean; showIO: boolean; setShowIO: (value: boolean) => void;
 }) {
   const [copied, setCopied] = useState("");
-  const [showIO, setShowIO] = useState(false);
+  const bodyButton = useRef<HTMLButtonElement>(null);
   const raw = selected ? JSON.stringify({
     kind: selected.recordedKind ?? selected.kind, event_id: selected.observationId ?? selected.id,
     call_id: selected.call, status: selected.recordedStatus, timestamp: selected.at,
@@ -452,7 +492,7 @@ function Inspector({ run, selected, sample, open, showFeedback, fileOpen }: {
     return [{ event, body: event.body, label }];
   });
   const currentBody = records.find(record => record.event.id === bodyId) ?? records[0];
-  const showBodyAction = isPython || selected?.kind === "request_input" || selected?.kind === "model_response";
+  const showBodyAction = isPython || selected?.bodyRef || (selected && ["request_input", "model_response", "model_error"].includes(selected.kind));
   return <aside className="inspector pane" aria-label="선택한 로그" id="selected-log">
     <div className="pane-title"><h2>선택한 로그</h2><span className="subtext">원본 1행</span></div>
     <div className="inspector-content scroller">
@@ -468,9 +508,11 @@ function Inspector({ run, selected, sample, open, showFeedback, fileOpen }: {
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
           {isPython && selected.durationMs !== null && <div><dt>실행 소요</dt><dd>{elapsed(selected.durationMs)}</dd></div>}
         </dl>
-        {(currentBody || sample && showBodyAction) && <button type="button" className="io-open" onClick={currentBody ? () => setShowIO(true) : fileOpen}>
-          <Braces size={16}/>{currentBody ? "호출 입출력 보기" : "비공개 입출력 기록 열기"}<ArrowUpRight size={14}/>
-        </button>}
+        {(currentBody || sample && showBodyAction)
+          ? <button ref={bodyButton} type="button" className="io-open" disabled={connecting} onClick={currentBody ? () => setShowIO(true) : connectIO}>
+              <Braces size={16}/>{currentBody ? "호출 입출력 보기" : connecting ? "기록 연결 중…" : "비공개 입출력 보기"}<ArrowUpRight size={14}/>
+            </button>
+          : showBodyAction && !sample && <p className="summary-empty">이 행에는 열 수 있는 입출력 본문 기록이 없습니다.</p>}
         {relevant.length > 0 && <dl className="detail-facts">{relevant.map(([key, value]) =>
           <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{
             key === "elapsed_ms" && typeof value === "number" ? elapsed(value) :
@@ -491,27 +533,32 @@ function Inspector({ run, selected, sample, open, showFeedback, fileOpen }: {
           }}>{copied === selected.id ? "복사됨" : copied === "unavailable" ? "복사 권한 미확인" : "JSON 복사"}</button>
         </details>
         {showFeedback && <button className="plain-button inspector-next" onClick={showFeedback}>오류 전달 분석 열기<ArrowRight size={14}/></button>}
-        {showIO && currentBody && <IODialog records={records} initial={currentBody} close={() => setShowIO(false)}/>}
+        {showIO && currentBody && <IODialog records={records} initial={currentBody} close={() => {
+          setShowIO(false);
+          bodyButton.current?.focus();
+        }}/>}
       </> : <p className="empty-note">호출을 펼쳐 로그를 선택하세요.</p>}
     </div>
   </aside>;
 }
 
-async function fetchSnapshot(url: string) {
-  const response = await fetch(url, { cache: "no-store" });
+async function fetchSnapshot(url: string, options?: RequestInit) {
+  const response = await fetch(url, { cache: "no-store", redirect: "error", ...options });
   if (!response.ok) throw new Error("Could not load traces");
   return snapshotSchema.parse(await response.json());
 }
 
 const readLocation = () => new URLSearchParams(window.location.search);
 
-function Workbench({ snapshot, fileOpen, reset, fileName }: {
+function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, connecting, connect }: {
   snapshot: Snapshot; fileOpen: () => void; reset?: () => void; fileName?: string;
+  privateSelection?: PrivateSelection; connecting: boolean; connect: (selection: PrivateSelection) => void;
 }) {
   const featuredRecovery = snapshot.runs.find(item => item.recoveryCase);
   const [runId, setRunId] = useState(() => {
     const route = readLocation();
-    return route.get("run") ?? (route.get("view") === "recovery" ? featuredRecovery?.id : undefined) ?? snapshot.recommendedRun;
+    return privateSelection?.run ?? route.get("run")
+      ?? (route.get("view") === "recovery" ? featuredRecovery?.id : undefined) ?? snapshot.recommendedRun;
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
@@ -521,28 +568,40 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
   const attempts = executions.find(group => group.id === execution.id)?.attempts ?? [run];
   const [eventId, setEventId] = useState(() => {
     const route = readLocation();
-    return route.get("event") ?? (route.get("view") === "recovery" ? run.recoveryCase?.request : undefined) ?? firstEvent(run);
+    return privateSelection?.event ?? route.get("event")
+      ?? (route.get("view") === "recovery" ? run.recoveryCase?.request : undefined) ?? firstEvent(run);
   });
   const selected = run.events.find(event => event.id === eventId) ?? run.events.find(event => event.id === firstEvent(run));
   const [group, setGroup] = useState(snapshot.scope === "sample" ? "all" : run.group);
   const [expanded, setExpanded] = useState<string | null>(() =>
     logSections.find(section => section.events.some(event => event.id === selected?.id))?.id ?? null);
   const [problemsOnly, setProblemsOnly] = useState(false);
-  const [view, setView] = useState<"logs" | "sources" | "analysis" | "recovery" | "requests">(() => {
-    const route = readLocation().get("view");
+  const [view, setView] = useState<View>(() => {
+    const route = privateSelection?.view ?? readLocation().get("view");
     if (route === "recovery" && run.recoveryCase) return "recovery";
-    return route === "requests" && run.calls ? "requests" : "logs";
+    if (route === "requests" && run.calls) return "requests";
+    return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
+  const [showIO, setShowIO] = useState(Boolean(privateSelection?.showIO && selected?.id === privateSelection.event));
+  const sample = snapshot.scope === "sample";
+  const connectHere = (show: boolean) => connect({ run: run.id, event: selected?.id, view, showIO: show });
 
   function choose(nextRun: Run, id: string) {
     const url = new URL(window.location.href);
-    url.searchParams.set("run", nextRun.publicId && fileName ? nextRun.publicId : nextRun.id);
-    url.searchParams.set("event", id);
+    const urlRun = sample || import.meta.env.DEV ? nextRun.id : nextRun.publicId;
+    if (urlRun) {
+      url.searchParams.set("run", urlRun);
+      url.searchParams.set("event", id);
+    } else {
+      url.searchParams.delete("run");
+      url.searchParams.delete("event");
+    }
     url.searchParams.delete("view");
     window.history.replaceState(null, "", url);
     setRunId(nextRun.id);
     setEventId(id);
+    setShowIO(false);
     const section = (nextRun.id === run.id ? logSections : logGroups(nextRun)).find(group => group.events.some(event => event.id === id));
     setExpanded(section?.id ?? null);
   }
@@ -584,24 +643,28 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
         </button>}
         {view !== "recovery" && featuredRecovery && <button type="button" className="nav-link nav-button"
           onClick={() => openRecovery(run.recoveryCase ? run : featuredRecovery)}><Workflow size={15}/>실제 복구 사례</button>}
-        <button className="file-button" onClick={fileOpen}><ArrowDownToLine size={16}/>
-          {snapshot.scope === "sample" && view === "requests" ? "요청 전문 파일 열기" :
-            snapshot.scope === "sample" && view === "recovery" ? "전체 기록 파일 열기" : "기록 열기"}
-        </button></div>
+        {reset && <button type="button" className="nav-link nav-button reset-records" onClick={reset}>기본 기록</button>}
+        <button type="button" className="nav-link nav-button file-import" onClick={fileOpen} disabled={connecting}>
+          <ArrowDownToLine size={15}/>파일로 열기
+        </button>
+        {sample && <button type="button" className="file-button" onClick={() => connectHere(view === "logs")} disabled={connecting} aria-live="polite">
+          <LockKeyhole size={16}/>{connecting ? "기록 연결 중…" :
+            view === "requests" ? "요청 전문 보기" : view === "recovery" ? "전체 기록 보기" : "비공개 기록 보기"}
+        </button>}
+      </div>
     </header>
     <main className="shell">
       {view === "recovery" && run.recoveryCase
-        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={snapshot.scope === "workspace"} initialFull={Boolean(fileName)} open={open}
+        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={Boolean(fileName || privateSelection)} open={open}
             close={closeFullView}/>
         : view === "requests"
-        ? <RequestHistory run={run} local={snapshot.scope === "workspace"} open={open} close={closeFullView}/>
+        ? <RequestHistory run={run} local={!sample} open={open} close={closeFullView}/>
         : <>
       <div className="heading">
         <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
         <div className="snapshot">
           <span title={fileName}><Dot status="passed"/>{fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 기록"}</span>
           <small>{executions.length}개 실행{date && " · 스냅샷 " + date}</small>
-          {reset && <button className="reset-button" onClick={reset}>기본 기록</button>}
         </div>
       </div>
       <div className="workbench">
@@ -652,7 +715,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
-        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={snapshot.scope === "sample"} open={open} fileOpen={fileOpen}
+        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={sample} open={open}
+          connectIO={() => connectHere(true)} connecting={connecting} showIO={showIO} setShowIO={setShowIO}
           showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
         </>}
@@ -665,15 +729,42 @@ function App() {
   const [builtIn, setBuiltIn] = useState<Snapshot>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [fileName, setFileName] = useState<string>();
+  const [privateSelection, setPrivateSelection] = useState<PrivateSelection>();
+  const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     let mounted = true;
-    const local = import.meta.env.DEV ? fetchSnapshot("/__clintox_trace_workspace.json") : Promise.reject();
+    const local = import.meta.env.DEV ? fetchSnapshot(LOCAL_RECORDS) : Promise.reject();
     local.catch(() => fetchSnapshot(SAMPLE)).then(value => {
       if (mounted) { setBuiltIn(value); setSnapshot(value); }
     }).catch(() => { if (mounted) setError("기본 기록을 불러오지 못했습니다. 스냅샷 JSON 파일을 열어 주세요."); });
     return () => { mounted = false; };
   }, []);
+
+  async function connect(selection: PrivateSelection) {
+    setConnecting(true);
+    setError("");
+    try {
+      const options: RequestInit & { targetAddressSpace: "loopback" } = {
+        targetAddressSpace: "loopback",
+        credentials: "omit",
+        signal: AbortSignal.timeout(45_000),
+      };
+      const value = await fetchSnapshot(LOOPBACK_RECORDS, options);
+      if (value.scope !== "workspace") throw new Error("Expected local records");
+      if (!value.runs.some(run => run.id === selection.run || run.publicId === selection.run)) {
+        setError("이 PC에 저장된 기록에서 선택한 실행을 찾지 못했습니다.");
+        return;
+      }
+      setFileName(undefined);
+      setPrivateSelection(selection);
+      setSnapshot(value);
+    } catch {
+      setError("이 PC의 기록 서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인하고 브라우저에서 로컬 네트워크 접근을 허용해 주세요.");
+    } finally {
+      setConnecting(false);
+    }
+  }
 
   async function receive(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -682,7 +773,7 @@ function App() {
     try {
       if (file.size > 30 * 1024 * 1024) throw new Error("File too large");
       const value = snapshotSchema.parse(JSON.parse(await file.text()));
-      setSnapshot(value); setFileName(file.name); setError("");
+      setSnapshot(value); setFileName(file.name); setPrivateSelection(undefined); setError("");
     } catch {
       setError("읽을 수 없는 파일입니다. 트레이스 스냅샷 JSON과 파일 크기를 확인해 주세요.");
     }
@@ -690,8 +781,11 @@ function App() {
   return <>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={receive}/>
     {error && <div className="notice" role="alert"><CircleAlert size={16}/>{error}<button onClick={() => setError("")}>닫기</button></div>}
-    {snapshot ? <Workbench key={snapshot.createdAt + snapshot.scope} snapshot={snapshot} fileName={fileName} fileOpen={() => input.current?.click()}
-      reset={fileName && builtIn ? () => { setSnapshot(builtIn); setFileName(undefined); setError(""); } : undefined}/>
+    {snapshot ? <Workbench key={snapshot.createdAt + snapshot.scope + (fileName ?? "")} snapshot={snapshot} fileName={fileName}
+      privateSelection={privateSelection} connecting={connecting} connect={connect} fileOpen={() => input.current?.click()}
+      reset={(fileName || privateSelection) && builtIn ? () => {
+        setSnapshot(builtIn); setFileName(undefined); setPrivateSelection(undefined); setError("");
+      } : undefined}/>
       : <div className="initial"><Database size={24}/><h1>실행 트레이스</h1><p>{error ? "스냅샷을 선택하세요." : "기록을 불러오는 중입니다."}</p>
         {error && <button className="file-button" onClick={() => input.current?.click()}>기록 열기</button>}</div>}
   </>;

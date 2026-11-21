@@ -68,6 +68,7 @@ svg { flex: none; vertical-align: middle; }
   font-weight: 700;
 }
 .file-button:hover { background: var(--brand-strong); }
+.file-button:disabled, .file-import:disabled, .io-open:disabled { cursor: wait; opacity: .68; }
 .shell {
   display: flex;
   flex: 1;
@@ -84,7 +85,6 @@ svg { flex: none; vertical-align: middle; }
 .snapshot { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; color: var(--secondary); white-space: nowrap; }
 .snapshot > span { color: var(--brand-strong); font-size: 12px; font-weight: 700; }
 .snapshot small { font-size: 12px; border-left: 1px solid var(--line-strong); padding-left: 10px; }
-.reset-button { border: 0; border-bottom: 1px solid; background: transparent; color: var(--brand); font-size: 12px; padding: 3px; }
 .workbench {
   display: grid;
   grid-template-columns: minmax(195px, 235px) minmax(450px, 1fr) minmax(277px, 330px);
@@ -257,6 +257,10 @@ button.call-row:hover { background: #eef3ed; }
 .io-panel-heading h3 { font-size: 12px; }
 .io-panel-heading span, .io-empty { color: var(--secondary); font-size: 11px; }
 .io-content pre { margin: 0; padding: 12px; min-height: 140px; max-height: min(55dvh, 570px); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #e6eee9; background: #23322c; font: 12px/1.6 var(--mono); }
+.io-pages { display: flex; align-items: center; gap: 7px; padding: 5px 9px; font-size: 12px; color: var(--secondary); }
+.io-pages button, .io-pages select { min-height: 26px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
+.io-pages button:disabled { opacity: .48; cursor: default; }
+.io-pages .io-copy { margin-left: auto; padding: 0 8px; }
 .io-empty { padding: 12px; min-height: 140px; margin: 0; background: var(--canvas); }
 @media (max-width: 700px) {
   .io-columns { grid-template-columns: 1fr; }
@@ -405,6 +409,9 @@ button.call-row:hover { background: #eef3ed; }
 @media (max-width: 620px) {
   .top-nav { gap: 8px; padding-inline: 11px; }
   .active-section, .top-divider, .nav-link { display: none; }
+  .top-right { gap: 10px; }
+  .reset-records, .file-import { display: inline-flex; }
+  .file-import { font-size: 0; gap: 0; }
   .shell { width: calc(100% - 22px); gap: 11px; padding-top: 15px; }
   .heading { align-items: start; flex-direction: column; gap: 8px; }
   .workbench { grid-template-columns: minmax(0, 1fr); }

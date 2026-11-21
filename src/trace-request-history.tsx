@@ -60,7 +60,7 @@ export function RequestHistory({ run, local, close, open }: {
       </div>
       <span className="subtext">{local ? `메시지 전문 ${complete}/${requests.length}건` : `요청 ${requests.length}건`}</span>
     </div>
-    {!local && <p className="request-note"><strong>요청 전문 파일 열기</strong>에서 비공개 기록을 선택하면 모든 본문이 이 화면에 표시됩니다.</p>}
+    {!local && <p className="request-note"><strong>요청 전문 보기</strong>를 누르면 이 PC에 저장된 모든 요청 본문이 표시됩니다.</p>}
     <div className="request-history-layout">
       <nav className="request-turns scroller" aria-label="호출 선택">
         {steps.map(({ event, label, status }) => <button type="button" key={event.id} aria-current={event.id === active ? "true" : undefined}
