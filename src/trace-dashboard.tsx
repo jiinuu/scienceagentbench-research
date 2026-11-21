@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown,
   CircleAlert, CircleCheck, Database, GitCompareArrows, Layers3,
-  ListTree, Radio, Search, Terminal, Workflow,
+  ListTree, Radio, Search, Terminal, Workflow, X,
 } from "lucide-react";
 import {
   checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventOutcome, executionGroups,
@@ -28,10 +28,17 @@ const inspectorFields: Record<string, string[]> = {
   stream_end: ["received", "first_sequence", "sequence_gaps", "duplicate_receipts", "out_of_order"],
   response_retrieval: ["store", "summary_fragments"],
   worker_lifecycle: ["killed"],
+  resource_sample: ["cpu_seconds", "rss_bytes", "read_bytes", "write_bytes"],
   artifact_check: ["artifact_status"],
   artifact_lineage: ["before", "after"],
   termination: ["verified_repairs"],
   collector_health: ["failed_writes"],
+};
+const pythonFields = ["execution_mode", "epoch", "elapsed_ms", "timeout_seconds", "timed_out",
+  "process_returncode", "failure_kind", "code_chars", "stdout_chars", "stderr_chars"];
+const factLabels: Record<string, string> = {
+  cell: "셀 실행", replay: "코드 재실행", script: "스크립트 실행", exception: "셀 예외",
+  worker_exit: "워커 종료", worker_transport: "워커 통신 오류", timeout: "시간 초과", process_exit: "프로세스 실패",
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
@@ -275,7 +282,8 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
     { name: "OpenAI Responses", proof: run.proof.responses,
       kinds: ["model_response", "response_retrieval"], caption: run.group === "fixture" ? "고정 응답 기록" : "저장 응답·사용량" },
     { name: "HTTPX · SSE", kinds: ["transport_attempt", "stream_receipt", "stream_end"], caption: "HTTP 시도·SSE 수신 검증" },
-    { name: "Python · psutil", kinds: ["worker_lifecycle", "resource_sample", "python_execution"], caption: "워커·자원·실행 구간" },
+    { name: "Python · psutil", kinds: [], caption: "실행·출력·워커 자원",
+      select: e => ["worker_lifecycle", "resource_sample", "python_execution"].includes(e.kind) || e.details.operation === "python_execution" },
     { name: "OpenAI Agents SDK", proof: run.proof.agents, kinds: [], caption: "플랫폼 수신 확인",
       select: (e: TraceEvent) => Boolean(run.proof.agents && e.primary && e.call) },
     { name: "NVIDIA NeMo Relay", proof: run.proof.relay, kinds: [], caption: "ATOF 구간 연결",
@@ -342,17 +350,86 @@ function ReasoningSummary({ event, sample, fixture, openResponse }: {
   </div>;
 }
 
-function Inspector({ run, selected, sample, open, showFeedback }: {
-  run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void;
+type Body = NonNullable<TraceEvent["body"]>;
+type IORecord = { event: TraceEvent; body: Body; label: string };
+
+function IOPanel({ part, title, pretty }: {
+  part: Body["parts"][keyof Body["parts"]]; title: string; pretty?: boolean;
+}) {
+  let display = part?.text ?? "";
+  if (pretty && display && !part?.omittedAt) {
+    try { display = JSON.stringify(JSON.parse(display), null, 2); } catch { /* Input can be plain text. */ }
+  }
+  return <section className="io-content" aria-label={title}>
+    <div className="io-panel-heading"><h3>{title}</h3>
+      {part && <span>{part.chars.toLocaleString("ko-KR")}자{part.omittedAt && (part.omittedAt === "start" ? " · 끝부분만 표시" : " · 앞부분만 표시")}</span>}
+    </div>
+    {display ? <pre tabIndex={0}>{display}</pre> :
+      <p className="io-empty">{part ? "기록된 출력 없음" : "본문 기록 없음"}</p>}
+  </section>;
+}
+
+function IODialog({ records, initial, close }: { records: IORecord[]; initial: IORecord; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [currentId, choose] = useState(initial.event.id);
+  const [stderr, setStderr] = useState((initial.body.parts.stderr?.chars ?? 0) > 0);
+  const [system, setSystem] = useState(false);
+  const current = records.find(record => record.event.id === currentId) ?? initial;
+  const { body, event } = current;
+  const parts = body.parts;
+  const source = { saved: "저장된 요청·응답", observed: "실행 시 수집", reconstructed: "저장 로그에서 복원" }[body.origin];
+  const python = Boolean(parts.code || parts.stdout || parts.stderr);
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, []);
+
+  return <dialog ref={dialog} className="io-dialog" aria-labelledby="io-heading" onClose={close}>
+    <header className="io-header">
+      <div><h2 id="io-heading">호출 입출력</h2><p className="subtext">{event.call ? event.call.replace(/^call-/, "호출 ") : "최종 재실행"}
+        {" · "}{source}{" · "}{body.source}</p></div>
+      <button type="button" className="io-close" aria-label="입출력 닫기" onClick={() => dialog.current?.close()}><X size={20}/></button>
+    </header>
+    {records.length > 1 && <nav className="io-choices" aria-label="호출 기록">
+      {records.map(record => <button type="button" key={record.event.id} aria-pressed={record.event.id === event.id} onClick={() => {
+        choose(record.event.id);
+        setStderr((record.body.parts.stderr?.chars ?? 0) > 0);
+        setSystem(false);
+      }}>{record.label}</button>)}
+    </nav>}
+    {python ? <div className="io-columns">
+      <IOPanel part={parts.code} title={event.details.execution_mode === "replay" ? "재실행 코드" : "실행 코드"}/>
+      <div className="io-output">
+        <nav className="io-choices" aria-label="Python 출력 종류">
+          <button type="button" aria-pressed={!stderr} onClick={() => setStderr(false)}>표준 출력</button>
+          <button type="button" aria-pressed={stderr} onClick={() => setStderr(true)}>오류 출력</button>
+        </nav>
+        <IOPanel part={stderr ? parts.stderr : parts.stdout} title={stderr ? "stderr" : "stdout"}/>
+      </div>
+    </div> : <div className="io-message">
+      {parts.system && <nav className="io-choices" aria-label="Luna 요청 내용">
+        <button type="button" aria-pressed={!system} onClick={() => setSystem(false)}>요청 입력</button>
+        <button type="button" aria-pressed={system} onClick={() => setSystem(true)}>시스템 지시</button>
+      </nav>}
+      <IOPanel part={parts.output ?? (system ? parts.system : parts.input)}
+        title={parts.output ? "Luna 응답 본문" : system ? "시스템 지시" : "Luna에 보낸 입력"} pretty={!system}/>
+    </div>}
+  </dialog>;
+}
+
+function Inspector({ run, selected, sample, open, showFeedback, fileOpen }: {
+  run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void; fileOpen: () => void;
 }) {
   const [copied, setCopied] = useState("");
+  const [showIO, setShowIO] = useState(false);
   const raw = selected ? JSON.stringify({
     kind: selected.recordedKind ?? selected.kind, event_id: selected.observationId ?? selected.id,
     call_id: selected.call, status: selected.recordedStatus, timestamp: selected.at,
     ...Object.fromEntries(Object.entries(selected.details).filter(([key]) => !key.startsWith("atof_"))),
   }, null, 2) : "";
+  const isPython = selected?.kind === "python_execution" || selected?.details.operation === "python_execution";
   const relevant = selected
-    ? [...new Set(["error_type", "http_status", "reason", "returncode", "schema_passed", "field", ...(inspectorFields[selected.kind] ?? [])])]
+    ? [...new Set(["error_type", "http_status", "reason", "returncode", "schema_passed", "field",
+        ...(inspectorFields[selected.kind] ?? []), ...(isPython ? pythonFields : [])])]
         .filter(key => key in selected.details).map(key => [key, selected.details[key]] as const)
     : [];
   const issue = run.issues.some(item => item.evidence === selected?.id);
@@ -360,6 +437,19 @@ function Inspector({ run, selected, sample, open, showFeedback }: {
     && selected.kind !== "model_response"
     ? run.events.filter(event => event.kind === "model_response" && event.call === selected.call) : [];
   const nearbyResponse = matches.length === 1 ? matches[0] : undefined;
+  const bodyId = selected?.bodyRef ?? selected?.id;
+  const followup = run.feedback.find(path => path.exactFailure && (path.origin === bodyId || path.origin === selected?.id));
+  const followupCall = run.events.find(event => event.id === followup?.attachment)?.call;
+  const records: IORecord[] = sample || !selected ? [] : run.events.flatMap(event => {
+    if (!event.body) return [];
+    const delivered = Boolean(followupCall && event.call === followupCall && event.kind === "request_input" && event.call !== selected.call);
+    if (event.id !== bodyId && !delivered && (!selected.call || selected.call !== event.call)) return [];
+    const label = delivered ? "오류를 전달한 Luna 요청" : event.kind === "request_input" ? "Luna 요청" :
+      event.kind === "model_response" ? "Luna 응답" : "Python 실행 · L" + event.line;
+    return [{ event, body: event.body, label }];
+  });
+  const currentBody = records.find(record => record.event.id === bodyId) ?? records[0];
+  const showBodyAction = isPython || selected?.kind === "request_input" || selected?.kind === "model_response";
   return <aside className="inspector pane" aria-label="선택한 로그" id="selected-log">
     <div className="pane-title"><h2>선택한 로그</h2><span className="subtext">원본 1행</span></div>
     <div className="inspector-content scroller">
@@ -373,10 +463,16 @@ function Inspector({ run, selected, sample, open, showFeedback }: {
         <dl className="facts">
           <div><dt>위치</dt><dd>{[selected.call, selected.stage && stageLabel(selected.stage)].filter(Boolean).join(" · ") || "실행 단위"}</dd></div>
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
+          {isPython && selected.durationMs !== null && <div><dt>실행 소요</dt><dd>{elapsed(selected.durationMs)}</dd></div>}
         </dl>
+        {(currentBody || sample && showBodyAction) && <button type="button" className="io-open" onClick={currentBody ? () => setShowIO(true) : fileOpen}>
+          <Braces size={16}/>{currentBody ? "호출 입출력 보기" : "비공개 입출력 기록 열기"}<ArrowUpRight size={14}/>
+        </button>}
         {relevant.length > 0 && <dl className="detail-facts">{relevant.map(([key, value]) =>
           <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{
-            typeof value === "boolean" ? (value ? "예" : "아니요") : value === null ? "—" : value.toLocaleString("ko-KR")
+            key === "elapsed_ms" && typeof value === "number" ? elapsed(value) :
+            typeof value === "boolean" ? (value ? "예" : "아니요") : value === null ? "—" :
+            key === "timeout_seconds" ? value + "초" : factLabels[String(value)] ?? value.toLocaleString("ko-KR")
           }</dd></div>)}</dl>}
         {selected.kind === "model_response" && <ReasoningSummary event={selected} sample={sample} fixture={run.group === "fixture"}/>}
         {nearbyResponse && <ReasoningSummary event={nearbyResponse} sample={sample} fixture={run.group === "fixture"}
@@ -392,6 +488,7 @@ function Inspector({ run, selected, sample, open, showFeedback }: {
           }}>{copied === selected.id ? "복사됨" : copied === "unavailable" ? "복사 권한 미확인" : "JSON 복사"}</button>
         </details>
         {showFeedback && <button className="plain-button inspector-next" onClick={showFeedback}>오류 전달 분석 열기<ArrowRight size={14}/></button>}
+        {showIO && currentBody && <IODialog records={records} initial={currentBody} close={() => setShowIO(false)}/>}
       </> : <p className="empty-note">호출을 펼쳐 로그를 선택하세요.</p>}
     </div>
   </aside>;
@@ -409,7 +506,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
   snapshot: Snapshot; fileOpen: () => void; reset?: () => void; fileName?: string;
 }) {
   const [runId, setRunId] = useState(readLocation().get("run") ?? snapshot.recommendedRun);
-  const run = snapshot.runs.find(item => item.id === runId) ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
+  const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
+    ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
   const logSections = useMemo(() => logGroups(run), [run]);
   const execution = executionIdentity(run);
@@ -425,7 +523,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
 
   function choose(nextRun: Run, id: string) {
     const url = new URL(window.location.href);
-    url.searchParams.set("run", nextRun.id);
+    url.searchParams.set("run", nextRun.publicId && fileName ? nextRun.publicId : nextRun.id);
     url.searchParams.set("event", id);
     window.history.replaceState(null, "", url);
     setRunId(nextRun.id);
@@ -503,7 +601,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
-        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={snapshot.scope === "sample"} open={open}
+        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={snapshot.scope === "sample"} open={open} fileOpen={fileOpen}
           showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
     </main>

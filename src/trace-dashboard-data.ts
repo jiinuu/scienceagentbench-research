@@ -2,6 +2,9 @@ import { z } from "zod";
 
 const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const nullable = z.string().nullable();
+const bodyPart = z.object({
+  text: z.string(), chars: z.number().int().nonnegative(), omittedAt: z.enum(["start", "end"]).nullable(),
+});
 const traceEvent = z.object({
   id: z.string(), line: z.number().int().positive(), source: z.string(), kind: z.string(),
   call: nullable, stage: nullable, recordedStatus: nullable, recordedKind: z.string().optional(),
@@ -10,6 +13,14 @@ const traceEvent = z.object({
   intervalStatus: z.enum(["pass", "fail", "observed", "pending"]).optional(),
   at: nullable, durationMs: z.number().nullable(), offsetMs: z.number().nullable(),
   details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
+  bodyRef: z.string().optional(),
+  body: z.object({
+    source: z.string(), origin: z.enum(["saved", "observed", "reconstructed"]),
+    parts: z.object({
+      code: bodyPart.optional(), stdout: bodyPart.optional(), stderr: bodyPart.optional(),
+      input: bodyPart.optional(), system: bodyPart.optional(), output: bodyPart.optional(),
+    }),
+  }).optional(),
   reasoningSummary: z.object({
     requestMode: nullable.optional(), count: z.number().int().nonnegative().nullable(),
     fragments: z.array(z.string()).optional(), publicExcerpts: z.array(z.string()).optional(),
@@ -18,6 +29,7 @@ const traceEvent = z.object({
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
+  publicId: z.string().optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
   outcome: z.enum(["passed", "recovered", "failed", "pending"]),
   condition: z.object({ harness: nullable, input_level: nullable, effort: nullable, reasoning_mode: nullable, model: nullable }),
@@ -84,6 +96,9 @@ export const sourceFields: Record<string, string> = {
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
   macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
   worker_id: "워커 ID", operation: "실행 종류",
+  execution_mode: "실행 방식", elapsed_ms: "실행 소요", timeout_seconds: "시간 제한",
+  timed_out: "시간 초과", code_chars: "코드 문자 수", process_returncode: "실제 프로세스 종료 코드",
+  failure_kind: "종료 원인", epoch: "워커 세대",
   artifact_status: "결과 파일 상태", before: "실행 전 파일 상태", after: "실행 후 파일 상태",
   verified_repairs: "검증된 복구 수", killed: "강제 종료",
   reason: "종료 사유", stdout_chars: "표준 출력 문자 수", stderr_chars: "오류 출력 문자 수",
