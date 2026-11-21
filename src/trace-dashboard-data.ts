@@ -10,6 +10,10 @@ const traceEvent = z.object({
   intervalStatus: z.enum(["pass", "fail", "observed", "pending"]).optional(),
   at: nullable, durationMs: z.number().nullable(), offsetMs: z.number().nullable(),
   details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
+  reasoningSummary: z.object({
+    requestMode: nullable.optional(), count: z.number().int().nonnegative().nullable(),
+    fragments: z.array(z.string()).optional(),
+  }).optional(),
 });
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
 const traceRun = z.object({
@@ -168,6 +172,11 @@ export function logLabel(event: TraceEvent) {
     return eventLabel(event) + (event.recordedStatus === "started" ? " 시작" : " 결과");
   }
   return eventLabel(event);
+}
+
+export function reasoningSummaryCount(event: TraceEvent) {
+  const recorded = event.details.summary_fragments;
+  return event.reasoningSummary?.count ?? (typeof recorded === "number" ? recorded : null);
 }
 
 export function problemLabel(run: Run, event: TraceEvent) {

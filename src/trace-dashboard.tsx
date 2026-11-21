@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import {
   checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventOutcome, executionGroups,
-  executionIdentity, firstEvent, harnessLabel, issueLabels, issuesFor, logGroups, logLabel, problemLabel,
+  executionIdentity, firstEvent, harnessLabel, issueLabels, issuesFor, logGroups, logLabel, problemLabel, reasoningSummaryCount,
   relatedRuns, safeLink, snapshotSchema, sourceFields, stageLabel, statusLabels,
   type Run, type Snapshot, type TraceEvent,
 } from "./trace-dashboard-data";
@@ -141,11 +141,14 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
             {isOpen && rows.map(event => {
               const selectedRow = event.id === currentSelected;
               const problem = issues.has(event.id);
+              const summaryCount = event.kind === "model_response" ? reasoningSummaryCount(event) : null;
               return <button key={event.id} className={"timeline-row atomic-row" + (selectedRow ? " selected" : "")}
                 aria-pressed={selectedRow} onClick={() => open(event.id)} ref={selectedRow ? active : undefined}>
                 <span className="timeline-meta">
                   <span className={"event-icon ink-" + (problem ? "fail" : eventGroup(event))}>{problem ? <CircleAlert size={15}/> : listIcon(event)}</span>
-                  <span className="timeline-label"><strong>{logLabel(event)}</strong><small className="mono">L{event.line}</small></span>
+                  <span className="timeline-label"><strong>{logLabel(event)}</strong><small className="mono">L{event.line}</small>
+                    {summaryCount !== null && summaryCount > 0 && <small className="summary-badge">요약 {summaryCount}개</small>}
+                  </span>
                 </span>
                 <span className={problem ? "log-status log-status-problem" : "log-status"}>{problem ? "문제" : eventOutcome(event)}</span>
                 <span className="event-duration mono">{event.offsetMs === null ? "—" : "+" + elapsed(event.offsetMs)}</span>
@@ -287,8 +290,38 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
   </div>;
 }
 
-function Inspector({ run, selected, showFeedback }: {
-  run: Run; selected: TraceEvent | undefined; showFeedback?: () => void;
+function ReasoningSummary({ event, sample }: { event: TraceEvent; sample: boolean }) {
+  const count = reasoningSummaryCount(event);
+  const fragments = sample ? undefined : event.reasoningSummary?.fragments;
+  const mode = event.reasoningSummary?.requestMode;
+  const tokens = event.details.reasoning_tokens;
+  const metadata = [mode && "요청 " + mode, typeof tokens === "number" && "추론 토큰 " + tokens.toLocaleString("ko-KR")].filter(Boolean);
+  const label = count === null ? "기록 미확인" : count === 0 ? "요약 없음" : count + "개";
+  const heading = <><span>공식 추론 요약</span><span className="summary-badge">{label}</span></>;
+
+  if (fragments?.length) {
+    return <details className="response-summary">
+      <summary>{heading}<ChevronDown size={14}/></summary>
+      {metadata.length > 0 && <small>{metadata.join(" · ")}</small>}
+      <div className="summary-text">{fragments.map((fragment, index) => <p key={index}>{fragment}</p>)}</div>
+    </details>;
+  }
+
+  let message = "이 응답 로그에서 요약 수신 여부를 확인할 수 없습니다.";
+  if (count === 0) {
+    message = mode === null ? "이 호출에서 요약 옵션을 지정하지 않았습니다." : "이 응답에 반환된 요약 텍스트가 없습니다.";
+  } else if (count !== null) {
+    message = sample ? "공개 기록에는 요약 조각 수가 표시됩니다." : "요약은 수신됐으며 본문은 이 스냅샷에 없습니다.";
+  }
+  return <div className="response-summary">
+    <h4>{heading}</h4>
+    <p>{message}</p>
+    {metadata.length > 0 && <small>{metadata.join(" · ")}</small>}
+  </div>;
+}
+
+function Inspector({ run, selected, sample, open, showFeedback }: {
+  run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void;
 }) {
   const [copied, setCopied] = useState("");
   const raw = selected ? JSON.stringify({
@@ -299,6 +332,9 @@ function Inspector({ run, selected, showFeedback }: {
   const relevant = selected ? Object.entries(selected.details).filter(([key]) =>
     ["error_type", "http_status", "reason", "returncode", "schema_passed", "field"].includes(key)) : [];
   const issue = run.issues.some(item => item.evidence === selected?.id);
+  const nearbyResponse = selected?.call && (issue || ["request_input", "model_call"].includes(selected.kind))
+    && selected.kind !== "model_response"
+    ? run.events.find(event => event.kind === "model_response" && event.call === selected.call) : undefined;
   return <aside className="inspector pane" aria-label="선택한 로그" id="selected-log">
     <div className="pane-title"><h2>선택한 로그</h2><span className="subtext">원본 1행</span></div>
     <div className="inspector-content scroller">
@@ -315,6 +351,10 @@ function Inspector({ run, selected, showFeedback }: {
         </dl>
         {relevant.length > 0 && <dl className="detail-facts">{relevant.map(([key, value]) =>
           <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{value === null ? "—" : String(value)}</dd></div>)}</dl>}
+        {selected.kind === "model_response" && <ReasoningSummary event={selected} sample={sample}/>}
+        {nearbyResponse && <button className="evidence-link" onClick={() => open(nearbyResponse.id)}>
+          같은 호출의 Luna 응답<ArrowUpRight size={14}/>
+        </button>}
         <details className="raw" key={selected.id}>
           <summary><Braces size={15}/>이 행의 기록 필드<ChevronDown size={14}/></summary>
           <pre tabIndex={0}>{raw}</pre>
@@ -435,7 +475,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
-        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected}
+        <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={snapshot.scope === "sample"} open={open}
           showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
     </main>

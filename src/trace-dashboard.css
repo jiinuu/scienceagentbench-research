@@ -225,6 +225,16 @@ button.call-row:hover { background: #eef3ed; }
 .detail-facts { margin-bottom: 12px; }
 .detail-facts > div { display: grid; grid-template-columns: minmax(80px, auto) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .detail-facts dd { margin: 0; text-align: right; }
+.summary-badge, .timeline-label .summary-badge { color: var(--model); background: #e9eef7; border-radius: 4px; font-size: 10px; padding: 2px 5px; white-space: nowrap; }
+.response-summary { padding: 9px 10px; margin-top: 12px; border: 1px solid var(--line-strong); border-radius: 5px; }
+.response-summary :is(h4, summary) { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 720; }
+.response-summary summary { cursor: pointer; list-style: none; }
+.response-summary summary::-webkit-details-marker { display: none; }
+.response-summary summary svg { margin-left: auto; }
+.response-summary[open] summary svg { transform: rotate(180deg); }
+.response-summary > :is(p, small) { display: block; color: var(--secondary); font-size: 11px; margin-top: 5px; }
+.summary-text { margin-top: 8px; max-height: 260px; overflow: auto; color: var(--ink); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.summary-text p + p { border-top: 1px solid var(--line); margin-top: 7px; padding-top: 7px; }
 .evidence-link { min-height: 29px; display: inline-flex; align-items: center; text-align: left; gap: 5px; border: 0; padding: 0 4px; background: transparent; color: var(--brand-strong); border-radius: 3px; font-size: 12px; cursor: pointer; }
 .evidence-link > span { overflow-wrap: anywhere; }
 .evidence-link .mono { color: var(--secondary); white-space: nowrap; font-size: 10px; }
