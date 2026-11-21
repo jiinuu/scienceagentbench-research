@@ -11,6 +11,7 @@ import {
   relatedRuns, safeLink, snapshotSchema, sourceFields, stageLabel, statusLabels,
   type Run, type Snapshot, type TraceEvent,
 } from "./trace-dashboard-data";
+import { RecoveryFlow } from "./trace-recovery";
 import "./trace-dashboard.css";
 
 const PLAN = "https://scienceagentbench-research.vercel.app/trace-connections/";
@@ -518,13 +519,16 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
   const [expanded, setExpanded] = useState<string | null>(() =>
     logSections.find(section => section.events.some(event => event.id === selected?.id))?.id ?? null);
   const [problemsOnly, setProblemsOnly] = useState(false);
-  const [view, setView] = useState<"logs" | "sources" | "analysis">("logs");
+  const [view, setView] = useState<"logs" | "sources" | "analysis" | "recovery">(
+    () => readLocation().get("view") === "recovery" && run.recoveryCase ? "recovery" : "logs"
+  );
   const [method, setMethod] = useState<Method>("AgentRx");
 
   function choose(nextRun: Run, id: string) {
     const url = new URL(window.location.href);
     url.searchParams.set("run", nextRun.publicId && fileName ? nextRun.publicId : nextRun.id);
     url.searchParams.set("event", id);
+    url.searchParams.delete("view");
     window.history.replaceState(null, "", url);
     setRunId(nextRun.id);
     setEventId(id);
@@ -539,6 +543,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
     setView("logs");
   };
   const failure = run.events.find(event => event.id === run.firstFailure);
+  function openRecovery() {
+    if (!run.recoveryCase) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("run", run.publicId && fileName ? run.publicId : run.id);
+    url.searchParams.set("event", selected?.id ?? run.recoveryCase.failure);
+    url.searchParams.set("view", "recovery");
+    window.history.replaceState(null, "", url);
+    setView("recovery");
+  }
   const feedback = run.feedback.find(path => path.origin === selected?.id || path.attachment === selected?.id);
   const dataGroup = snapshot.groups.find(item => item.id === run.group);
   const fileDate = new Date(snapshot.createdAt);
@@ -547,11 +560,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
   return <div className="dashboard">
     <header className="top-nav">
       <a href={PLAN} className="brand"><span><Activity size={19}/></span>ClinTox 연구실</a>
-      <span className="top-divider"/><span className="active-section">실행 트레이스</span>
+      <span className="top-divider"/><span className="active-section">{view === "recovery" ? "복구 사례" : "실행 트레이스"}</span>
       <div className="top-right"><a className="nav-link" href={PLAN}><ArrowLeft size={15}/>트레이스 연결도</a>
         <button className="file-button" onClick={fileOpen}><ArrowDownToLine size={16}/>기록 열기</button></div>
     </header>
     <main className="shell">
+      {view === "recovery" && run.recoveryCase
+        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={snapshot.scope === "workspace"} open={open}
+            close={() => open(selected?.id ?? firstEvent(run))}/>
+        : <>
       <div className="heading">
         <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
         <div className="snapshot">
@@ -588,6 +605,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
               <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
+              {run.recoveryCase && <button type="button" onClick={openRecovery}><Workflow size={16}/>복구 흐름</button>}
               <button aria-pressed={view === "sources"} onClick={() => setView("sources")}><Database size={15}/>수집 도구</button>
               <button aria-pressed={view === "analysis"} onClick={() => setView("analysis")}><GitCompareArrows size={16}/>논문 분석</button>
             </nav>
@@ -604,6 +622,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
         <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={snapshot.scope === "sample"} open={open} fileOpen={fileOpen}
           showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
+        </>}
     </main>
   </div>;
 }

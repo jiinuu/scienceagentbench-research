@@ -27,9 +27,17 @@ const traceEvent = z.object({
   }).optional(),
 });
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
+const recoveryCase = z.object({
+  request: z.string(), failure: z.string(), feedback: z.string(), attachment: z.string(),
+  repair: z.string(), filtered: z.string(), submission: z.string(),
+  goalExcerpt: z.string(), failureExcerpt: z.string(), diagnosticExcerpt: z.string(),
+  repairExcerpt: z.string(), stdoutExcerpt: z.string(), diagnosticChars: z.number().int().nonnegative(),
+  replayedCells: z.number().int().positive(),
+});
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
   publicId: z.string().optional(),
+  recoveryCase: recoveryCase.optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
   outcome: z.enum(["passed", "recovered", "failed", "pending"]),
   condition: z.object({ harness: nullable, input_level: nullable, effort: nullable, reasoning_mode: nullable, model: nullable }),
