@@ -338,6 +338,7 @@ function App() {
           <a href="/clintox-recovery.html" className="all-scenes" aria-label="ClinTox 복구 비교">복구 비교</a>
           <a href="/science-harness-relations.html" className="all-scenes"><Network size={16} aria-hidden="true" />하네스 관계도</a>
           <a href="/trace-connections/" className="all-scenes">트레이스 연결도</a>
+          <a href="/trace-dashboard.html?view=recovery" className="all-scenes">실제 복구 사례</a>
         </nav>
       </div>
     </header>

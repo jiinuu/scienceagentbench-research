@@ -38,10 +38,10 @@ function RecoveryStep({ event, style, icon, title, status, open, children }: {
   </li>;
 }
 
-export function RecoveryFlow({ run, evidence, local, close, open }: {
-  run: Run; evidence: RecoveryCase; local: boolean; close: () => void; open: (id: string) => void;
+export function RecoveryFlow({ run, evidence, local, initialFull, close, open }: {
+  run: Run; evidence: RecoveryCase; local: boolean; initialFull: boolean; close: () => void; open: (id: string) => void;
 }) {
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(initialFull);
   const { request, failure, feedback, repair, attachment, filtered, submission } = evidence;
   const byId = new Map(run.events.map(event => [event.id, event]));
   const initial = byId.get(request), failed = byId.get(failure), next = byId.get(feedback), replay = byId.get(repair);

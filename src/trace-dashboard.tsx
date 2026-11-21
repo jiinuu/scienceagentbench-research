@@ -506,14 +506,21 @@ const readLocation = () => new URLSearchParams(window.location.search);
 function Workbench({ snapshot, fileOpen, reset, fileName }: {
   snapshot: Snapshot; fileOpen: () => void; reset?: () => void; fileName?: string;
 }) {
-  const [runId, setRunId] = useState(readLocation().get("run") ?? snapshot.recommendedRun);
+  const featuredRecovery = snapshot.runs.find(item => item.recoveryCase);
+  const [runId, setRunId] = useState(() => {
+    const route = readLocation();
+    return route.get("run") ?? (route.get("view") === "recovery" ? featuredRecovery?.id : undefined) ?? snapshot.recommendedRun;
+  });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
   const logSections = useMemo(() => logGroups(run), [run]);
   const execution = executionIdentity(run);
   const attempts = executions.find(group => group.id === execution.id)?.attempts ?? [run];
-  const [eventId, setEventId] = useState(readLocation().get("event") ?? firstEvent(run));
+  const [eventId, setEventId] = useState(() => {
+    const route = readLocation();
+    return route.get("event") ?? (route.get("view") === "recovery" ? run.recoveryCase?.request : undefined) ?? firstEvent(run);
+  });
   const selected = run.events.find(event => event.id === eventId) ?? run.events.find(event => event.id === firstEvent(run));
   const [group, setGroup] = useState(snapshot.scope === "sample" ? "all" : run.group);
   const [expanded, setExpanded] = useState<string | null>(() =>
@@ -543,11 +550,10 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
     setView("logs");
   };
   const failure = run.events.find(event => event.id === run.firstFailure);
-  function openRecovery() {
-    if (!run.recoveryCase) return;
+  function openRecovery(target: Run) {
+    if (!target.recoveryCase) return;
+    open(target.id === run.id ? selected?.id ?? target.recoveryCase.request : target.recoveryCase.request, target);
     const url = new URL(window.location.href);
-    url.searchParams.set("run", run.publicId && fileName ? run.publicId : run.id);
-    url.searchParams.set("event", selected?.id ?? run.recoveryCase.failure);
     url.searchParams.set("view", "recovery");
     window.history.replaceState(null, "", url);
     setView("recovery");
@@ -562,11 +568,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
       <a href={PLAN} className="brand"><span><Activity size={19}/></span>ClinTox 연구실</a>
       <span className="top-divider"/><span className="active-section">{view === "recovery" ? "복구 사례" : "실행 트레이스"}</span>
       <div className="top-right"><a className="nav-link" href={PLAN}><ArrowLeft size={15}/>트레이스 연결도</a>
-        <button className="file-button" onClick={fileOpen}><ArrowDownToLine size={16}/>기록 열기</button></div>
+        {view !== "recovery" && featuredRecovery && <button type="button" className="nav-link nav-button"
+          onClick={() => openRecovery(run.recoveryCase ? run : featuredRecovery)}><Workflow size={15}/>실제 복구 사례</button>}
+        <button className="file-button" onClick={fileOpen}><ArrowDownToLine size={16}/>
+          {view === "recovery" && snapshot.scope === "sample" ? "전체 기록 파일 열기" : "기록 열기"}
+        </button></div>
     </header>
     <main className="shell">
       {view === "recovery" && run.recoveryCase
-        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={snapshot.scope === "workspace"} open={open}
+        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={snapshot.scope === "workspace"} initialFull={Boolean(fileName)} open={open}
             close={() => open(selected?.id ?? firstEvent(run))}/>
         : <>
       <div className="heading">
@@ -605,7 +615,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
               <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
-              {run.recoveryCase && <button type="button" onClick={openRecovery}><Workflow size={16}/>복구 흐름</button>}
+              {run.recoveryCase && <button type="button" onClick={() => openRecovery(run)}><Workflow size={16}/>복구 흐름</button>}
               <button aria-pressed={view === "sources"} onClick={() => setView("sources")}><Database size={15}/>수집 도구</button>
               <button aria-pressed={view === "analysis"} onClick={() => setView("analysis")}><GitCompareArrows size={16}/>논문 분석</button>
             </nav>

@@ -55,6 +55,7 @@ svg { flex: none; vertical-align: middle; }
 .top-right { display: flex; align-items: center; gap: 18px; margin-left: auto; }
 .nav-link { min-height: 36px; color: var(--secondary); font-size: 13px; }
 .nav-link:hover { color: var(--brand); }
+.nav-button { background: transparent; border: 0; padding: 0; }
 .file-button {
   justify-content: center;
   min-height: 36px;
