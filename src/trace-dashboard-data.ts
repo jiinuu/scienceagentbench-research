@@ -18,9 +18,12 @@ const traceEvent = z.object({
     source: z.string(), origin: z.enum(["saved", "observed", "reconstructed"]),
     parts: z.object({
       code: bodyPart.optional(), stdout: bodyPart.optional(), stderr: bodyPart.optional(),
-      input: bodyPart.optional(), system: bodyPart.optional(), output: bodyPart.optional(),
+      input: bodyPart.optional(), system: bodyPart.optional(), output: bodyPart.optional(), instructions: bodyPart.optional(),
     }),
   }).optional(),
+  wireRequests: z.array(z.object({
+    payload: z.string(), status: z.string(), httpStatus: z.number().nullable(),
+  })).optional(),
   reasoningSummary: z.object({
     requestMode: nullable.optional(), count: z.number().int().nonnegative().nullable(),
     fragments: z.array(z.string()).optional(), publicExcerpts: z.array(z.string()).optional(),
