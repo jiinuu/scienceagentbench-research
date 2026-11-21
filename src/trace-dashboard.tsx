@@ -22,6 +22,17 @@ const methods = [
   { id: "TraceProbe", label: "경로 비교", href: "https://arxiv.org/abs/2607.06184" },
   { id: "Signals", label: "반복 오류", href: "https://arxiv.org/abs/2611.04507" },
 ] as const;
+const inspectorFields: Record<string, string[]> = {
+  request_input: ["store", "max_output_tokens", "requested_summary", "streaming"],
+  model_response: ["output_types", "service_tier", "incomplete_reason", "input_tokens", "output_tokens", "cached_input_tokens", "returned_tool_count"],
+  stream_end: ["received", "first_sequence", "sequence_gaps", "duplicate_receipts", "out_of_order"],
+  response_retrieval: ["store", "summary_fragments"],
+  worker_lifecycle: ["killed"],
+  artifact_check: ["artifact_status"],
+  artifact_lineage: ["before", "after"],
+  termination: ["verified_repairs"],
+  collector_health: ["failed_writes"],
+};
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
 
@@ -147,7 +158,9 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
                 <span className="timeline-meta">
                   <span className={"event-icon ink-" + (problem ? "fail" : eventGroup(event))}>{problem ? <CircleAlert size={15}/> : listIcon(event)}</span>
                   <span className="timeline-label"><strong>{logLabel(event)}</strong><small className="mono">L{event.line}</small>
-                    {summaryCount !== null && summaryCount > 0 && <small className="summary-badge">요약 {summaryCount}개</small>}
+                    {summaryCount !== null && summaryCount > 0 && <small className="summary-badge">
+                      {event.reasoningSummary?.publicExcerpts?.length ? "요약 보기" : "요약 " + summaryCount + "개"}
+                    </small>}
                   </span>
                 </span>
                 <span className={problem ? "log-status log-status-problem" : "log-status"}>{problem ? "문제" : eventOutcome(event)}</span>
@@ -261,7 +274,7 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
   }> = [
     { name: "OpenAI Responses", proof: run.proof.responses,
       kinds: ["model_response", "response_retrieval"], caption: run.group === "fixture" ? "고정 응답 기록" : "저장 응답·사용량" },
-    { name: "HTTPX · SSE", kinds: ["transport_attempt", "stream_receipt"], caption: "HTTP 시도·수신 이벤트" },
+    { name: "HTTPX · SSE", kinds: ["transport_attempt", "stream_receipt", "stream_end"], caption: "HTTP 시도·SSE 수신 검증" },
     { name: "Python · psutil", kinds: ["worker_lifecycle", "resource_sample", "python_execution"], caption: "워커·자원·실행 구간" },
     { name: "OpenAI Agents SDK", proof: run.proof.agents, kinds: [], caption: "플랫폼 수신 확인",
       select: (e: TraceEvent) => Boolean(run.proof.agents && e.primary && e.call) },
@@ -290,20 +303,28 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
   </div>;
 }
 
-function ReasoningSummary({ event, sample }: { event: TraceEvent; sample: boolean }) {
+function ReasoningSummary({ event, sample, fixture, openResponse }: {
+  event: TraceEvent; sample: boolean; fixture: boolean; openResponse?: () => void;
+}) {
   const count = reasoningSummaryCount(event);
-  const fragments = sample ? undefined : event.reasoningSummary?.fragments;
+  const fragments = sample ? event.reasoningSummary?.publicExcerpts : event.reasoningSummary?.fragments;
   const mode = event.reasoningSummary?.requestMode;
   const tokens = event.details.reasoning_tokens;
   const metadata = [mode && "요청 " + mode, typeof tokens === "number" && "추론 토큰 " + tokens.toLocaleString("ko-KR")].filter(Boolean);
-  const label = count === null ? "기록 미확인" : count === 0 ? "요약 없음" : count + "개";
-  const heading = <><span>공식 추론 요약</span><span className="summary-badge">{label}</span></>;
+  const label = sample && fragments?.length ? (fixture ? "고정 응답 예시" : "공개 발췌") :
+    count === null ? "기록 미확인" : count === 0 ? "요약 없음" : count + "개";
+  const heading = <><span>{openResponse ? "같은 호출의 공식 추론 요약" : "공식 추론 요약"}</span>
+    <span className="summary-badge">{label}</span></>;
+  const origin = openResponse && <button className="evidence-link summary-origin" onClick={openResponse}>
+    Luna 응답 · L{event.line}<ArrowUpRight size={13}/>
+  </button>;
 
   if (fragments?.length) {
     return <details className="response-summary">
       <summary>{heading}<ChevronDown size={14}/></summary>
       {metadata.length > 0 && <small>{metadata.join(" · ")}</small>}
       <div className="summary-text">{fragments.map((fragment, index) => <p key={index}>{fragment}</p>)}</div>
+      {origin}
     </details>;
   }
 
@@ -311,12 +332,13 @@ function ReasoningSummary({ event, sample }: { event: TraceEvent; sample: boolea
   if (count === 0) {
     message = mode === null ? "이 호출에서 요약 옵션을 지정하지 않았습니다." : "이 응답에 반환된 요약 텍스트가 없습니다.";
   } else if (count !== null) {
-    message = sample ? "공개 기록에는 요약 조각 수가 표시됩니다." : "요약은 수신됐으며 본문은 이 스냅샷에 없습니다.";
+    message = sample ? "요약이 수신됐으며 공개된 발췌는 없습니다." : "요약은 수신됐으며 본문은 이 스냅샷에 없습니다.";
   }
   return <div className="response-summary">
     <h4>{heading}</h4>
     <p>{message}</p>
     {metadata.length > 0 && <small>{metadata.join(" · ")}</small>}
+    {origin}
   </div>;
 }
 
@@ -329,12 +351,15 @@ function Inspector({ run, selected, sample, open, showFeedback }: {
     call_id: selected.call, status: selected.recordedStatus, timestamp: selected.at,
     ...Object.fromEntries(Object.entries(selected.details).filter(([key]) => !key.startsWith("atof_"))),
   }, null, 2) : "";
-  const relevant = selected ? Object.entries(selected.details).filter(([key]) =>
-    ["error_type", "http_status", "reason", "returncode", "schema_passed", "field"].includes(key)) : [];
+  const relevant = selected
+    ? [...new Set(["error_type", "http_status", "reason", "returncode", "schema_passed", "field", ...(inspectorFields[selected.kind] ?? [])])]
+        .filter(key => key in selected.details).map(key => [key, selected.details[key]] as const)
+    : [];
   const issue = run.issues.some(item => item.evidence === selected?.id);
-  const nearbyResponse = selected?.call && (issue || ["request_input", "model_call"].includes(selected.kind))
+  const matches = selected?.call && (issue || ["request_input", "model_call"].includes(selected.kind))
     && selected.kind !== "model_response"
-    ? run.events.find(event => event.kind === "model_response" && event.call === selected.call) : undefined;
+    ? run.events.filter(event => event.kind === "model_response" && event.call === selected.call) : [];
+  const nearbyResponse = matches.length === 1 ? matches[0] : undefined;
   return <aside className="inspector pane" aria-label="선택한 로그" id="selected-log">
     <div className="pane-title"><h2>선택한 로그</h2><span className="subtext">원본 1행</span></div>
     <div className="inspector-content scroller">
@@ -350,11 +375,14 @@ function Inspector({ run, selected, sample, open, showFeedback }: {
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
         </dl>
         {relevant.length > 0 && <dl className="detail-facts">{relevant.map(([key, value]) =>
-          <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{value === null ? "—" : String(value)}</dd></div>)}</dl>}
-        {selected.kind === "model_response" && <ReasoningSummary event={selected} sample={sample}/>}
-        {nearbyResponse && <button className="evidence-link" onClick={() => open(nearbyResponse.id)}>
-          같은 호출의 Luna 응답<ArrowUpRight size={14}/>
-        </button>}
+          <div key={key}><dt>{sourceFields[key] ?? key}</dt><dd>{
+            typeof value === "boolean" ? (value ? "예" : "아니요") : value === null ? "—" : value.toLocaleString("ko-KR")
+          }</dd></div>)}</dl>}
+        {selected.kind === "model_response" && <ReasoningSummary event={selected} sample={sample} fixture={run.group === "fixture"}/>}
+        {nearbyResponse && <ReasoningSummary event={nearbyResponse} sample={sample} fixture={run.group === "fixture"}
+          openResponse={() => open(nearbyResponse.id)}/>}
+        {issue && selected.call && selected.kind !== "model_response" && !nearbyResponse &&
+          <p className="summary-empty">{matches.length > 1 ? "같은 호출에 응답 기록이 여러 개 있습니다." : "같은 호출에 연결된 Luna 응답이 없습니다."}</p>}
         <details className="raw" key={selected.id}>
           <summary><Braces size={15}/>이 행의 기록 필드<ChevronDown size={14}/></summary>
           <pre tabIndex={0}>{raw}</pre>
@@ -429,7 +457,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
       <div className="heading">
         <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
         <div className="snapshot">
-          <span title={fileName}><Dot status="passed"/>{fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 검증 기록"}</span>
+          <span title={fileName}><Dot status="passed"/>{fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 기록"}</span>
           <small>{executions.length}개 실행{date && " · 스냅샷 " + date}</small>
           {reset && <button className="reset-button" onClick={reset}>기본 기록</button>}
         </div>

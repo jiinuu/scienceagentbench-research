@@ -12,7 +12,7 @@ const traceEvent = z.object({
   details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
   reasoningSummary: z.object({
     requestMode: nullable.optional(), count: z.number().int().nonnegative().nullable(),
-    fragments: z.array(z.string()).optional(),
+    fragments: z.array(z.string()).optional(), publicExcerpts: z.array(z.string()).optional(),
   }).optional(),
 });
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
@@ -75,11 +75,17 @@ export const sourceFields: Record<string, string> = {
   output_tokens: "출력 토큰", reasoning_tokens: "추론 토큰", cached_input_tokens: "캐시 적중 토큰",
   summary_fragments: "추론 요약 조각", request_id: "서버 요청 ID", response_id: "응답 ID",
   client_request_id: "클라이언트 요청 ID", http_status: "HTTP 상태", error_type: "오류 유형",
+  max_output_tokens: "최대 출력 토큰", requested_summary: "요약 요청", streaming: "SSE 사용",
+  output_types: "응답 항목 유형", returned_tool_count: "응답에 명시된 도구 수", service_tier: "API 서비스 등급",
+  incomplete_reason: "미완료 사유", total_tokens: "전체 토큰",
+  first_sequence: "첫 수신 순번", sequence_gaps: "누락 순번 수", duplicate_receipts: "중복 수신 수", out_of_order: "순서 역전",
   cpu_seconds: "누적 CPU 초", rss_bytes: "메모리 RSS 바이트", read_bytes: "읽기 바이트", write_bytes: "쓰기 바이트",
   input_index: "후속 입력 순번", field: "후속 입력 필드", schema_passed: "공개 형식 통과",
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
   macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
   worker_id: "워커 ID", operation: "실행 종류",
+  artifact_status: "결과 파일 상태", before: "실행 전 파일 상태", after: "실행 후 파일 상태",
+  verified_repairs: "검증된 복구 수", killed: "강제 종료",
   reason: "종료 사유", stdout_chars: "표준 출력 문자 수", stderr_chars: "오류 출력 문자 수",
   atof_scope: "Relay 구간 확인", atof_line: "Relay ATOF 원본 행", atof_id: "Relay 구간 ID",
   atof_parent: "Relay 상위 ID",
