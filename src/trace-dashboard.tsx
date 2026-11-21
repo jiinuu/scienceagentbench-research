@@ -29,6 +29,7 @@ const inspectorFields: Record<string, string[]> = {
   model_response: ["output_types", "service_tier", "incomplete_reason", "input_tokens", "output_tokens", "cached_input_tokens", "returned_tool_count"],
   stream_end: ["received", "first_sequence", "sequence_gaps", "duplicate_receipts", "out_of_order"],
   response_retrieval: ["store", "summary_fragments"],
+  evaluation: ["average_precision", "roc_auc"],
   worker_lifecycle: ["killed"],
   resource_sample: ["cpu_seconds", "rss_bytes", "read_bytes", "write_bytes"],
   artifact_check: ["artifact_status"],
@@ -573,7 +574,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
 
   return <div className="dashboard">
     <header className="top-nav">
-      <a href={PLAN} className="brand"><span><Activity size={19}/></span>ClinTox 연구실</a>
+      <a href={PLAN} className="brand"><span><Activity size={19}/></span>{run.task ? "과학 에이전트 연구실" : "ClinTox 연구실"}</a>
       <span className="top-divider"/><span className="active-section">
         {view === "recovery" ? "복구 사례" : view === "requests" ? "요청 전문" : "실행 트레이스"}
       </span>
@@ -613,7 +614,12 @@ function Workbench({ snapshot, fileOpen, reset, fileName }: {
           <div className="run-title">
             <div><div className="run-heading"><h2>{harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
               <p className="run-caption"><span className="mono">{execution.name}</span>{conditionLabel(run) && <span>{conditionLabel(run)}</span>}
-                {dataGroup && <span>{dataGroup.label}</span>}</p></div>
+                {run.task ? <span>{run.task}</span> : dataGroup && <span>{dataGroup.label}</span>}</p>
+              {run.task && <p className="run-caption">
+                <span>{run.valid ? "유효 제출" : "유효 제출 미확인"}</span>
+                {run.metrics && <><span>불량 AP <strong>{run.metrics.averagePrecision.toFixed(3)}</strong></span>
+                  <span>ROC-AUC <strong>{run.metrics.rocAuc.toFixed(3)}</strong></span></>}
+              </p>}</div>
             <div className="run-facts"><strong className="mono">{elapsed(run.elapsedMs)}</strong><span>{run.calls}회 호출 · 로그 {run.events.length}행</span>
               {attempts.length > 1 && <select aria-label="실행 시도" value={run.id} onChange={event => {
                 const next = attempts.find(attempt => attempt.id === event.target.value);

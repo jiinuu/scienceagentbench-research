@@ -59,6 +59,8 @@ const traceRun = z.object({
   }),
   issues: z.array(z.object({ code: z.string(), evidence: z.string() })),
   firstFailure: nullable, submission: nullable, valid: z.boolean().nullable(), f1: z.number().nullable(),
+  task: z.string().optional(),
+  metrics: z.object({ averagePrecision: z.number().min(0).max(1), rocAuc: z.number().min(0).max(1) }).nullable().optional(),
 });
 export const snapshotSchema = z.object({
   version: z.literal(1), scope: z.enum(["sample", "workspace"]),
@@ -105,7 +107,8 @@ export const sourceFields: Record<string, string> = {
   cpu_seconds: "누적 CPU 초", rss_bytes: "메모리 RSS 바이트", read_bytes: "읽기 바이트", write_bytes: "쓰기 바이트",
   input_index: "후속 입력 순번", field: "후속 입력 필드", schema_passed: "공개 형식 통과",
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
-  macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
+  macro_f1: "Macro-F1", average_precision: "불량 AP", roc_auc: "ROC-AUC",
+  store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
   worker_id: "워커 ID", operation: "실행 종류",
   execution_mode: "실행 방식", elapsed_ms: "실행 소요", timeout_seconds: "시간 제한",
   timed_out: "시간 초과", code_chars: "코드 문자 수", process_returncode: "실제 프로세스 종료 코드",
@@ -138,6 +141,7 @@ export function harnessLabel(run: Run) {
   const name = run.condition.harness;
   if (run.group === "queue" || run.name.endsWith("-queue")) return "스케줄러 검증";
   if (run.group === "transport") return "Luna API 전송 검증";
+  if (name === "reference") return "로지스틱 회귀 참조";
   return name === "datawise" ? "DatawiseAgent" : name === "baseline" ? "Baseline" : name === "luna-probe" ? "Luna API" : name ?? "실행 기록";
 }
 
@@ -212,6 +216,7 @@ export function reasoningSummaryCount(event: TraceEvent) {
 }
 
 export function problemLabel(run: Run, event: TraceEvent) {
+  if (run.group === "kamp" && event.details.http_status === 401) return "OpenAI 인증 실패 · HTTP 401";
   const issue = run.issues.find(item => item.evidence === event.id);
   if (typeof event.details.http_status === "number" && event.details.http_status >= 400) {
     return "HTTP " + event.details.http_status + " 응답";
