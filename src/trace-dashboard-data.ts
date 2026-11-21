@@ -312,9 +312,11 @@ export function comparePaths(run: Run, peer: Run) {
 
 export function relatedRuns(all: Run[], run: Run) {
   const { input_level, effort, reasoning_mode, model } = run.condition;
-  if (!input_level || !effort || !reasoning_mode || !model) return [];
+  const fixedKampTask = run.group === "kamp" && run.task;
+  if ((!input_level && !fixedKampTask) || !effort || !reasoning_mode || !model) return [];
   const identity = executionIdentity(run).id;
   return all.filter(r => executionIdentity(r).id !== identity && r.group === run.group && r.condition.input_level === input_level
+    && (!fixedKampTask || r.task === run.task)
     && r.condition.effort === effort && r.condition.reasoning_mode === reasoning_mode && r.condition.model === model)
     .sort((a, b) => Number(a.condition.harness === run.condition.harness) - Number(b.condition.harness === run.condition.harness));
 }
