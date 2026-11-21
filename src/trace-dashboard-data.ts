@@ -1,0 +1,213 @@
+import { z } from "zod";
+
+const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+const nullable = z.string().nullable();
+const traceEvent = z.object({
+  id: z.string(), line: z.number().int().positive(), source: z.string(), kind: z.string(),
+  call: nullable, stage: nullable, recordedStatus: nullable,
+  status: z.enum(["pass", "fail", "observed", "pending"]),
+  at: nullable, durationMs: z.number().nullable(), offsetMs: z.number().nullable(),
+  details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
+});
+const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
+const traceRun = z.object({
+  id: z.string(), name: z.string(), group: z.string(),
+  outcome: z.enum(["passed", "recovered", "failed", "pending"]),
+  condition: z.object({ harness: nullable, input_level: nullable, effort: nullable, reasoning_mode: nullable, model: nullable }),
+  elapsedMs: z.number(), calls: z.number(), events: z.array(traceEvent),
+  feedback: z.array(z.object({
+    origin: nullable, attachment: z.string(), response: nullable, status: z.string(), exactFailure: z.boolean(),
+  })),
+  proof: z.record(z.string(), proof),
+  verification: z.object({
+    responseLinks: z.number().optional(), workerPairs: z.number().optional(),
+    duplicates: z.number().optional(), openSpans: z.number().optional(), problems: z.number().optional(),
+    streams: z.record(z.string(), z.object({
+      received: z.number(), sequence_gaps: z.number().nullable(), duplicate_receipts: z.number().nullable(),
+      terminal: z.string(),
+    })).optional(),
+  }),
+  issues: z.array(z.object({ code: z.string(), evidence: z.string() })),
+  firstFailure: nullable, submission: nullable, valid: z.boolean().nullable(), f1: z.number().nullable(),
+});
+export const snapshotSchema = z.object({
+  version: z.literal(1), scope: z.enum(["sample", "workspace"]),
+  groups: z.array(z.object({ id: z.string(), label: z.string() })),
+  recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),
+});
+export type Snapshot = z.infer<typeof snapshotSchema>;
+export type Run = z.infer<typeof traceRun>;
+export type TraceEvent = z.infer<typeof traceEvent>;
+
+export const statusLabels = { passed: "통과", recovered: "복구 후 통과", failed: "실패", pending: "종료 미확인" };
+export const stageLabels: Record<string, string> = {
+  plan: "계획", execute: "실행", debug: "디버깅", filter: "수정 정리", final: "최종 재실행",
+};
+const eventLabels: Record<string, string> = {
+  trial_config: "실행 조건", queue_event: "작업 배정", request_input: "Luna 요청",
+  model_call: "Luna 호출", model_response: "Luna 응답", model_error: "Luna 오류",
+  transport_attempt: "HTTP 전송", stream_receipt: "SSE 수신", stream_end: "스트림 종료",
+  response_retrieval: "저장 응답 재조회", python_execution: "Python 실행", execution_result: "실행 결과",
+  worker_lifecycle: "워커 상태", resource_sample: "자원 표본", attachment: "피드백 전달",
+  state_transition: "단계 전환", checkpoint: "코드 체크포인트", controller_feedback: "하네스 진단",
+  public_validation: "공개 스키마 검증", artifact_lineage: "예측 파일 변경", artifact_check: "산출물 검사",
+  submission: "최종 제출", evaluation: "점수 평가", termination: "실행 종료",
+  collector_health: "수집기 상태", span_start: "구간 시작", span_end: "구간 종료",
+};
+const queueLabels: Record<string, string> = {
+  queued: "대기열에 등록", assigned: "실행 슬롯 배정", runner_started: "자식 프로세스 시작",
+  runner_exited: "자식 프로세스 종료", record_reused: "기존 기록 사용",
+};
+export const issueLabels: Record<string, string> = {
+  python: "Python 실행 실패", validation: "공개 스키마 검사 실패",
+  transport: "HTTP 응답 미수신", model: "모델 호출 오류", evaluation: "평가 오류",
+};
+export const sourceFields: Record<string, string> = {
+  event_type: "이벤트 유형", sequence_number: "수신 순번", input_tokens: "입력 토큰",
+  output_tokens: "출력 토큰", reasoning_tokens: "추론 토큰", cached_input_tokens: "캐시 적중 토큰",
+  summary_fragments: "추론 요약 조각", request_id: "서버 요청 ID", response_id: "응답 ID",
+  client_request_id: "클라이언트 요청 ID", http_status: "HTTP 상태", error_type: "오류 유형",
+  cpu_seconds: "누적 CPU 초", rss_bytes: "메모리 RSS 바이트", read_bytes: "읽기 바이트", write_bytes: "쓰기 바이트",
+  input_index: "후속 입력 순번", field: "후속 입력 필드", schema_passed: "공개 형식 통과",
+  returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
+  macro_f1: "Macro-F1", store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
+  atof_scope: "Relay 구간 확인", atof_line: "Relay ATOF 원본 행", atof_id: "Relay 구간 ID",
+  atof_parent: "Relay 상위 ID",
+};
+
+export function eventLabel(event: TraceEvent) {
+  if (event.kind === "queue_event") return queueLabels[event.recordedStatus ?? ""] ?? eventLabels.queue_event;
+  if (event.kind === "span_end" && typeof event.details.operation === "string") {
+    return (eventLabels[event.details.operation] ?? event.details.operation) + " 종료";
+  }
+  return eventLabels[event.kind] ?? event.kind;
+}
+
+export function stageLabel(stage: string | null) {
+  return stage ? stageLabels[stage] ?? stage : "—";
+}
+
+export function conditionLabel(run: Run) {
+  const { input_level, effort, reasoning_mode } = run.condition;
+  return [input_level?.replace("level_", "L").toUpperCase(), effort, reasoning_mode].filter(Boolean).join(" · ");
+}
+
+export function harnessLabel(run: Run) {
+  const name = run.condition.harness;
+  if (run.group === "queue" || run.name.endsWith("-queue")) return "스케줄러 검증";
+  return name === "datawise" ? "DatawiseAgent" : name === "baseline" ? "Baseline" : name === "luna-probe" ? "Luna API" : name ?? "실행 기록";
+}
+
+export function elapsed(ms: number | null) {
+  if (ms === null) return "—";
+  if (ms < 1000) return ms + " ms";
+  if (ms < 60_000) return (ms / 1000).toFixed(2) + "초";
+  return Math.floor(ms / 60_000) + "분 " + Math.floor(ms / 1000 % 60) + "초";
+}
+
+export function firstEvent(run: Run) {
+  return run.firstFailure ?? run.events.find(event => event.kind === "model_call" || event.kind === "request_input")?.id ?? run.events[0]?.id ?? "";
+}
+
+export function eventGroup(event: TraceEvent): "model" | "worker" | "proof" | "flow" {
+  if (["request_input", "model_call", "model_response", "model_error", "stream_receipt", "stream_end", "transport_attempt", "response_retrieval"].includes(event.kind)) return "model";
+  if (["python_execution", "execution_result", "worker_lifecycle", "resource_sample"].includes(event.kind)) return "worker";
+  if (["validation", "public_validation", "evaluation", "submission", "artifact_check", "artifact_lineage"].includes(event.kind)) return "proof";
+  return "flow";
+}
+
+export function eventOutcome(event: TraceEvent) {
+  const status = event.recordedStatus;
+  if (event.status === "fail") return "실패";
+  if (event.kind === "attachment") return status === "excluded" ? "제외" : "첨부";
+  if (event.kind === "queue_event") return "관측";
+  if (event.status === "pass") return "완료";
+  if (event.status === "pending") return "미확인";
+  if (status === "rollback") return "롤백";
+  if (status === "accepted") return "채택";
+  return "관측";
+}
+
+export function safeLink(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.origin === "https://platform.openai.com" ||
+      (url.origin === "http://127.0.0.1:6006" && url.pathname.startsWith("/projects/"))) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+type Check = { name: string; value: string; tone: "pass" | "fail" | "pending"; evidence?: string };
+export function checksFor(run: Run): Check[] {
+  const responseCount = run.events.filter(e => e.kind === "model_response").length;
+  const modelError = run.events.find(e => e.kind === "model_error");
+  const workerError = run.events.find(e => e.kind === "python_execution" && e.status === "fail");
+  const validationError = run.events.find(e => e.kind === "public_validation" && e.status === "fail");
+  const evaluation = run.events.filter(e => e.kind === "evaluation" && e.status !== "fail").at(-1);
+  const responseLinks = run.verification.responseLinks ?? 0;
+  const incomplete = !run.calls || !responseCount || responseLinks !== responseCount;
+  const responseCheck: Check = modelError
+    ? { name: "호출의 응답 관측", value: "오류 종료 기록", tone: "fail", evidence: modelError.id }
+    : { name: "호출의 응답 관측", value: responseCount ? responseLinks + "/" + responseCount + " ID 대조" : "응답 기록 없음",
+        tone: incomplete ? "pending" : "pass", evidence: run.events.find(e => e.kind === "model_response")?.id };
+  const workerCheck: Check = workerError
+    ? { name: "Python 실행 결과", value: "실행 실패 관측", tone: "fail", evidence: workerError.id }
+    : { name: "Python 실행 결과", value: "실행 종료 확인", tone: "pass",
+        evidence: run.events.find(e => e.kind === "python_execution" && e.status === "pass")?.id };
+  if (!workerCheck.evidence) {
+    workerCheck.value = "실행 기록 없음";
+    workerCheck.tone = "pending";
+  }
+  const publication: Check = run.valid === true
+    ? { name: "최종 제출·채점", value: "공개 검증 통과", tone: "pass", evidence: run.submission ?? evaluation?.id }
+    : { name: "최종 제출·채점", value: validationError ? "공개 검증 실패" : "유효 제출 미확인",
+        tone: validationError ? "fail" : "pending", evidence: validationError?.id };
+  return [responseCheck, workerCheck, publication];
+}
+
+function alignable(run: Run) {
+  return run.events.filter(e => e.primary && e.kind !== "queue_event" && e.kind !== "termination");
+}
+
+function signature(event: TraceEvent) {
+  const kind = event.kind === "request_input" ? "model_call" : event.kind;
+  const effect = event.kind === "state_transition" ? event.details.next_state ?? event.details.next_stage : event.status;
+  return [kind, event.stage ?? "", effect ?? ""].join("/");
+}
+
+export function comparePaths(run: Run, peer: Run) {
+  const a = alignable(run), b = alignable(peer);
+  const width = b.length + 1;
+  const table = new Uint32Array((a.length + 1) * width);
+  const aa = a.map(signature), bb = b.map(signature);
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      const k = i * width + j;
+      table[k] = aa[i] === bb[j] ? table[k + width + 1] + 1 : Math.max(table[k + 1], table[k + width]);
+    }
+  }
+  const first = aa.findIndex((value, i) => value !== bb[i]);
+  const pivot = first < 0 && a.length !== b.length ? a.length : first;
+  return { common: table[0], count: a.length, otherCount: b.length, left: a[pivot], right: b[pivot] };
+}
+
+export function relatedRuns(all: Run[], run: Run) {
+  const { input_level, effort, reasoning_mode, model } = run.condition;
+  if (!input_level || !effort || !reasoning_mode || !model) return [];
+  return all.filter(r => r.id !== run.id && r.group === run.group && r.condition.input_level === input_level
+    && r.condition.effort === effort && r.condition.reasoning_mode === reasoning_mode && r.condition.model === model)
+    .sort((a, b) => Number(a.condition.harness === run.condition.harness) - Number(b.condition.harness === run.condition.harness));
+}
+
+export function issuesFor(runs: Run[]) {
+  const result = new Map<string, { run: Run; evidence: string }[]>();
+  for (const run of runs) {
+    for (const issue of run.issues) {
+      const matches = result.get(issue.code) ?? [];
+      matches.push({ run, evidence: issue.evidence });
+      result.set(issue.code, matches);
+    }
+  }
+  return Array.from(result, ([code, matches]) => ({ code, matches })).sort((a, b) => b.matches.length - a.matches.length);
+}
