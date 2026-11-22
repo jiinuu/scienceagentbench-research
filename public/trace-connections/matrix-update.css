@@ -1,0 +1,13 @@
+.overview-board.matrix-updated .matrix-range { color: var(--canvas-muted); margin: 0 0 4px; font-size: 11px; line-height: 1.5; }
+.overview-board.matrix-updated .matrix-range span { color: #6d8979; margin-inline: 7px; }
+.overview-board.matrix-updated .stage { min-height: 57px; margin-bottom: 1px; padding: 4px 6px; }
+.overview-board.matrix-updated .matrix th, .overview-board.matrix-updated .matrix td { padding-block: 2px; }
+.overview-board.matrix-updated .tool-link { min-height: 27px; padding-block: 2px; gap: 1px 5px; }
+.overview-board.matrix-updated .tool-link b { font-size: 11px; }
+.overview-board.matrix-updated .tool-link small { font-size: 10px; }
+.overview-board.matrix-updated .capture-link, .overview-board.matrix-updated .tool-coverage { min-height: 24px; padding: 2px 3px; font-size: 11px; }
+.overview-board.matrix-updated .tool-coverage[aria-current="location"] { border-color: #d6eddb; background: #365448; color: #f4fff4; }
+.overview-board.matrix-updated tr[data-tool-row="next"] th, .overview-board.matrix-updated tr[data-tool-row="next"] td { border-top: 1px dashed #987c4c; }
+.overview-board.matrix-updated tr[data-tool-row="next"] .tool-link { color: #f4d59a; }
+.overview-board.matrix-updated .tool-coverage[data-state="planned"][aria-current="location"] { border-color: #e6c789; background: #423727; }
+.reference-preview .overview-board.matrix-updated { padding-top: 9px; padding-bottom: 9px; }

@@ -264,6 +264,7 @@
   const defaultRecord = "model-response";
   const byId = new Map(records.map(record => [record.id, record]));
   const toolsById = new Map(tools.map(tool => [tool.id, tool]));
+  const coverageById = new Map();
   const stageLinks = Array.from(document.querySelectorAll(".stage"));
   const fields = Object.fromEntries(
     ["title", "status", "description", "source", "join", "context", "example", "docs"]
@@ -291,13 +292,26 @@
     link.dataset.record = record.id;
     link.dataset.state = record.state;
     link.textContent = record.short || record.label;
-    link.setAttribute("aria-label", (record.short || record.label) + " · " + statusLabels[record.state]);
+    link.setAttribute("aria-label", record.label + " · " + statusLabels[record.state]);
+    link.title = record.label;
     return link;
   }
 
-  function makeCoverageLink(tool, label) {
+  function makeCoverageLink(tool, label, stage) {
     const link = document.createElement("a");
     link.className = "tool-coverage";
+    if (typeof label === "object") {
+      const item = {...label, tool: tool.id, stage, state: label.state || "reference", docs: label.docs || tool.docs};
+      const key = tool.id + "/" + item.id;
+      coverageById.set(key, item);
+      link.href = "#methods/coverage/" + key;
+      link.dataset.coverage = key;
+      link.dataset.state = item.state;
+      link.textContent = item.label;
+      link.title = item.brief;
+      link.setAttribute("aria-label", tool.label + " · " + item.label + " · " + (item.state === "planned" ? "후속" : "원본 재사용"));
+      return link;
+    }
     link.href = "#methods/tool/" + tool.id;
     link.textContent = label;
     link.setAttribute("aria-label", label + " · " + tool.status);
@@ -333,9 +347,9 @@
       continue;
     }
     for (let stage = 0; stage < stageLinks.length; stage += 1) {
-      const links = ownRecords.filter(record => record.stage === stage).map(makeLink);
+      const links = ownRecords.filter(record => record.stage === stage || record.stage === null && tool.systemStage === stage).map(makeLink);
       const coverage = tool.columns?.[stage];
-      if (coverage) links.push(makeCoverageLink(tool, coverage));
+      if (coverage) links.push(makeCoverageLink(tool, coverage, stage));
       if (stage === tool.inputCheckStage) {
         const check = makeCoverageLink(tool, "저장 입력 조회");
         check.href = "#methods/attachment";
@@ -354,21 +368,25 @@
   const recordLinks = document.querySelectorAll("[data-record]");
   const toolLinks = tableBody.querySelectorAll("[data-tool]");
   const stageCells = tableBody.querySelectorAll("[data-grid-stage]");
+  const coverageLinks = tableBody.querySelectorAll("[data-coverage]");
 
   function selectCapture() {
-    const [view, id, toolId] = location.hash.slice(1).split("/");
+    const [view, id, toolId, coverageId] = location.hash.slice(1).split("/");
+    const coverage = view === "methods" && id === "coverage" ? coverageById.get(toolId + "/" + coverageId) : null;
     const tool = view === "methods" && id === "tool" ? toolsById.get(toolId) : null;
-    const record = tool ? null : byId.get(view === "methods" ? id : null) || byId.get(defaultRecord);
-    const item = tool || record;
+    const record = tool || coverage ? null : byId.get(view === "methods" ? id : null) || byId.get(defaultRecord);
+    const item = coverage || tool || record;
+    const activeStage = coverage?.stage ?? record?.stage;
+    const activeTool = tool?.id || coverage?.tool;
     fields.title.textContent = item.label;
-    fields.status.textContent = tool ? tool.status : statusLabels[record.state];
-    fields.status.dataset.state = tool ? (tool.role === "original" ? "saved" : tool.confirmed ? "reference" : "planned") : record.state;
+    fields.status.textContent = coverage ? (coverage.state === "planned" ? "후속 · 미검증" : "저장·대조 확인") : tool ? tool.status : statusLabels[record.state];
+    fields.status.dataset.state = coverage ? coverage.state : tool ? (tool.role === "original" ? "saved" : tool.confirmed ? "reference" : "planned") : record.state;
     fields.description.textContent = item.brief;
     fields.source.textContent = item.source;
     fields.join.textContent = item.join;
     fields.context.textContent = item.description;
     fields.example.textContent = item.example;
-    const docs = tool?.docs || record?.docs || candidateDocs[record?.id] || [];
+    const docs = coverage?.docs || tool?.docs || record?.docs || candidateDocs[record?.id] || [];
     fields.docs.replaceChildren(...docs.map(([label, url]) => {
       const link = document.createElement("a");
       link.textContent = label;
@@ -377,7 +395,7 @@
     }));
 
     for (const link of toolLinks) {
-      const selected = link.dataset.tool === tool?.id;
+      const selected = link.dataset.tool === activeTool;
       link.classList.toggle("is-source", link.dataset.tool === record?.tool);
       link.closest("tr").classList.toggle("is-selected-tool", selected);
       if (selected) link.setAttribute("aria-current", "location");
@@ -387,8 +405,12 @@
       if (link.dataset.record === record?.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
-    stageLinks.forEach((link, index) => link.classList.toggle("is-active", record?.stage === index));
-    for (const cell of stageCells) cell.classList.toggle("is-stage", record?.stage === Number(cell.dataset.gridStage));
+    for (const link of coverageLinks) {
+      if (link.dataset.coverage === (coverage ? coverage.tool + "/" + coverage.id : null)) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    stageLinks.forEach((link, index) => link.classList.toggle("is-active", activeStage === index));
+    for (const cell of stageCells) cell.classList.toggle("is-stage", activeStage === Number(cell.dataset.gridStage));
   }
 
   addEventListener("hashchange", selectCapture);

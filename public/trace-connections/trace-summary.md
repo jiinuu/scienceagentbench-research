@@ -6,6 +6,8 @@
 
 [전체 연결도](https://scienceagentbench-research.vercel.app/trace-connections/#methods) · [현재 실행 계획](https://scienceagentbench-research.vercel.app/trace-connections/#plan) · [확보한 로그](https://scienceagentbench-research.vercel.app/trace-connections/#scope/records) · [다른 도구와 비교](https://scienceagentbench-research.vercel.app/trace-connections/#scope/tools) · [추적 한계](https://scienceagentbench-research.vercel.app/trace-connections/#scope/limits) · [HAL 검증](https://scienceagentbench-research.vercel.app/trace-connections/#checks/hal)
 
+**최신 업데이트는 첫 연결도 안에 직접 반영했습니다.** 도구 행과 실행 단계 열을 유지하고 Phoenix·Weave·Docent를 각각 표시했습니다. Weave는 메타데이터, Docent는 정제 본문이며 해당 단계의 칸을 누르면 출처·연결 ID·검증 범위를 아래에서 확인합니다. 미구현·미실행 항목은 같은 표의 후속 행에 구분했습니다. 표의 행 수나 참조 칸 수를 독립 원본 로그 종류에 더하지 않습니다.
+
 ## 1. 최종 연결·검증 상태
 
 | 경로 | 실제 확인 | 분모·해석 범위 |

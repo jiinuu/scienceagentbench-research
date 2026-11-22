@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ClinTox 트레이스 연결도</title>
   <link rel="stylesheet" href="./scope-plan.css">
+  <link rel="stylesheet" href="./matrix-update.css">
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -348,17 +349,18 @@
       <a href="/trace-dashboard.html?view=recovery">실제 복구 사례</a>
     </nav>
     <div data-view-panel="methods">
-      <section class="board overview-board" aria-labelledby="coverage-title">
+      <section class="board overview-board matrix-updated" aria-labelledby="coverage-title">
         <div class="board-header">
           <div class="overview-heading">
             <h2 id="coverage-title">단계별 기록</h2>
             <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong></p>
           </div>
           <div class="matrix-key" aria-label="기록 적용 상태">
-            <span>원본</span><span>참조</span><span>후보</span>
+            <span>원본</span><span>저장·참조</span><span>후속</span>
           </div>
-          <a class="advance" href="#plan">최신 실행 계획 →</a>
+          <a class="advance" href="#methods/coverage/weave/stored">최신 저장 검증 ↘</a>
         </div>
+        <p class="matrix-range">원본·SDK·Relay·Phoenix: 11.22 두 실행 <span>│</span> Weave·Docent: 과거 복구 사례 포함 세 저장실행</p>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
@@ -368,8 +370,8 @@
                 <th scope="col"><a class="stage" href="#methods/request-input"><small>1 + 9 calls</small><b>① 요청 준비</b><span>실제 전송 입력 10건</span></a></th>
                 <th scope="col"><a class="stage response" href="#methods/model-response"><small>10 responses</small><b>② Luna 응답</b><span>요약 0 / 9개</span></a></th>
                 <th scope="col"><a class="stage error" href="#methods/python-execution"><small>1 + 7 executions</small><b>③ Python 실행</b><span>Baseline 특징값 오류</span></a></th>
-                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>DatawiseAgent</small><b>④ 피드백 전달</b><span>제어 진단 → 후속 7회</span></a></th>
-                <th scope="col"><a class="stage" href="#methods/state-transition"><small>9 state transitions</small><b>⑤ 수정·재검증</b><span>Python 오류 복구 미발생</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>DatawiseAgent</small><b>④ 피드백 전달</b><span>제어 진단 · 후속 7회</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/state-transition"><small>9 state transitions</small><b>⑤ 수정·재검증</b><span>Python 복구 미발생</span></a></th>
                 <th scope="col"><a class="stage recovery" href="#methods/submission"><small>1 valid submission</small><b>⑥ 제출·채점</b><span>DatawiseAgent 완료</span></a></th>
               </tr>
             </thead>
@@ -551,6 +553,7 @@
     </footer>
   </main>
   <script src="./live-verification.js" defer></script>
+  <script src="./matrix-update.js" defer></script>
   <script src="./capture.js" defer></script>
   <script src="./scope-plan.js" defer></script>
   <script src="./research.js" defer></script>
