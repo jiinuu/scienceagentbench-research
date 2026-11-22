@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ClinTox 트레이스 연결도</title>
+  <link rel="stylesheet" href="./scope-plan.css">
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -333,13 +334,15 @@
 <body>
   <main class="reference-preview">
     <header>
-      <div><h1>ClinTox 트레이스 연결도</h1><p class="latest-note">11.22 실제 검증 · Baseline과 DatawiseAgent 각 1회 · Luna low · standard · Level 3</p></div>
+      <div><h1>ClinTox 트레이스 연결도</h1><p class="latest-note">11.22 최종 갱신 · OpenAI 필수 유지 · HAL 저장 검증 완료 · 자동 분석·변수 계측은 후속</p></div>
     </header>
     <nav class="view-nav" aria-label="트레이스 리서치">
       <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
       <a href="#papers" data-view="papers">2. 논문 방법</a>
       <a href="#checks" data-view="checks">3. 검증 결과</a>
       <a href="#literature" data-view="literature">4. 추가 참고 논문</a>
+      <a href="#plan" data-view="plan">5. 실행 계획</a>
+      <a href="#scope" data-view="scope">6. 추적 범위·비교</a>
       <a href="./trace-summary.md">트레이스 요약 문서</a>
       <a href="/trace-dashboard.html">실행 대시보드</a>
       <a href="/trace-dashboard.html?view=recovery">실제 복구 사례</a>
@@ -354,7 +357,7 @@
           <div class="matrix-key" aria-label="기록 적용 상태">
             <span>원본</span><span>참조</span><span>후보</span>
           </div>
-          <a class="advance" href="#checks/live">이번 실제 검증 →</a>
+          <a class="advance" href="#plan">최신 실행 계획 →</a>
         </div>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
@@ -437,14 +440,21 @@
     <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
       <div class="board-header">
         <h2 id="checks-title">실제 검증과 과거 근거</h2>
-        <p class="hint">최신 2회 실측 · 과거 80회 감사 별도 보존</p>
+        <p class="hint">실제 2회 검증 · HAL은 3저장실행 재생 · 과거 감사 보존</p>
       </div>
       <nav class="check-list" aria-label="검증 단계 선택">
         <a class="choice" href="#checks/live" data-check="live"><b>11.22 실제 검증</b><span class="metric">10/10 응답 재조회</span></a>
+        <a class="choice" href="#checks/hal" data-check="hal"><b>HAL 저장 검증</b><span class="metric">38스팬 · 104메시지</span></a>
         <a class="choice" href="#checks/ids" data-check="ids"><b>① ID 연결</b><span class="metric">287/287 호출</span></a>
         <a class="choice" href="#checks/feedback" data-check="feedback"><b>② 피드백 전달</b><span class="metric">26/26 후속 응답</span></a>
         <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
       </nav>
+      <article class="analysis" data-check-panel="hal" aria-labelledby="hal-title" hidden>
+        <div><h3 id="hal-title">원본은 유지 · Weave와 Docent 저장·재조회 확인</h3><p class="aim">OpenAI는 11.22 두 실행, HAL은 해당 두 실행과 11.19 Python 복구 사례를 대조했습니다. 신규 모델 호출은 0회입니다.</p></div>
+        <div id="hal-receipts"></div>
+        <details class="proof-detail"><summary>이번 검증에서 확인하지 않은 것</summary><p>SDK·Weave hosted UI의 로그인 후 표시, Weave 자동 금액, Docent rubric 분석·사람 검토와 모든 미래 실행의 HAL 자동 동기화는 미검증입니다. 수집기의 수신·재조회 성공과 과제의 유효 제출·목표 점수 달성은 구분합니다.</p><p>설정·재전송·검증 영수증은 로컬에 보존했습니다. 수집기 작업의 전체 이력을 에이전트 실행 타임라인에 통합하지는 않았습니다.</p></details>
+        <div class="analysis-actions"><a href="#plan">현재 실행 계획</a><a class="advance" href="/trace-dashboard.html?run=luna-live-pair-20261122-datawise&amp;view=sources">실행별 수집 도구 확인 →</a></div>
+      </article>
       <article class="analysis" data-check-panel="live" aria-labelledby="live-title">
         <div><h3 id="live-title">기록 수집은 통과 · 작업 결과는 서로 다릅니다</h3><p class="aim">요청·응답 10쌍 · Python 입출력 8구간 · 실제 SSE 5,002건의 번호 공백·중복 0</p></div>
         <table class="audit-table"><caption class="hint">같은 Level 3 · low · standard에서 각 1회</caption><thead><tr><th scope="col">확인 항목</th><th scope="col">Baseline</th><th scope="col">DatawiseAgent</th></tr></thead><tbody>
@@ -519,12 +529,30 @@
       <div class="analysis-actions" style="margin-top:14px"><a href="#methods">수집 연결도 보기</a><a class="advance" href="#checks/live">실제 확보한 근거 확인 →</a></div>
     </section>
 
+    <section class="board scope-board" data-view-panel="plan" aria-labelledby="plan-title" hidden>
+      <div class="board-header"><h2 id="plan-title">저장 경로 검증 완료 · 다음은 행동 분석과 경계 상태 계측</h2><span class="hint">완료 · 일부 · 후속을 구분합니다</span></div>
+      <p class="scope-lead">원본을 고정한 뒤 같은 실행 ID로 수집·저장·검사를 연결합니다. 새로 추가한 저장소가 독립 원본 로그를 늘리지는 않습니다.</p>
+      <nav id="plan-steps" class="plan-steps" aria-label="트레이스 실행 계획 단계"></nav>
+      <article class="plan-detail" aria-live="polite" aria-atomic="true"><div class="plan-detail-heading"><h3 id="plan-step-title"></h3><span id="plan-step-state" class="scope-state"></span></div><p id="plan-step-answer"></p><dl class="plan-facts"><div><dt>근거</dt><dd id="plan-step-evidence"></dd></div><div><dt>완료 기준</dt><dd id="plan-step-gate"></dd></div></dl><details class="proof-detail"><summary>구현 범위와 다음 행동</summary><p id="plan-step-detail"></p></details><div class="analysis-actions"><a id="plan-step-link"></a><a id="plan-next" class="advance"></a></div></article>
+      <p class="scope-footnote">현재 확인한 분모: OpenAI 11.22 두 실행 · Weave·Docent 세 저장실행. 전체 배치나 미래 실행의 완료율로 확대 해석하지 않습니다.</p>
+    </section>
+
+    <section class="board scope-board" data-view-panel="scope" aria-labelledby="scope-title" hidden>
+      <div class="board-header"><h2 id="scope-title">API와 실제 실행 경계까지 추적 · 모델 내부는 비공개</h2><span class="hint">도구의 지원 범위와 우리 실증 범위 구분</span></div>
+      <p class="scope-lead">API 입출력·실제 실행·피드백·제출을 잇습니다. 내부 CoT·미수집 변수·수정의 인과 효과는 포함하지 않습니다.</p>
+      <nav class="scope-tabs" aria-label="추적 범위 선택"><a href="#scope/records" data-scope="records">확보한 로그 전체</a><a href="#scope/tools" data-scope="tools">다른 도구와 비교</a><a href="#scope/limits" data-scope="limits">가능한 것과 한계</a></nav>
+      <div id="scope-content"></div>
+      <details class="proof-detail" id="scope-join-detail"><summary>로그는 어떤 ID로 연결되나요?</summary><p>run_id → attempt_id → call_id로 실행·시도·모델 호출을 구분합니다. HTTP 전송은 transport_attempt_id·x-request-id, 응답은 response_id, Python은 operation_id, 원본은 event_id·part로 연결합니다. 저장소의 trace_id·span_id와 Docent transcript는 이 원본의 대응표를 사용합니다.</p><p>입력에 오류가 첨부됐다는 관측, 후속 응답이 왔다는 관측, 실제 오류 활용과 수정 효과는 각각 다른 주장입니다. 같은 응답의 토큰은 저장소 수와 무관하게 한 번 집계합니다.</p></details>
+      <div class="analysis-actions"><a id="scope-prev" href="#methods">도구와 단계 연결도로</a><a id="scope-next" class="advance" href="#checks/hal">범위를 뒷받침하는 검증 보기 →</a></div>
+    </section>
+
     <footer>
       <a href="../research.html#playground">연구 노트로</a>
     </footer>
   </main>
   <script src="./live-verification.js" defer></script>
   <script src="./capture.js" defer></script>
+  <script src="./scope-plan.js" defer></script>
   <script src="./research.js" defer></script>
 </body>
 </html>

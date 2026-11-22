@@ -254,6 +254,7 @@
   ];
 
   window.applyLiveTraceVerification?.(tools, records);
+  window.traceMapCatalog = records.map(({id, stage, state, label, source, join}) => ({id, stage, state, label, source, join}));
 
   const statusLabels = {
     saved: "실제 기록",

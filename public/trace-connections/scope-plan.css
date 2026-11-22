@@ -1,0 +1,38 @@
+.scope-board { min-width: 0; }
+.scope-lead { margin: 0 0 12px; color: #405248; font-size: 13px; line-height: 1.65; }
+.scope-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid #d1d9cf; }
+.scope-tabs a { padding: 9px 12px; color: #4f5b51; text-decoration: none; font-weight: 650; border-bottom: 2px solid transparent; }
+.scope-tabs a[aria-current] { color: #205640; border-color: #376c51; }
+.scope-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.65; }
+.scope-table th, .scope-table td { padding: 5px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid #d9dfd4; overflow-wrap: anywhere; }
+.scope-table thead th { color: #526155; font-size: 11px; font-weight: 600; }
+.scope-table tbody th { min-width: 120px; max-width: 190px; font-size: 12px; }
+.scope-table td a { color: #255d49; text-underline-offset: 3px; }
+.scope-table td p + p { margin-top: 5px; }
+.scope-table .scope-source { display: block; margin-top: 5px; color: #526155; font-size: 11px; }
+.scope-counts { display: flex; gap: 18px; margin-bottom: 12px; font-size: 12px; flex-wrap: wrap; }
+.scope-counts strong { color: #1f503c; }
+.scope-footnote { color: #566358; font-size: 11px; margin-top: 13px; line-height: 1.6; }
+.scope-state { display: inline-block; padding: 2px 6px; font-size: 11px; font-weight: 650; border-radius: 3px; color: #255d49; background: #e5eee1; }
+.scope-state[data-state="partial"] { color: #795420; background: #f4eddc; }
+.scope-state[data-state="pending"] { color: #5e645e; background: #eceee8; }
+.scope-catalog { display: flex; gap: 4px 9px; flex-wrap: wrap; }
+.scope-catalog a { white-space: nowrap; }
+.scope-note { margin: 12px 0; font-size: 12px; line-height: 1.65; color: #45584b; }
+.plan-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 19px 0 22px; }
+.plan-steps button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 109px; padding: 10px 12px; border: 0; border-bottom: 2px solid #c7cfc2; background: transparent; color: #223c2b; text-align: left; cursor: pointer; font: inherit; }
+.plan-steps button:not(:last-child)::after { content: '→'; position: absolute; right: 1px; top: 43px; color: #788576; }
+.plan-steps button strong { font-size: 12px; line-height: 1.5; padding-right: 8px; }
+.plan-steps button small { font: 11px ui-monospace, Consolas, monospace; color: #687468; }
+.plan-steps button[aria-pressed="true"] { background: #e8eee1; border-bottom-color: #2e6447; }
+.plan-detail { padding: 15px 0 0; border-top: 1px solid #cbd4c6; }
+.plan-detail-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.plan-detail-heading h3 { font-size: 17px; }
+.plan-detail > p { line-height: 1.7; font-size: 13px; }
+.plan-facts { display: grid; gap: 9px; margin: 14px 0; font-size: 12px; line-height: 1.65; }
+.plan-facts > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; }
+.plan-facts dt { color: #64715f; }
+.plan-facts dd { margin: 0; }
+.scope-board button:focus-visible, .scope-tabs a:focus-visible { outline: 2px solid #255d49; outline-offset: 2px; }
+.scope-board .analysis-actions { margin-top: 13px; }
+@media (max-width: 1100px) { .plan-steps button { padding-inline: 7px; } .scope-table th, .scope-table td { padding-inline: 7px; } }
