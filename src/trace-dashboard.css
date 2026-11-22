@@ -211,6 +211,20 @@ button.problem-spotlight:hover { background: var(--negative-bg); }
 .view-toolbar nav button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand-strong); border-color: var(--active-line); }
 .toggle-events { color: var(--brand); }
 .toggle-events[aria-pressed="true"] { color: var(--negative); }
+.tool-learning-trail {
+  display: flex; flex-wrap: wrap; flex: none; gap: 5px;
+  padding: 7px 13px; border-bottom: 1px solid var(--line);
+}
+.tool-learning-trail button {
+  min-height: 28px; padding: 2px 8px; border: 1px solid transparent; border-radius: 4px;
+  color: var(--ink); background: transparent; font-size: 12px; font-weight: 650;
+}
+.tool-learning-trail button:hover, .tool-learning-trail button[aria-pressed="true"] {
+  background: var(--active); border-color: var(--active-line); color: var(--brand-strong);
+}
+.trace-event-note { margin: 10px 0; padding: 4px 0 4px 10px; border-left: 2px solid var(--brand); }
+.trace-event-note strong { font-size: 11px; color: var(--secondary); }
+.trace-event-note p { margin: 3px 0; font-size: 13px; line-height: 1.55; }
 .timeline-grid { display: grid; grid-template-columns: minmax(136px, 36%) minmax(60px, 1fr) 98px 62px; align-items: center; gap: 6px; }
 .timeline-head { padding: 0 13px 0 16px; min-height: 30px; flex: none; font-size: 10px; color: var(--secondary); background: #f1f2e9; border-bottom: 1px solid var(--line); }
 .timeline-head > span:last-child { text-align: right; }

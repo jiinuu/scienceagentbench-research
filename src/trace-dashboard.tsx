@@ -488,6 +488,7 @@ function Inspector({ run, selected, sample, open, showFeedback, connectIO, conne
   const isPython = selected?.kind === "python_execution" || selected?.details.operation === "python_execution";
   const relevant = selected
     ? [...new Set(["error_type", "http_status", "reason", "returncode", "schema_passed", "field",
+        "tool_id", "plan_score", "plan_threshold",
         ...(inspectorFields[selected.kind] ?? []), ...(isPython ? pythonFields : [])])]
         .filter(key => key in selected.details).map(key => [key, selected.details[key]] as const)
     : [];
@@ -519,6 +520,9 @@ function Inspector({ run, selected, sample, open, showFeedback, connectIO, conne
           <span className={"event-state state-" + (issue ? "fail" : selected.status)}>{issue ? "문제" : eventOutcome(selected)}</span>
         </div>
         <div className="origin mono" title={selected.source + " 원본 " + selected.line + "행"}>{selected.source} <span>· L{selected.line}</span></div>
+        {typeof selected.details.evidence_note === "string" && <div className="trace-event-note">
+          <strong>관측 요약</strong><p>{selected.details.evidence_note}</p>
+        </div>}
         <dl className="facts">
           <div><dt>위치</dt><dd>{[selected.call, selected.stage && stageLabel(selected.stage)].filter(Boolean).join(" · ") || "실행 단위"}</dd></div>
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
@@ -606,6 +610,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       ?? (route.get("view") === "recovery" ? run.recoveryCase?.request : undefined) ?? firstEvent(run);
   });
   const selected = run.events.find(event => event.id === eventId) ?? run.events.find(event => event.id === firstEvent(run));
+  const toolLearningSteps = run.events.flatMap(event => typeof event.details.tool_learning_step === "string"
+    ? [{ event, label: event.details.tool_learning_step }] : []);
   const [group, setGroup] = useState(snapshot.scope === "sample" ? "all" : run.group);
   const [expanded, setExpanded] = useState<string | null>(() =>
     logSections.find(section => section.events.some(event => event.id === selected?.id))?.id ?? null);
@@ -753,6 +759,10 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
               <CircleAlert size={14}/>문제 로그만 <span className="mono">{run.issues.length}</span>
             </button>}
           </div>
+          {view === "logs" && toolLearningSteps.length > 0 && <nav className="tool-learning-trail" aria-label="도구 학습 흐름">
+            {toolLearningSteps.map(({ event, label }) => <button key={event.id} type="button"
+              aria-pressed={selected?.id === event.id} aria-controls="selected-log" onClick={() => open(event.id)}>{label}</button>)}
+          </nav>}
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open}/></div>}
