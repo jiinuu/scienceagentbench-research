@@ -13,6 +13,7 @@ import {
 } from "./trace-dashboard-data";
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
+import { CaptureAudit } from "./trace-capture-audit";
 import { IOPanel } from "./trace-io-panel";
 import { TraceMessage } from "./trace-message";
 import { CostDetails, CostDialog } from "./trace-cost";
@@ -59,7 +60,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -624,7 +625,7 @@ async function fetchSharedSnapshot() {
   const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, key, data.slice(12));
   const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream("gzip"));
   const snapshot = snapshotSchema.parse(await new Response(stream).json());
-  if (snapshot.scope !== "workspace" || snapshot.runs.length !== 1) throw new Error("Invalid shared record");
+  if (snapshot.scope !== "workspace" || snapshot.runs.length < 1) throw new Error("Invalid shared record");
   return snapshot;
 }
 
@@ -673,6 +674,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     const route = privateSelection?.view ?? readLocation().get("view");
     if (route === "recovery" && run.recoveryCase) return "recovery";
     if (route === "requests" && run.calls) return "requests";
+    if (route === "coverage" && run.captureAudit) return "coverage";
     if (route === "harness" && run.harnessDetails) return "harness";
     if (route === "repeats" && repeatComparison) return "repeats";
     return route === "sources" || route === "analysis" ? route : "logs";
@@ -809,6 +811,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           </>}
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
+              {run.captureAudit && <button aria-pressed={view === "coverage"} onClick={() => setView("coverage")}><Check size={16}/>기록 검증</button>}
               <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
               {repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
               {run.harnessDetails && <button aria-pressed={view === "harness"} onClick={() => setView("harness")}><Layers3 size={16}/>하네스 상세</button>}
@@ -827,6 +830,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           </nav>}
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
+          {view === "coverage" && <CaptureAudit run={run} open={open}/>}
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open} profile={snapshot.captureProfile}/></div>}
           {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
             run={run} all={snapshot.runs} open={open}/>}

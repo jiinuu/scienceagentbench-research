@@ -53,6 +53,14 @@ const harnessSection = z.object({
 });
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
+  captureAudit: z.object({
+    verified: z.boolean(), checkedAt: z.string(), requests: z.number(), responses: z.number(),
+    wireBodies: z.number(), storedResponses: z.number(), pythonExecutions: z.number(), pythonBodies: z.number(),
+    pythonFailures: z.number(), pythonRepairs: z.number(), summaryResponses: z.number(), summaryFragments: z.number(),
+    controllerFeedback: z.number(), controllerRequests: z.number(), sseEvents: z.number(), streamsVerified: z.boolean(),
+    openSpans: z.number(), failedWrites: z.number(), preflightFailures: z.number(), auc: z.number().nullable(),
+    note: z.string(), evidence: z.object({ request: nullable, response: nullable, python: nullable, controller: nullable, stream: nullable }),
+  }).optional(),
   harnessVersion: z.string().optional(),
   harnessDetails: z.array(harnessSection).min(1).optional(),
   publicId: z.string().optional(),
@@ -128,6 +136,7 @@ const queueLabels: Record<string, string> = {
   runner_exited: "자식 프로세스 종료", record_reused: "기존 기록 사용",
 };
 export const issueLabels: Record<string, string> = {
+  controller: "하네스 제어 피드백",
   python: "Python 실행 실패", validation: "공개 스키마 검사 실패",
   plan_reference: "관찰 참조 오분류",
   transport: "HTTP 전송 실패", model: "API 응답 문제", evaluation: "평가 오류",
