@@ -44,8 +44,15 @@ const recoveryCase = z.object({
   repairExcerpt: z.string(), stdoutExcerpt: z.string(), diagnosticChars: z.number().int().nonnegative(),
   replayedCells: z.number().int().positive(),
 });
+const harnessSection = z.object({
+  label: z.string(),
+  rows: z.array(z.object({ label: z.string(), value: z.string() })),
+  evidence: z.array(z.object({ label: z.string(), event: z.string(), run: z.string().optional() })),
+});
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
+  harnessVersion: z.string().optional(),
+  harnessDetails: z.array(harnessSection).min(1).optional(),
   publicId: z.string().optional(),
   recoveryCase: recoveryCase.optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
@@ -101,6 +108,7 @@ const queueLabels: Record<string, string> = {
 };
 export const issueLabels: Record<string, string> = {
   python: "Python 실행 실패", validation: "공개 스키마 검사 실패",
+  plan_reference: "관찰 참조 오분류",
   transport: "HTTP 전송 실패", model: "API 응답 문제", evaluation: "평가 오류",
   scheduler: "실행 프로세스 종료 오류", termination: "정상 완료 없이 종료",
 };
@@ -247,6 +255,10 @@ export function eventGroup(event: TraceEvent): "model" | "worker" | "proof" | "f
 
 export function eventOutcome(event: TraceEvent) {
   const status = event.recordedStatus;
+  if (event.kind === "plan_guard" || event.kind === "plan_review") {
+    if (status === "rejected") return "반려";
+    if (status === "accepted") return "승인";
+  }
   if (event.status === "fail") return "실패";
   if (event.kind === "attachment") return status === "excluded" ? "제외" : "첨부";
   if (event.kind === "queue_event") return "관측";

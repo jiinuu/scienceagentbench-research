@@ -225,6 +225,15 @@ button.problem-spotlight:hover { background: var(--negative-bg); }
 .trace-event-note { margin: 10px 0; padding: 4px 0 4px 10px; border-left: 2px solid var(--brand); }
 .trace-event-note strong { font-size: 11px; color: var(--secondary); }
 .trace-event-note p { margin: 3px 0; font-size: 13px; line-height: 1.55; }
+.harness-panel { padding: 0 13px 12px; }
+.harness-panel .tool-learning-trail { padding-inline: 0; }
+.harness-fields { margin: 0 0 8px; }
+.harness-fields > div {
+  display: grid; grid-template-columns: minmax(96px, 25%) minmax(0, 1fr); gap: 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.harness-fields dt { font-size: 12px; font-weight: 700; color: var(--ink); }
+.harness-fields dd { margin: 0; font-size: 12px; line-height: 1.55; color: var(--secondary); overflow-wrap: anywhere; }
 .timeline-grid { display: grid; grid-template-columns: minmax(136px, 36%) minmax(60px, 1fr) 98px 62px; align-items: center; gap: 6px; }
 .timeline-head { padding: 0 13px 0 16px; min-height: 30px; flex: none; font-size: 10px; color: var(--secondary); background: #f1f2e9; border-bottom: 1px solid var(--line); }
 .timeline-head > span:last-child { text-align: right; }

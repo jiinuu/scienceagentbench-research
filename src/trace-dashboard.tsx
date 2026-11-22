@@ -22,6 +22,7 @@ const SAMPLE = import.meta.env.BASE_URL + "data/trace-dashboard.sample.json";
 const LOCAL_RECORDS = "/__clintox_trace_workspace.json";
 const LOOPBACK_RECORDS = "http://127.0.0.1:4185" + LOCAL_RECORDS;
 const SHARED_RECORDS = import.meta.env.BASE_URL + "data/shared-trace.json";
+const DATAWISE_AGENT_PAPER = "https://aclanthology.org/2025.emnlp-main.58/";
 const methods = [
   { id: "VCC", label: "원본 행", href: "https://arxiv.org/abs/2603.29678" },
   { id: "AgentRx", label: "단계 검사", href: "https://aclanthology.org/2026.findings-emnlp.598/" },
@@ -50,7 +51,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -103,7 +104,7 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup, c
         return <div className={"run-row" + (active ? " selected" : "")} key={execution.id}>
           <button type="button" className="run-row-select" onClick={() => selectRun(run)}
             aria-current={active ? "true" : undefined} ref={active ? selectedRef : undefined}>
-          <span className="run-row-main"><strong>{harnessLabel(run)}</strong><Dot status={run.outcome}/></span>
+          <span className="run-row-main"><strong>{harnessLabel(run)}{run.harnessVersion && ` v${run.harnessVersion}`}</strong><Dot status={run.outcome}/></span>
           <span className="run-row-id mono">{execution.name}</span>
           <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
             <span>{statusLabels[run.outcome]}</span></span>
@@ -208,6 +209,32 @@ function EvidenceLink({ run, id, open, label }: { run: Run; id: string | null; o
   return event ? <button className="evidence-link" onClick={() => open(event.id, run)}>
     <span>{label ?? logLabel(event)}</span><span className="mono">L{event.line}</span><ArrowUpRight size={13} />
   </button> : <span className="subtext">{label ?? "기록 미확인"}</span>;
+}
+
+function HarnessPanel({ sections, run, all, open }: {
+  sections: NonNullable<Run["harnessDetails"]>; run: Run; all: Run[]; open: OpenEvidence;
+}) {
+  const [index, setIndex] = useState(0);
+  const section = sections[index];
+  return <div className="harness-panel scroller">
+    <nav className="tool-learning-trail" aria-label="하네스 상세 항목">
+      {sections.map(({ label }, item) => <button key={label} type="button"
+        aria-pressed={item === index} onClick={() => setIndex(item)}>{label}</button>)}
+    </nav>
+    <dl className="harness-fields" aria-label={section.label}>
+      {section.rows.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <div className="chain">
+      {section.evidence.map(evidence => {
+        const sourceRun = evidence.run ? all.find(item => item.id === evidence.run) : run;
+        return sourceRun && <EvidenceLink key={sourceRun.id + "/" + evidence.event} run={sourceRun} id={evidence.event}
+          label={evidence.label} open={open}/>;
+      })}
+      {index === 0 && <a className="evidence-link" href={DATAWISE_AGENT_PAPER} target="_blank" rel="noreferrer">
+        <span>DatawiseAgent 원 논문</span><ArrowUpRight size={13}/>
+      </a>}
+    </div>
+  </div>;
 }
 
 function Comparison({ run, all, open }: { run: Run; all: Run[]; open: OpenEvidence }) {
@@ -599,6 +626,13 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
+  const versionTitle = run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
+  useEffect(() => {
+    if (!versionTitle) return;
+    const originalTitle = document.title;
+    document.title = versionTitle + " · 실행 트레이스";
+    return () => { document.title = originalTitle; };
+  }, [versionTitle]);
   const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
   const cohort = useMemo(() => snapshot.costCohort ?? costCohort(executions.map(group => group.attempts)), [snapshot, executions]);
   const logSections = useMemo(() => logGroups(run), [run]);
@@ -620,6 +654,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     const route = privateSelection?.view ?? readLocation().get("view");
     if (route === "recovery" && run.recoveryCase) return "recovery";
     if (route === "requests" && run.calls) return "requests";
+    if (route === "harness" && run.harnessDetails) return "harness";
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
@@ -722,19 +757,20 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
         }}/>
         <section className="center-pane pane" aria-label="실행 흐름과 분석">
           <div className="run-title">
-            <div><div className="run-heading"><h2>{harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
+            <div><div className="run-heading"><h2>{versionTitle || harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
               <p className="run-caption"><span className="mono">{execution.name}</span>{conditionLabel(run) && <span>{conditionLabel(run)}</span>}
                 {run.task ? <span>{run.task}</span> : dataGroup && <span>{dataGroup.label}</span>}</p>
               {run.task && <p className="run-caption">
                 <span>{run.valid ? "유효 제출" : "유효 제출 미확인"}</span>
-                {run.metrics && <><span>불량 AP <strong>{run.metrics.averagePrecision.toFixed(3)}</strong></span>
-                  <span>ROC-AUC <strong>{run.metrics.rocAuc.toFixed(3)}</strong></span></>}
+                {run.metrics && <><span>불량 AP <strong>{run.metrics.averagePrecision.toFixed(4)}</strong></span>
+                  <span>ROC-AUC <strong>{run.metrics.rocAuc.toFixed(4)}</strong></span></>}
               </p>}</div>
             <div className="run-facts"><strong className="mono">{elapsed(run.elapsedMs)}</strong><span>{run.calls}회 호출 · 로그 {run.events.length}행</span>
               {attempts.length > 1 && <select aria-label="실행 시도" value={run.id} onChange={event => {
                 const next = attempts.find(attempt => attempt.id === event.target.value);
                 if (next) open(firstEvent(next), next);
-              }}>{attempts.map(attempt => <option value={attempt.id} key={attempt.id}>시도 {executionIdentity(attempt).attempt} · {statusLabels[attempt.outcome]}</option>)}</select>}
+              }}>{attempts.map(attempt => <option value={attempt.id} key={attempt.id}>{attempt.harnessVersion
+                ? `v${attempt.harnessVersion}` : `시도 ${executionIdentity(attempt).attempt}`} · {statusLabels[attempt.outcome]}</option>)}</select>}
             </div>
           </div>
           <div className="run-cost"><CostDetails runs={attempts} cohort={cohort}/>
@@ -750,6 +786,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
               <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
+              {run.harnessDetails && <button aria-pressed={view === "harness"} onClick={() => setView("harness")}><Layers3 size={16}/>하네스 상세</button>}
               {run.recoveryCase && <button type="button" onClick={() => openRecovery(run)}><Workflow size={16}/>복구 흐름</button>}
               {run.calls > 0 && <button type="button" onClick={openRequests}><Radio size={16}/>요청 전문</button>}
               <button aria-pressed={view === "sources"} onClick={() => setView("sources")}><Database size={15}/>수집 도구</button>
@@ -766,6 +803,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open}/></div>}
+          {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
+            run={run} all={snapshot.runs} open={open}/>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
