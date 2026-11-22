@@ -226,8 +226,9 @@ export function stageLabel(stage: string | null) {
 }
 
 export function conditionLabel(run: Run) {
-  const { input_level, effort, reasoning_mode } = run.condition;
-  return [input_level?.replace("level_", "L").toUpperCase(), effort, reasoning_mode].filter(Boolean).join(" · ");
+  const { input_level, effort, reasoning_mode, model } = run.condition;
+  return [run.candidateSearch ? model : null, input_level?.replace("level_", "L").toUpperCase(), effort, reasoning_mode]
+    .filter(Boolean).join(" · ");
 }
 
 export function harnessLabel(run: Run) {
