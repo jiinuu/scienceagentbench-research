@@ -11,6 +11,10 @@ function Disclosure({ label, children, initial = false }: { label: string; child
 }
 
 function Value({ value, field = "", title }: { value: MessageValue; field?: string; title?: string }) {
+  if (typeof value === "string" && !isCode(field)) {
+    const nested = decodeMessage(value);
+    if (nested.structured) return <Value value={nested.value} field={field} title={title}/>;
+  }
   if (typeof value === "string" && isCode(field)) {
     return <IOPanel part={{ text: value, chars: value.length, omittedAt: null }} title={title ?? fieldLabels[field] ?? field}/>;
   }

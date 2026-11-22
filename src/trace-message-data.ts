@@ -43,6 +43,7 @@ export function decodeMessage(text: string): { structured: boolean; value: Messa
 export function isCode(key: string) { return ["code", "failed_cell", "stdout", "stderr", "recent_diagnostic"].includes(key); }
 export function isCompact(key: string, value: MessageValue) {
   return value === null || typeof value !== "object" && !isCode(key) &&
+    !(typeof value === "string" && decodeMessage(value).structured) &&
     (typeof value !== "string" || value.length <= 140 && !value.includes("\n")) &&
     !["goal", "current_goal", "markdown", "runtime_instruction", "task_instruction", "text", "content"].includes(key);
 }
