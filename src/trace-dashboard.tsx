@@ -13,12 +13,14 @@ import {
 } from "./trace-dashboard-data";
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
+import { CostDetails, costFor, costText } from "./trace-cost";
 import "./trace-dashboard.css";
 
 const PLAN = "https://scienceagentbench-research.vercel.app/trace-connections/";
 const SAMPLE = import.meta.env.BASE_URL + "data/trace-dashboard.sample.json";
 const LOCAL_RECORDS = "/__clintox_trace_workspace.json";
 const LOOPBACK_RECORDS = "http://127.0.0.1:4185" + LOCAL_RECORDS;
+const SHARED_RECORDS = import.meta.env.BASE_URL + "data/shared-trace.json";
 const methods = [
   { id: "VCC", label: "원본 행", href: "https://arxiv.org/abs/2603.29678" },
   { id: "AgentRx", label: "단계 검사", href: "https://aclanthology.org/2026.findings-emnlp.598/" },
@@ -103,6 +105,7 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup }:
           <span className="run-row-id mono">{execution.name}</span>
           <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
             <span>{statusLabels[run.outcome]}</span></span>
+          <span className="run-row-cost mono">{costText(costFor(execution.attempts))}</span>
         </button>;
       }) : <p className="empty-note">검색과 일치하는 실행이 없습니다.</p>}
     </div>
@@ -133,6 +136,7 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
     <div className="timeline-head timeline-grid" aria-hidden="true">
       <span>호출과 관측 기록</span>
       <span className="timeline-axis mono"><span>0</span><span>{elapsed(span / 2)}</span><span>{elapsed(span)}</span></span>
+      <span>추정 비용 · USD</span>
       <span>기록</span>
     </div>
     <div className="timeline-list scroller" aria-label="호출별 원자 로그">
@@ -156,6 +160,8 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
           <span className={"time-track ink-" + (group.problems ? "fail" : "worker")} aria-hidden="true">
             {left !== null && <i className={width ? "time-bar" : "time-point"} style={{ left: left + "%", width: width ? "max(5px, " + width + "%)" : "5px" }}/>}
           </span>
+          <span className="call-cost mono">{group.id.startsWith("call-") ?
+            costText(costFor([run], group.id)) : "—"}</span>
           <span className="call-count">{group.problems ? <span className="call-problem"><CircleAlert size={13}/>문제 {group.problems}</span> : <span>{group.events.length}개</span>}</span>
         </>;
         return <section className={"call-block" + (group.problems ? " has-problem" : "")} key={group.id}>
@@ -508,6 +514,7 @@ function Inspector({ run, selected, sample, open, showFeedback, connectIO, conne
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
           {isPython && selected.durationMs !== null && <div><dt>실행 소요</dt><dd>{elapsed(selected.durationMs)}</dd></div>}
         </dl>
+        {selected.call && <CostDetails runs={[run]} call={selected.call} compact/>}
         {(currentBody || sample && showBodyAction)
           ? <button ref={bodyButton} type="button" className="io-open" disabled={connecting} onClick={currentBody ? () => setShowIO(true) : connectIO}>
               <Braces size={16}/>{currentBody ? "호출 입출력 보기" : connecting ? "기록 연결 중…" : "비공개 입출력 보기"}<ArrowUpRight size={14}/>
@@ -548,11 +555,27 @@ async function fetchSnapshot(url: string, options?: RequestInit) {
   return snapshotSchema.parse(await response.json());
 }
 
+async function fetchSharedSnapshot() {
+  const encodedKey = new URLSearchParams(window.location.hash.slice(1)).get("trace-key");
+  if (!encodedKey || !/^[a-f\d]{64}$/.test(encodedKey)) throw new Error("Sharing key missing");
+  const key = await crypto.subtle.importKey("raw",
+    Uint8Array.from(encodedKey.match(/../g)!, hex => Number.parseInt(hex, 16)), "AES-GCM", false, ["decrypt"]);
+  const response = await fetch(SHARED_RECORDS, { cache: "no-store", redirect: "error" });
+  if (!response.ok) throw new Error("Shared records unavailable");
+  const { encrypted } = await response.json();
+  const data = Uint8Array.from(atob(encrypted), char => char.charCodeAt(0));
+  const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, key, data.slice(12));
+  const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const snapshot = snapshotSchema.parse(await new Response(stream).json());
+  if (snapshot.scope !== "workspace" || snapshot.runs.length !== 1) throw new Error("Invalid shared record");
+  return snapshot;
+}
+
 const readLocation = () => new URLSearchParams(window.location.search);
 
-function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, connecting, connect }: {
+function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, connecting, connect, shared }: {
   snapshot: Snapshot; fileOpen: () => void; reset?: () => void; fileName?: string;
-  privateSelection?: PrivateSelection; connecting: boolean; connect: (selection: PrivateSelection) => void;
+  privateSelection?: PrivateSelection; connecting: boolean; connect: (selection: PrivateSelection) => void; shared: boolean;
 }) {
   const featuredRecovery = snapshot.runs.find(item => item.recoveryCase);
   const [runId, setRunId] = useState(() => {
@@ -583,7 +606,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
-  const [showIO, setShowIO] = useState(Boolean(privateSelection?.showIO && selected?.id === privateSelection.event));
+  const [showIO, setShowIO] = useState(() => (shared && readLocation().get("io") === "1") ||
+    Boolean(privateSelection?.showIO && selected?.id === privateSelection.event));
   const sample = snapshot.scope === "sample";
   const connectHere = (show: boolean) => connect({ run: run.id, event: selected?.id, view, showIO: show });
 
@@ -598,6 +622,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       url.searchParams.delete("event");
     }
     url.searchParams.delete("view");
+    url.searchParams.delete("io");
     window.history.replaceState(null, "", url);
     setRunId(nextRun.id);
     setEventId(id);
@@ -644,9 +669,10 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
         {view !== "recovery" && featuredRecovery && <button type="button" className="nav-link nav-button"
           onClick={() => openRecovery(run.recoveryCase ? run : featuredRecovery)}><Workflow size={15}/>실제 복구 사례</button>}
         {reset && <button type="button" className="nav-link nav-button reset-records" onClick={reset}>기본 기록</button>}
-        <button type="button" className="nav-link nav-button file-import" onClick={fileOpen} disabled={connecting}>
+        {shared ? <span className="subtext"><LockKeyhole size={14}/> 공유 기록 · 읽기 전용</span> :
+          <button type="button" className="nav-link nav-button file-import" onClick={fileOpen} disabled={connecting}>
           <ArrowDownToLine size={15}/>파일로 열기
-        </button>
+          </button>}
         {sample && <button type="button" className="file-button" onClick={() => connectHere(view === "logs")} disabled={connecting} aria-live="polite">
           <LockKeyhole size={16}/>{connecting ? "기록 연결 중…" :
             view === "requests" ? "요청 전문 보기" : view === "recovery" ? "전체 기록 보기" : "비공개 기록 보기"}
@@ -654,8 +680,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       </div>
     </header>
     <main className="shell">
+      {(view === "recovery" || view === "requests") && <CostDetails runs={attempts}/>}
       {view === "recovery" && run.recoveryCase
-        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={Boolean(fileName || privateSelection)} open={open}
+        ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
             close={closeFullView}/>
         : view === "requests"
         ? <RequestHistory run={run} local={!sample} open={open} close={closeFullView}/>
@@ -663,7 +690,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       <div className="heading">
         <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
         <div className="snapshot">
-          <span title={fileName}><Dot status="passed"/>{fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 기록"}</span>
+          <span title={fileName}><Dot status="passed"/>{shared ? "공유 기록" : fileName ? "불러온 기록" : snapshot.scope === "workspace" ? "로컬 기록" : "공개 기록"}</span>
           <small>{executions.length}개 실행{date && " · 스냅샷 " + date}</small>
         </div>
       </div>
@@ -689,6 +716,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
                 if (next) open(firstEvent(next), next);
               }}>{attempts.map(attempt => <option value={attempt.id} key={attempt.id}>시도 {executionIdentity(attempt).attempt} · {statusLabels[attempt.outcome]}</option>)}</select>}
             </div>
+          </div>
+          <div className="run-cost"><CostDetails runs={attempts}/>
+            {attempts.length > 1 && <span className="run-attempt-cost">선택한 시도 {costText(costFor([run]))} · 총액은 {attempts.length}회 시도 합계</span>}
           </div>
           {failure ? <button className="problem-spotlight" aria-controls="selected-log" onClick={() => open(failure.id)}>
             <CircleAlert size={19}/><span><small>첫 관측 문제</small><strong>{problemLabel(run, failure)}</strong></span>
@@ -725,6 +755,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
 }
 
 function App() {
+  const [shared] = useState(() => readLocation().get("share") === "1");
   const input = useRef<HTMLInputElement>(null);
   const [builtIn, setBuiltIn] = useState<Snapshot>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -734,12 +765,14 @@ function App() {
   const [error, setError] = useState("");
   useEffect(() => {
     let mounted = true;
-    const local = import.meta.env.DEV ? fetchSnapshot(LOCAL_RECORDS) : Promise.reject();
-    local.catch(() => fetchSnapshot(SAMPLE)).then(value => {
+    const initial = shared ? fetchSharedSnapshot() :
+      (import.meta.env.DEV ? fetchSnapshot(LOCAL_RECORDS).catch(() => fetchSnapshot(SAMPLE)) : fetchSnapshot(SAMPLE));
+    initial.then(value => {
       if (mounted) { setBuiltIn(value); setSnapshot(value); }
-    }).catch(() => { if (mounted) setError("기본 기록을 불러오지 못했습니다. 스냅샷 JSON 파일을 열어 주세요."); });
+    }).catch(() => { if (mounted) setError(shared ? "공유 기록을 열 수 없습니다. 전달받은 전체 링크를 확인해 주세요." :
+      "기본 기록을 불러오지 못했습니다. 스냅샷 JSON 파일을 열어 주세요."); });
     return () => { mounted = false; };
-  }, []);
+  }, [shared]);
 
   async function connect(selection: PrivateSelection) {
     setConnecting(true);
@@ -779,15 +812,16 @@ function App() {
     }
   }
   return <>
-    <input ref={input} type="file" accept=".json,application/json" hidden onChange={receive}/>
+    {!shared && <input ref={input} type="file" accept=".json,application/json" hidden onChange={receive}/>}
     {error && <div className="notice" role="alert"><CircleAlert size={16}/>{error}<button onClick={() => setError("")}>닫기</button></div>}
     {snapshot ? <Workbench key={snapshot.createdAt + snapshot.scope + (fileName ?? "")} snapshot={snapshot} fileName={fileName}
-      privateSelection={privateSelection} connecting={connecting} connect={connect} fileOpen={() => input.current?.click()}
+      privateSelection={privateSelection} connecting={connecting} connect={connect} shared={shared} fileOpen={() => input.current?.click()}
       reset={(fileName || privateSelection) && builtIn ? () => {
         setSnapshot(builtIn); setFileName(undefined); setPrivateSelection(undefined); setError("");
       } : undefined}/>
-      : <div className="initial"><Database size={24}/><h1>실행 트레이스</h1><p>{error ? "스냅샷을 선택하세요." : "기록을 불러오는 중입니다."}</p>
-        {error && <button className="file-button" onClick={() => input.current?.click()}>기록 열기</button>}</div>}
+      : <div className="initial"><Database size={24}/><h1>실행 트레이스</h1><p>{error ?
+        (shared ? "전달받은 원본 공유 링크를 다시 열어 주세요." : "스냅샷을 선택하세요.") : "기록을 불러오는 중입니다."}</p>
+        {error && !shared && <button className="file-button" onClick={() => input.current?.click()}>기록 열기</button>}</div>}
   </>;
 }
 

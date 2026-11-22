@@ -5,6 +5,12 @@ const nullable = z.string().nullable();
 const bodyPart = z.object({
   text: z.string(), chars: z.number().int().nonnegative(), omittedAt: z.enum(["start", "end"]).nullable(),
 });
+const costPart = z.object({ tokens: z.number().int().nonnegative(), rate: z.number().nonnegative(), usd: z.number().nonnegative() });
+const responseCost = z.object({
+  usd: z.number().nonnegative(), responseKey: z.string(), model: z.string(), tier: z.string(),
+  longContext: z.boolean(), pricedAt: z.string(),
+  parts: z.object({ input: costPart, cached: costPart, write30m: costPart, write12h: costPart, output: costPart }),
+});
 const traceEvent = z.object({
   id: z.string(), line: z.number().int().positive(), source: z.string(), kind: z.string(),
   call: nullable, stage: nullable, recordedStatus: nullable, recordedKind: z.string().optional(),
@@ -14,6 +20,7 @@ const traceEvent = z.object({
   at: nullable, durationMs: z.number().nullable(), offsetMs: z.number().nullable(),
   details: z.record(z.string(), scalar), primary: z.boolean(), links: z.array(z.string()),
   bodyRef: z.string().optional(),
+  cost: responseCost.optional(),
   body: z.object({
     source: z.string(), origin: z.enum(["saved", "observed", "reconstructed"]),
     parts: z.object({

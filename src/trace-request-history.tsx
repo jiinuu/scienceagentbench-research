@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { conditionLabel, harnessLabel, stageLabel, type Run, type TraceEvent } from "./trace-dashboard-data";
+import { costFor, costText } from "./trace-cost";
 
 function responseState(run: Run, request: TraceEvent) {
   const result = run.events.slice(run.events.indexOf(request) + 1)
@@ -70,7 +71,8 @@ export function RequestHistory({ run, local, close, open }: {
             article?.scrollIntoView({ block: "start" });
             article?.focus({ preventScroll: true });
           }}>
-          <span>{label} {event.stage && "· " + stageLabel(event.stage)}</span><small>{status}</small>
+          <span>{label} {event.stage && "· " + stageLabel(event.stage)}</span>
+          <small>{status} · <span className="mono">{costText(costFor([run], event.call))}</span></small>
         </button>)}
       </nav>
       <div className="request-turn-content scroller" aria-label="순서대로 저장된 모든 요청">
