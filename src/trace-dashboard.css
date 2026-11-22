@@ -528,6 +528,29 @@ button.call-row:hover { background: #e9ece2; }
 .action-step-label { display: flex; justify-content: space-between; align-items: center; gap: 3px; color: var(--brand-strong); font-size: 12px; font-weight: 680; }
 .action-step-detail { display: flex; flex-wrap: wrap; gap: 2px 7px; color: var(--ink); font-size: 12px; }
 .picked-score { font-weight: 720; color: var(--brand-strong); }
+.candidate-search-panel > header { gap: 5px 12px; }
+.search-comparison { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; }
+.search-delta { color: var(--secondary); margin-inline-start: 3px; }
+.search-counterpart { margin-inline-start: auto; }
+.search-rounds { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 4px 8px; }
+.search-rounds button {
+  min-height: 32px; padding-inline: 8px; border: 1px solid var(--line-strong); border-radius: 4px;
+  background: transparent; color: var(--ink); font-size: 12px;
+}
+.search-rounds button:hover, .search-rounds button[aria-pressed="true"] {
+  background: var(--active); border-color: var(--active-line); color: var(--brand-strong);
+}
+.search-round-detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 14px; font-size: 12px; }
+.search-reason p { color: var(--secondary); }
+.search-measurement { display: grid; justify-items: end; gap: 2px; }
+.search-measurement > span { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.search-measurement > strong { color: var(--brand-strong); }
+.search-evidence-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; }
+.search-evidence-links .evidence-link { min-height: 28px; }
+@media (max-width: 700px) {
+  .search-round-detail { grid-template-columns: 1fr; }
+  .search-measurement { justify-items: start; }
+}
 @media (max-width: 620px) { .action-evidence-steps { grid-template-columns: 1fr; } }
 .methods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
 .methods button { border: 0; padding: 4px 8px; min-height: 32px; border-radius: 5px; background: transparent; font-size: 12px; }

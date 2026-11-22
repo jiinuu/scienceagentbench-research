@@ -61,6 +61,18 @@ const evidenceAction = z.object({
   })),
   events: z.record(z.string(), z.string()),
 });
+const candidateSearch = z.object({
+  pair: z.string(), mode: z.enum(["first", "search"]), metric: z.string(),
+  target: z.number(), evaluation: z.number().nullable(), verified: z.boolean(),
+  stop: nullable, stopEvent: nullable,
+  rounds: z.array(z.object({
+    round: z.number().int().positive(), recipe: z.string(),
+    reason: z.object({ recipe: z.string(), candidate: z.string(), score: z.number(), hypothesis: z.string() }).nullable(),
+    scores: z.array(z.object({ candidate: z.string(), score: z.number(), rows: z.number().int().positive() })),
+    incumbent: z.object({ recipe: z.string(), candidate: z.string(), score: z.number() }),
+    improved: z.boolean(), failed: z.boolean(), proposalEvent: nullable, measurementEvent: nullable,
+  })),
+});
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
   captureAudit: z.object({
@@ -74,6 +86,7 @@ const traceRun = z.object({
   harnessVersion: z.string().optional(),
   harnessDetails: z.array(harnessSection).min(1).optional(),
   evidenceAction: evidenceAction.optional(),
+  candidateSearch: candidateSearch.optional(),
   publicId: z.string().optional(),
   recoveryCase: recoveryCase.optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
@@ -127,6 +140,7 @@ export const stageLabels: Record<string, string> = {
   setup: "도구 등록", goal: "수치 목표 확정", explore: "사전 탐색",
   plan: "계획", plan_review: "계획 심사", execute: "실행", debug: "디버깅", filter: "수정 정리", final: "최종 재실행",
   action_compare: "후보 검증", action_decision: "결과 판정", action_apply: "선택 반영",
+  candidate_search: "다음 후보 탐색",
 };
 const eventLabels: Record<string, string> = {
   trial_config: "실행 조건", queue_event: "작업 배정", request_input: "Luna 요청",
@@ -143,6 +157,9 @@ const eventLabels: Record<string, string> = {
   evidence_decision: "검증 결과로 후보 선택", evidence_decision_rejected: "선택 기준 검사 실패",
   evidence_action_applied: "선택한 설정 적용", evidence_action_verified: "최종 산출물에서 반영 확인",
   evidence_action_failed: "비교 또는 적용 실패",
+  candidate_search_proposed: "다음 후보 선택 근거", candidate_search_measured: "후보 측정과 최고 후보 보존",
+  candidate_search_selected: "보존한 최고 후보 적용", candidate_search_stopped: "탐색 종료 판단",
+  candidate_search_rejected: "후보 근거 검사 실패", candidate_search_request_failed: "후보 요청 실패",
   state_transition: "단계 전환", checkpoint: "코드 체크포인트", controller_feedback: "하네스 진단",
   public_validation: "공개 스키마 검증", artifact_lineage: "예측 파일 변경", artifact_check: "산출물 검사",
   submission: "최종 제출", evaluation: "점수 평가", termination: "실행 종료",
@@ -194,6 +211,7 @@ export function eventLabel(event: TraceEvent) {
   if (event.kind === "attachment" && event.details.field === "/plan_memory") return "계획 메모리 전달";
   if (event.kind === "attachment" && event.details.field === "/action_requirement") return "비교 조건 전달";
   if (event.kind === "attachment" && event.details.field === "/action_comparison") return "후보 검증 결과 전달";
+  if (event.kind === "attachment" && event.details.field === "/search_state") return "검증 기록을 다음 후보 판단에 전달";
   if (event.kind === "attachment" && event.details.field === "/preparation_memory") return "탐색 근거 전달";
   if (event.kind === "span_end" && typeof event.details.operation === "string") {
     return (eventLabels[event.details.operation] ?? event.details.operation) + " 종료";

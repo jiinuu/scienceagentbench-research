@@ -51,6 +51,10 @@ const inspectorFields: Record<string, string[]> = {
   evidence_decision: ["candidate", "validation_score"],
   evidence_action_applied: ["recipe", "candidate", "applied"],
   evidence_action_verified: ["recipe", "candidate", "applied"],
+  candidate_search_proposed: ["search_round", "recipe", "validation_score"],
+  candidate_search_measured: ["search_round", "recipe", "validation_score", "best_score", "improved"],
+  candidate_search_selected: ["recipe", "candidate", "validation_score"],
+  candidate_search_stopped: ["search_round", "best_score", "reason"],
   worker_lifecycle: ["killed"],
   resource_sample: ["cpu_seconds", "rss_bytes", "read_bytes", "write_bytes"],
   artifact_check: ["artifact_status"],
@@ -226,8 +230,12 @@ function EvidenceLink({ run, id, open, label }: { run: Run; id: string | null; o
   </button> : <span className="subtext">{label ?? "기록 미확인"}</span>;
 }
 
-const actionCandidateLabels: Record<string, string> = { keep_feature: "포함", drop_feature: "제외" };
-const actionRecipeLabels: Record<string, string> = { logistic: "로지스틱 회귀", hist_gradient_boosting: "히스토그램 그래디언트 부스팅" };
+const actionCandidateLabels: Record<string, string> = {
+  keep_feature: "포함", drop_feature: "제외", descriptors: "설명 변수", with_fingerprints: "설명 변수 + 지문",
+};
+const actionRecipeLabels: Record<string, string> = {
+  logistic: "로지스틱 회귀", hist_gradient_boosting: "히스토그램 부스팅", forest: "랜덤 포리스트",
+};
 
 function EvidenceActionPanel({ run, selected, open }: { run: Run; selected?: TraceEvent; open: OpenEvidence }) {
   const action = run.evidenceAction;
@@ -269,6 +277,76 @@ function EvidenceActionPanel({ run, selected, open }: { run: Run; selected?: Tra
         <span className="action-step-label">{step.label}<ArrowUpRight size={14} aria-hidden="true"/></span>
         <span className="action-step-detail">{step.detail}</span>
       </button>)}
+    </div>
+  </section>;
+}
+
+const searchStopLabels: Record<string, string> = {
+  first_verified_selection: "첫 검증의 최고 후보로 마감",
+  no_improvement_limit: "연속 비교에서 개선 없음",
+  registered_candidates_exhausted: "등록한 모델 후보를 모두 시도",
+  candidate_trial_limit: "후보 비교 횟수 한도 도달",
+  reserved_submission_budget: "재실행에 필요한 예산 확보",
+  proposal_unavailable: "다음 후보 응답 없음",
+  proposal_evidence_mismatch: "다음 후보의 근거가 측정 기록과 불일치",
+};
+
+function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: OpenEvidence }) {
+  const search = run.candidateSearch!;
+  const [index, setIndex] = useState(search.rounds.length > 1 ? 1 : 0);
+  const counterpart = all.find(other => other.candidateSearch?.pair === search.pair && other.id !== run.id);
+  const first = search.mode === "first" ? search : counterpart?.candidateSearch;
+  const iterative = search.mode === "search" ? search : counterpart?.candidateSearch;
+  const metric = search.metric === "average_precision" ? "AP" : "Macro ROC-AUC";
+  const difference = first?.evaluation != null && iterative?.evaluation != null ? iterative.evaluation - first.evaluation : null;
+  const active = search.rounds[index];
+  const recipeLabel = (name: string) => actionRecipeLabels[name] ?? name;
+  const candidateLabel = (name: string) => actionCandidateLabels[name] ?? name;
+  const stop = search.stop ? searchStopLabels[search.stop] ?? search.stop : "후보 비교 완료 전 종료";
+  const finalProof = search.verified ? run.events.find(event => event.kind === "evidence_action_verified" && event.status === "pass") : undefined;
+  return <section className="action-evidence candidate-search-panel" aria-label="최고 후보 탐색 비교">
+    <header>
+      <h3>최종 평가 {metric}</h3>
+      <div className="search-comparison">
+        <span>기존 <b className="mono">{first?.evaluation?.toFixed(4) ?? "미채점"}</b></span>
+        <ArrowRight size={14} aria-hidden="true"/>
+        <span>탐색 <b className="mono">{iterative?.evaluation?.toFixed(4) ?? "미채점"}</b></span>
+        {difference !== null && <span className="search-delta">차이 <b className="mono">{difference > 0 ? "+" : ""}{difference.toFixed(4)}</b></span>}
+      </div>
+      {counterpart && <button type="button" className="plain-button search-counterpart"
+        onClick={() => open(counterpart.candidateSearch?.rounds[0]?.measurementEvent ?? firstEvent(counterpart), counterpart)}>
+        {search.mode === "search" ? "기존 실행" : "탐색 실행"}<ArrowUpRight size={14} aria-hidden="true"/>
+      </button>}
+    </header>
+    {active && <>
+      <nav className="search-rounds" aria-label="검증 순서">
+        {search.rounds.map((round, position) => <button key={round.round} type="button"
+          aria-pressed={index === position} onClick={() => {
+            setIndex(position);
+            if (round.measurementEvent) open(round.measurementEvent);
+          }}>
+          {round.round}차 · {recipeLabel(round.recipe)}
+        </button>)}
+      </nav>
+      <div className="search-round-detail" aria-live="polite">
+        <div className="search-reason">
+          {active.reason ? <>
+            <b>인용한 검증 근거</b> {recipeLabel(active.reason.recipe)} · {candidateLabel(active.reason.candidate)} <b className="mono">{active.reason.score.toFixed(4)}</b>
+            <p>{active.reason.hypothesis}</p>
+          </> : <p>두 방식에서 고정한 첫 모델을 같은 검증 데이터에 적용했습니다.</p>}
+        </div>
+        <div className="search-measurement">
+          <span>{active.failed ? "검증 실패" : active.scores.map(item =>
+            <span key={item.candidate}>{candidateLabel(item.candidate)} <b className="mono">{item.score.toFixed(4)}</b></span>)}</span>
+          <strong>최고 {active.improved ? "갱신" : "유지"} <span className="mono">{active.incumbent.score.toFixed(4)}</span></strong>
+        </div>
+      </div>
+    </>}
+    <div className="search-evidence-links">
+      {active?.proposalEvent && <EvidenceLink run={run} id={active.proposalEvent} open={open} label="선택 근거 로그"/>}
+      {active?.measurementEvent && <EvidenceLink run={run} id={active.measurementEvent} open={open} label="검증·보존 로그"/>}
+      <EvidenceLink run={run} id={search.stopEvent} open={open} label={stop}/>
+      {finalProof && <EvidenceLink run={run} id={finalProof.id} open={open} label="최종 반영 확인"/>}
     </div>
   </section>;
 }
@@ -696,7 +774,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
-  const versionTitle = run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
+  const versionTitle = run.candidateSearch
+    ? `${run.task} · ${run.candidateSearch.mode === "search" ? "후보 반복 탐색 v4.3.0" : "기존 단일 선택"}`
+    : run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
   const repeatComparison = snapshot.repeatComparisons?.find(batch =>
     batch.series.some(series => series.members.some(member => member.run === run.id)))
     ?? (run.group === "kamp" ? snapshot.repeatComparisons?.at(-1) : undefined);
@@ -858,7 +938,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             <CircleAlert size={19}/><span><small>첫 관측 문제</small><strong>{problemLabel(run, failure)}</strong></span>
             <span className="problem-location"><strong>{[failure.call?.replace(/^call-/, "호출 "), failure.stage && stageLabel(failure.stage)].filter(Boolean).join(" · ") || "실행 단위"}</strong>
               <small className="mono">{failure.source} · L{failure.line}</small></span><ArrowUpRight size={16}/>
-          </button> : !run.evidenceAction && <div className="problem-spotlight clear">
+          </button> : !run.evidenceAction && !run.candidateSearch && <div className="problem-spotlight clear">
             <CircleCheck size={18}/><span><strong>{run.outcome === "pending" ? "종료 및 문제 기록 확인 중" : "관측된 문제 로그 없음"}</strong></span>
           </div>}
           </>}
@@ -877,11 +957,12 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
               <CircleAlert size={14}/>문제 로그만 <span className="mono">{run.issues.length}</span>
             </button>}
           </div>
-          {view === "logs" && !run.evidenceAction && toolLearningSteps.length > 0 && <nav className="tool-learning-trail" aria-label="도구 학습 흐름">
+          {view === "logs" && !run.evidenceAction && !run.candidateSearch && toolLearningSteps.length > 0 && <nav className="tool-learning-trail" aria-label="도구 학습 흐름">
             {toolLearningSteps.map(({ event, label }) => <button key={event.id} type="button"
               aria-pressed={selected?.id === event.id} aria-controls="selected-log" onClick={() => open(event.id)}>{label}</button>)}
           </nav>}
           {view === "logs" && <EvidenceActionPanel run={run} selected={selected} open={open}/>}
+          {view === "logs" && run.candidateSearch && <CandidateSearchPanel key={run.id} run={run} all={snapshot.runs} open={open}/>}
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "coverage" && <CaptureAudit run={run} open={open}/>}
