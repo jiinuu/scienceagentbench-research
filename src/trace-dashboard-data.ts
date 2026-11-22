@@ -37,6 +37,7 @@ const traceEvent = z.object({
   }).optional(),
 });
 const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string(),
+  note: z.string().optional(),
   mode: z.enum(["archive_projection", "observed_projection"]).optional(), verifiedAt: z.string().optional(),
 });
 const recoveryCase = z.object({

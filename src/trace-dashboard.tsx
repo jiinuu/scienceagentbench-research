@@ -628,6 +628,12 @@ function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; pro
       select: (e: TraceEvent) => Boolean(run.proof.otel && (e.kind === "trial_config" || e.durationMs !== null)) },
     { name: "하네스 · ClinTox", kinds: ["queue_event", "public_validation", "submission", "evaluation"], caption: "대기열·제출·채점" },
   ];
+  if (run.proof.weave) sources.splice(6, 0, {
+    name: "W&B Weave · HAL", proof: run.proof.weave, kinds: [], caption: "스팬 저장·부모·토큰 대조",
+  });
+  if (run.proof.docent) sources.splice(run.proof.weave ? 7 : 6, 0, {
+    name: "Docent · HAL", proof: run.proof.docent, kinds: [], caption: "정제 transcript 저장·재조회",
+  });
   return <div className="source-items">
     {profile?.enabled && <div className="collector-profile"><strong><Check size={14}/>새 실행 자동 수집</strong>
       <p>모델·전송·Python·제출 기록을 수집하고 Relay, Phoenix, OpenAI Traces에 연결합니다.</p>
@@ -645,6 +651,7 @@ function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; pro
         <summary className="source-item">{heading}<ChevronDown size={14}/></summary>
         <div className="source-evidence">
           {projected && <p className="source-explanation">저장된 실행 기록을 이 도구의 형식으로 변환했습니다. 당시 수집하지 않은 로그는 추가하지 않았습니다.</p>}
+          {item.proof?.note && <p className="source-explanation">{item.proof.note}</p>}
           {item.proof?.verifiedAt && <p className="source-explanation">수신·연결 확인 {new Date(item.proof.verifiedAt).toLocaleString("ko-KR")}</p>}
           {!count && <p className="source-explanation">이 실행에 남아 있는 기록이 없습니다.{profile?.enabled && " 새 실행에는 자동 수집 설정을 적용합니다."}</p>}
           {link && <a className="evidence-link" href={link} target="_blank" rel="noreferrer">도구의 기록 열기<ArrowUpRight size={13}/></a>}

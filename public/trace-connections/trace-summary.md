@@ -64,3 +64,19 @@ Baseline의 API 호출 전 준비 실패는 기록을 보존하고 실행 인자
 **우선순위 제안은 기존 원본을 보존한 단계별 오류 주석 → AgentRx형 규칙·증거 검사 → 허용된 중간 변수 상태 수집입니다.** 변수를 모델에 피드백하면 실행 조건이 달라집니다. 수집만 하는 조건과 추가 피드백을 주는 조건을 별도로 검증해야 합니다. 진단에 쓰는 보조 모델 호출도 별도 비용으로 남겨야 합니다.
 
 기존 11월 19일의 80회 저장 기록 감사와 실제 Python 오류 복구 사례는 [과거 검증](https://scienceagentbench-research.vercel.app/trace-connections/#checks/feedback)에서 별도로 보존했습니다.
+
+
+## HAL 수집 연결 검증 — 11.22 갱신
+
+**OpenAI Responses와 Agents SDK를 필수로 유지하며 Weave·Docent를 추가했습니다.** 기존 실제 세 실행을 재생한 결과이며 새 모델 호출은 0회입니다.
+
+| 경로 | 확인한 범위 |
+|---|---|
+| OpenAI Responses | 저장 응답 10/10 재조회·공식 요약 9개 유지 |
+| OpenAI Agents SDK | 2트레이스 메타데이터 전송 수신·hosted UI는 미확인 |
+| W&B Weave | 38/38스팬 저장 재조회·부모 관계·입출력 토큰 일치 |
+| 로컬 Docent | 3실행·104메시지의 정제 본문·원본 event_id·part 일치 |
+
+11.22 Baseline과 DatawiseAgent, 11.19 Python 오류 복구 사례를 함께 대조했습니다. 자동 rubric 분석·사람 검토·데이터 경계 변수 계측은 아직 수행하지 않았습니다. Weave의 자동 금액도 미검증입니다. 같은 관측의 다른 저장 경로를 독립 로그나 추가 호출로 합산하지 않습니다.
+
+[실행별 수집 상태](https://scienceagentbench-research.vercel.app/trace-dashboard.html?run=luna-live-pair-20261122-datawise&view=coverage) · [정제된 검증 수치](https://scienceagentbench-research.vercel.app/trace-connections/hal-verification.json)

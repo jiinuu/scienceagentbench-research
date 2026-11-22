@@ -1,0 +1,61 @@
+{
+  "checked_at": "2026-11-22T08:43:31.973175+00:00",
+  "mode": "saved_observation_projection",
+  "new_model_calls": 0,
+  "required_openai_sources": [
+    "responses",
+    "agents_sdk"
+  ],
+  "responses": {
+    "status": "stored_and_read_back",
+    "count": 10,
+    "summary_fragments": 9
+  },
+  "agents_sdk": {
+    "status": "acknowledged",
+    "count": 2,
+    "hosted_ui": "not_rechecked"
+  },
+  "weave": {
+    "status": "stored_and_read_back",
+    "count": 38,
+    "parents_verified": true,
+    "usage_verified": true,
+    "automatic_cost": "not_verified",
+    "hosted_ui": "not_rechecked"
+  },
+  "docent": {
+    "status": "stored_and_read_back",
+    "runs": 3,
+    "messages": 104,
+    "source_event_links_verified": true,
+    "rubric_judge": "not_run",
+    "human_review": "pending"
+  },
+  "original_records_preserved": true,
+  "runs": {
+    "luna-live-pair-20261122-baseline": {
+      "spans": 3,
+      "messages": 5,
+      "model_calls": 1,
+      "python_outputs": 1
+    },
+    "luna-live-pair-20261122-datawise": {
+      "spans": 17,
+      "messages": 48,
+      "model_calls": 9,
+      "python_outputs": 7
+    },
+    "responses-run-79-a1": {
+      "spans": 18,
+      "messages": 51,
+      "model_calls": 9,
+      "python_outputs": 8
+    }
+  },
+  "pending": [
+    "Docent rubric inference and human review",
+    "selected data-boundary variable instrumentation",
+    "hosted SDK and Weave UI rendering check"
+  ]
+}

@@ -45,24 +45,28 @@ window.applyLiveTraceVerification = (tools, records) => {
       columns: ["시도 경계", "호출 경계", "실행 경계", null, null, "종료 경계"],
     },
     otel: {
-      label: "OpenTelemetry → Phoenix", status: "실제 저장 스팬 23/23 재조회", badge: "실기록 저장", role: "replay", confirmed: true,
-      brief: "OTLP로 전송한 실제 스팬 23개를 Phoenix에서 다시 읽었습니다.",
-      description: "전송 ACK와 저장·재조회 결과를 구분합니다. 메타데이터를 전송하며 전체 요청·코드·출력·요약 본문은 보호 화면에서 확인합니다.",
-      example: "23/23 저장 스팬을 재조회했습니다. 원본과 같은 ID 관계를 사용하며 중복 비용으로 합산하지 않습니다.",
-      shared: ["전 구간 · OTLP → Phoenix 23/23 저장 확인"],
+      label: "OTel → Phoenix · Weave", status: "저장 재조회 23/23 · 38/38", badge: "실기록 저장", role: "replay", confirmed: true,
+      source: "원본 이벤트 → OTLP → Phoenix·Weave 저장소", join: "run_id → trace_id · span_id · parent_span_id",
+      brief: "Phoenix는 기존 23스팬, 새 Weave는 세 실행의 38스팬을 저장·재조회했습니다.",
+      description: "Weave에서 루트 3·모델 19·Python 16의 부모 관계와 호출별 입출력 토큰을 대조했습니다. 원본·SDK·Phoenix 경로를 유지했습니다.",
+      example: "Weave에는 메타데이터만 전송했습니다. 자동 금액과 hosted UI는 별도 미확인입니다. 같은 호출의 토큰을 도구별로 더하지 않습니다.",
+      shared: ["Phoenix · 2실행 23/23", "Weave · 3실행 38/38"],
     },
     viewers: {
-      label: "비슷한 조회 도구", status: "미연결 후보", badge: "후보",
-      brief: "Langfuse·LangSmith는 조회 대안이며 현재 계정 연결은 하지 않았습니다.",
-      description: "Phoenix는 위 행에서 실제 저장을 확인했습니다. Langfuse와 LangSmith는 UI 레퍼런스 또는 후속 전송 대상 후보입니다.",
-      example: "제품을 화면에 소개한 것과 해당 서비스에 실제 수집·저장된 것은 구분합니다.",
-      shared: ["Langfuse · 호출·도구", "LangSmith · OpenAI·함수"],
+      label: "Docent · HAL", status: "3실행 · 104메시지 재조회", badge: "실기록 저장", role: "replay", confirmed: true,
+      source: "로컬 Docent → 정제 transcript 저장·재조회", join: "agent_run_id → transcript → event_id · part",
+      docs: [["Docent 공식 저장소", "https://github.com/TransluceAI/docent"], ["HAL 논문", "https://arxiv.org/html/2510.11977"]],
+      brief: "정제된 요청·응답·코드·stdout·stderr를 로컬 Docent에 저장하고 다시 읽었습니다.",
+      description: "104메시지의 본문과 event_id·part를 대조했습니다. 이번 단계는 저장 검증이며 rubric 자동 분석·사람 검토는 아직 진행하지 않았습니다.",
+      example: "11.22 두 실행과 11.19 Python 복구 사례를 재생했습니다. 추가 모델 호출은 0회입니다. Langfuse·LangSmith는 연결 후보로 남아 있습니다.",
+      shared: ["정제 transcript · 원본 이벤트 연결"],
     },
   };
   tools.forEach(tool => {
     Object.assign(tool, toolUpdates[tool.id]);
     if (tool.id === "responses") delete tool.inputCheckStage;
     if (tool.id !== "viewers") tool.docs = [...(tool.docs || []), ["11.22 실제 검증", dashboard]];
+    if (["otel", "viewers"].includes(tool.id)) tool.docs = [...(tool.docs || []), ["HAL 저장 검증 수치", "/trace-connections/hal-verification.json"]];
   });
 
   const updates = {
