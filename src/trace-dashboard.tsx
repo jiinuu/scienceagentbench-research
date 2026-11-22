@@ -45,6 +45,12 @@ const inspectorFields: Record<string, string[]> = {
   preparation_ready: ["exploration_calls", "evidence_count"],
   preparation_blocked: ["exploration_calls"],
   goal_evaluation: ["validation_ap", "target_validation_ap", "submission_rows", "target_submission_rows", "goal_met"],
+  evidence_action_required: ["tool_id", "validation_id", "metric"],
+  evidence_action_planned: ["recipe", "validation_id"],
+  evidence_action_compared: ["recipe", "candidate_count", "validation_id", "metric"],
+  evidence_decision: ["candidate", "validation_score"],
+  evidence_action_applied: ["recipe", "candidate", "applied"],
+  evidence_action_verified: ["recipe", "candidate", "applied"],
   worker_lifecycle: ["killed"],
   resource_sample: ["cpu_seconds", "rss_bytes", "read_bytes", "write_bytes"],
   artifact_check: ["artifact_status"],
@@ -218,6 +224,53 @@ function EvidenceLink({ run, id, open, label }: { run: Run; id: string | null; o
   return event ? <button className="evidence-link" onClick={() => open(event.id, run)}>
     <span>{label ?? logLabel(event)}</span><span className="mono">L{event.line}</span><ArrowUpRight size={13} />
   </button> : <span className="subtext">{label ?? "기록 미확인"}</span>;
+}
+
+const actionCandidateLabels: Record<string, string> = { keep_feature: "포함", drop_feature: "제외" };
+const actionRecipeLabels: Record<string, string> = { logistic: "로지스틱 회귀", hist_gradient_boosting: "히스토그램 그래디언트 부스팅" };
+
+function EvidenceActionPanel({ run, selected, open }: { run: Run; selected?: TraceEvent; open: OpenEvidence }) {
+  const action = run.evidenceAction;
+  if (!action) return null;
+  if (action.eligibility === "not_triggered") {
+    return <p className="action-empty">분포 차이가 작업 기준에 미달해 추가 비교 없이 진행했습니다.</p>;
+  }
+  if (action.eligibility !== "required") {
+    return <p className="action-empty">비교 조건을 확인할 근거가 준비되지 않았습니다.</p>;
+  }
+  const feature = action.feature === "Coolant_Pressure" ? "냉각수 압력" : action.feature;
+  const rows = action.candidates[0]?.rows;
+  const decision = action.selected ? actionCandidateLabels[action.selected] ?? action.selected : null;
+  const proof = action.events.evidence_action_verified ?? action.events.evidence_action_applied ?? action.events.evidence_action_failed;
+  const proofFailed = run.events.some(event => event.id === proof && event.status === "fail");
+  const steps = [
+    {
+      label: "관측 → 비교 계획", id: action.events.evidence_action_planned ?? action.events.evidence_action_required,
+      detail: <>{feature} <span className="mono">KS {action.ks?.toFixed(3)} ≥ {action.threshold}</span></>,
+    },
+    {
+      label: rows ? `검증 AP · ${rows}건` : "후보 검증", id: action.events.evidence_action_compared,
+      detail: rows ? action.candidates.map(item => <span className={item.id === action.selected ? "picked-score" : ""} key={item.id}>
+        {actionCandidateLabels[item.id] ?? item.id} <span className="mono">{item.ap.toFixed(4)}</span>
+      </span>) : "검증 결과 미확인",
+    },
+    {
+      label: "선택 → 최종 반영", id: proof,
+      detail: action.finalVerified ? "재실행·제출 파일 일치" : proofFailed ? "제출 파일 검증 실패" : "최종 확인 미완료",
+    },
+  ];
+  return <section className="action-evidence" aria-label="근거가 바꾼 실행">
+    <header><h3>{decision ? `${feature} ${decision} 선택` : "분포 차이를 후보 검증으로 연결"}</h3>
+      {action.recipe && <span>{actionRecipeLabels[action.recipe] ?? action.recipe}</span>}
+    </header>
+    <div className="action-evidence-steps">
+      {steps.map(step => <button type="button" key={step.label} disabled={!step.id}
+        aria-pressed={selected?.id === step.id && !!step.id} aria-controls="selected-log" onClick={() => { if (step.id) open(step.id); }}>
+        <span className="action-step-label">{step.label}<ArrowUpRight size={14} aria-hidden="true"/></span>
+        <span className="action-step-detail">{step.detail}</span>
+      </button>)}
+    </div>
+  </section>;
 }
 
 function HarnessPanel({ sections, run, all, open }: {
@@ -805,7 +858,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             <CircleAlert size={19}/><span><small>첫 관측 문제</small><strong>{problemLabel(run, failure)}</strong></span>
             <span className="problem-location"><strong>{[failure.call?.replace(/^call-/, "호출 "), failure.stage && stageLabel(failure.stage)].filter(Boolean).join(" · ") || "실행 단위"}</strong>
               <small className="mono">{failure.source} · L{failure.line}</small></span><ArrowUpRight size={16}/>
-          </button> : <div className="problem-spotlight clear">
+          </button> : !run.evidenceAction && <div className="problem-spotlight clear">
             <CircleCheck size={18}/><span><strong>{run.outcome === "pending" ? "종료 및 문제 기록 확인 중" : "관측된 문제 로그 없음"}</strong></span>
           </div>}
           </>}
@@ -824,10 +877,11 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
               <CircleAlert size={14}/>문제 로그만 <span className="mono">{run.issues.length}</span>
             </button>}
           </div>
-          {view === "logs" && toolLearningSteps.length > 0 && <nav className="tool-learning-trail" aria-label="도구 학습 흐름">
+          {view === "logs" && !run.evidenceAction && toolLearningSteps.length > 0 && <nav className="tool-learning-trail" aria-label="도구 학습 흐름">
             {toolLearningSteps.map(({ event, label }) => <button key={event.id} type="button"
               aria-pressed={selected?.id === event.id} aria-controls="selected-log" onClick={() => open(event.id)}>{label}</button>)}
           </nav>}
+          {view === "logs" && <EvidenceActionPanel run={run} selected={selected} open={open}/>}
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "coverage" && <CaptureAudit run={run} open={open}/>}

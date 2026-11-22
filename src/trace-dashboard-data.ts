@@ -51,6 +51,16 @@ const harnessSection = z.object({
   rows: z.array(z.object({ label: z.string(), value: z.string() })),
   evidence: z.array(z.object({ label: z.string(), event: z.string(), run: z.string().optional() })),
 });
+const evidenceAction = z.object({
+  eligibility: z.enum(["not_reached", "invalid_evidence", "not_triggered", "required"]),
+  feature: nullable, ks: z.number().nullable(), threshold: z.number(),
+  recipe: nullable, selected: nullable, applied: z.boolean(), finalVerified: z.boolean(),
+  candidates: z.array(z.object({
+    id: z.string(), ap: z.number().min(0).max(1), rows: z.number().int().positive(),
+    featureCount: z.number().int().positive(),
+  })),
+  events: z.record(z.string(), z.string()),
+});
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
   captureAudit: z.object({
@@ -63,6 +73,7 @@ const traceRun = z.object({
   }).optional(),
   harnessVersion: z.string().optional(),
   harnessDetails: z.array(harnessSection).min(1).optional(),
+  evidenceAction: evidenceAction.optional(),
   publicId: z.string().optional(),
   recoveryCase: recoveryCase.optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
@@ -115,6 +126,7 @@ export const statusLabels = { passed: "통과", recovered: "복구 후 통과", 
 export const stageLabels: Record<string, string> = {
   setup: "도구 등록", goal: "수치 목표 확정", explore: "사전 탐색",
   plan: "계획", plan_review: "계획 심사", execute: "실행", debug: "디버깅", filter: "수정 정리", final: "최종 재실행",
+  action_compare: "후보 검증", action_decision: "결과 판정", action_apply: "선택 반영",
 };
 const eventLabels: Record<string, string> = {
   trial_config: "실행 조건", queue_event: "작업 배정", request_input: "Luna 요청",
@@ -126,6 +138,11 @@ const eventLabels: Record<string, string> = {
   tool_defined: "도구 계약 등록", tool_selected: "Luna 도구 선택", goal_frozen: "수치 목표 확정",
   preparation_ready: "근거 메모리 통과", preparation_blocked: "사전 준비 중단",
   exploration_feedback: "탐색 보완 요청", goal_evaluation: "수치 목표 검증",
+  evidence_action_required: "관측으로 비교 확정", evidence_action_checked: "비교 조건 확인",
+  evidence_action_planned: "비교 계획 승인", evidence_action_compared: "후보 검증 완료",
+  evidence_decision: "검증 결과로 후보 선택", evidence_decision_rejected: "선택 기준 검사 실패",
+  evidence_action_applied: "선택한 설정 적용", evidence_action_verified: "최종 산출물에서 반영 확인",
+  evidence_action_failed: "비교 또는 적용 실패",
   state_transition: "단계 전환", checkpoint: "코드 체크포인트", controller_feedback: "하네스 진단",
   public_validation: "공개 스키마 검증", artifact_lineage: "예측 파일 변경", artifact_check: "산출물 검사",
   submission: "최종 제출", evaluation: "점수 평가", termination: "실행 종료",
@@ -175,6 +192,8 @@ export const sourceFields: Record<string, string> = {
 export function eventLabel(event: TraceEvent) {
   if (event.kind === "queue_event") return queueLabels[event.recordedStatus ?? ""] ?? eventLabels.queue_event;
   if (event.kind === "attachment" && event.details.field === "/plan_memory") return "계획 메모리 전달";
+  if (event.kind === "attachment" && event.details.field === "/action_requirement") return "비교 조건 전달";
+  if (event.kind === "attachment" && event.details.field === "/action_comparison") return "후보 검증 결과 전달";
   if (event.kind === "attachment" && event.details.field === "/preparation_memory") return "탐색 근거 전달";
   if (event.kind === "span_end" && typeof event.details.operation === "string") {
     return (eventLabels[event.details.operation] ?? event.details.operation) + " 종료";

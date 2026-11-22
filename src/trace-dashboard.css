@@ -510,6 +510,25 @@ button.call-row:hover { background: #e9ece2; }
 .source-state { margin-left: auto; flex: none; font-size: 11px; color: var(--secondary); }
 .source-state.collected { color: var(--brand-strong); font-weight: 650; }
 .analysis-pane { padding: 14px 17px; }
+.action-empty { flex: none; padding: 10px 16px; color: var(--secondary); font-size: 13px; }
+.action-evidence { flex: none; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.action-evidence > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 8px; }
+.action-evidence h3 { color: var(--brand-strong); font-size: 16px; }
+.action-evidence > header > span { color: var(--secondary); font-size: 12px; }
+.action-evidence-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.action-evidence-steps button {
+  display: grid; align-content: start; gap: 4px; min-height: 56px; padding: 7px 8px; text-align: left;
+  background: transparent; border: 1px solid var(--line-strong); border-radius: 4px;
+}
+.action-evidence-steps button:not(:disabled):hover, .action-evidence-steps button[aria-pressed="true"] {
+  background: var(--active); border-color: var(--active-line);
+}
+.action-evidence-steps button:disabled { cursor: default; }
+.action-evidence-steps button:disabled svg { visibility: hidden; }
+.action-step-label { display: flex; justify-content: space-between; align-items: center; gap: 3px; color: var(--brand-strong); font-size: 12px; font-weight: 680; }
+.action-step-detail { display: flex; flex-wrap: wrap; gap: 2px 7px; color: var(--ink); font-size: 12px; }
+.picked-score { font-weight: 720; color: var(--brand-strong); }
+@media (max-width: 620px) { .action-evidence-steps { grid-template-columns: 1fr; } }
 .methods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
 .methods button { border: 0; padding: 4px 8px; min-height: 32px; border-radius: 5px; background: transparent; font-size: 12px; }
 .methods button[aria-pressed="true"] { background: var(--active); border-color: var(--active-line); color: var(--brand-strong); font-weight: 740; }
