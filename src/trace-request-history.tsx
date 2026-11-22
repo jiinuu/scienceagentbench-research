@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { conditionLabel, harnessLabel, stageLabel, type Run, type TraceEvent } from "./trace-dashboard-data";
-import { costFor, costText } from "./trace-cost";
+import { callShare, percentage } from "./trace-cost-data";
 
 function responseState(run: Run, request: TraceEvent) {
   const result = run.events.slice(run.events.indexOf(request) + 1)
@@ -40,8 +40,9 @@ function RequestBody({ request, local }: { request: TraceEvent; local: boolean }
   </>;
 }
 
-export function RequestHistory({ run, local, close, open }: {
+export function RequestHistory({ run, local, close, open, denominator, showCost }: {
   run: Run; local: boolean; close: () => void; open: (id: string) => void;
+  denominator: Run[]; showCost: (call: string) => void;
 }) {
   const requests = run.events.filter(event => event.kind === "request_input");
   const [active, setActive] = useState(requests[0]?.id);
@@ -64,7 +65,8 @@ export function RequestHistory({ run, local, close, open }: {
     {!local && <p className="request-note"><strong>요청 전문 보기</strong>를 누르면 이 PC에 저장된 모든 요청 본문이 표시됩니다.</p>}
     <div className="request-history-layout">
       <nav className="request-turns scroller" aria-label="호출 선택">
-        {steps.map(({ event, label, status }) => <button type="button" key={event.id} aria-current={event.id === active ? "true" : undefined}
+        {steps.map(({ event, label, status }) => <div className="request-turn-nav" key={event.id}>
+          <button type="button" className="request-turn-select" aria-current={event.id === active ? "true" : undefined}
           onClick={() => {
             setActive(event.id);
             const article = articles.current.get(event.id);
@@ -72,8 +74,11 @@ export function RequestHistory({ run, local, close, open }: {
             article?.focus({ preventScroll: true });
           }}>
           <span>{label} {event.stage && "· " + stageLabel(event.stage)}</span>
-          <small>{status} · <span className="mono">{costText(costFor([run], event.call))}</span></small>
-        </button>)}
+          <small>{status}</small>
+          </button>
+          {event.call && <button type="button" className="request-turn-cost mono" onClick={() => showCost(event.call!)}
+            aria-label={label + "의 비용 비중과 원화 금액 보기"}>{percentage(callShare([run], event.call, denominator))}</button>}
+        </div>)}
       </nav>
       <div className="request-turn-content scroller" aria-label="순서대로 저장된 모든 요청">
         {!steps.length && <p className="empty-note">이 실행에서 관측된 Luna 요청이 없습니다.</p>}

@@ -72,6 +72,7 @@ const traceRun = z.object({
 export const snapshotSchema = z.object({
   version: z.literal(1), scope: z.enum(["sample", "workspace"]),
   groups: z.array(z.object({ id: z.string(), label: z.string() })),
+  costCohort: z.array(z.number().nonnegative()).optional(),
   recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;

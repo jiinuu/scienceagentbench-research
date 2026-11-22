@@ -13,7 +13,8 @@ import {
 } from "./trace-dashboard-data";
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
-import { CostDetails, costFor, costText } from "./trace-cost";
+import { CostDetails, CostDialog } from "./trace-cost";
+import { callShare, costCohort, costFor, percentage, positionText } from "./trace-cost-data";
 import "./trace-dashboard.css";
 
 const PLAN = "https://scienceagentbench-research.vercel.app/trace-connections/";
@@ -65,9 +66,9 @@ function listIcon(event: TraceEvent) {
   return event.kind === "attachment" ? <ArrowRight size={15} /> : <Workflow size={15} />;
 }
 
-function RunList({ snapshot, executions, selected, selectRun, group, setGroup }: {
+function RunList({ snapshot, executions, selected, selectRun, group, setGroup, cohort, showCost }: {
   snapshot: Snapshot; executions: ReturnType<typeof executionGroups>; selected: Run; selectRun: (run: Run) => void;
-  group: string; setGroup: (value: string) => void;
+  group: string; setGroup: (value: string) => void; cohort: number[]; showCost: (runs: Run[]) => void;
 }) {
   const [query, setQuery] = useState("");
   const [withIssues, setWithIssues] = useState(false);
@@ -99,22 +100,26 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup }:
         const active = execution.id === selectedExecution;
         const matchingAttempt = withIssues ? execution.attempts.find(attempt => attempt.issues.length) : undefined;
         const run = matchingAttempt ?? (active ? selected : execution.attempts[0]);
-        return <button className={"run-row" + (active ? " selected" : "")} key={execution.id} onClick={() => selectRun(run)}
-          aria-current={active ? "true" : undefined} ref={active ? selectedRef : undefined}>
+        return <div className={"run-row" + (active ? " selected" : "")} key={execution.id}>
+          <button type="button" className="run-row-select" onClick={() => selectRun(run)}
+            aria-current={active ? "true" : undefined} ref={active ? selectedRef : undefined}>
           <span className="run-row-main"><strong>{harnessLabel(run)}</strong><Dot status={run.outcome}/></span>
           <span className="run-row-id mono">{execution.name}</span>
           <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
             <span>{statusLabels[run.outcome]}</span></span>
-          <span className="run-row-cost mono">{costText(costFor(execution.attempts))}</span>
-        </button>;
+          </button>
+          <button type="button" className="run-row-cost mono" onClick={() => showCost(execution.attempts)}
+            aria-label={(run.publicId ?? run.id) + "의 비용 분포와 원화 금액 보기"}>비용 {positionText(costFor(execution.attempts), cohort)}</button>
+        </div>;
       }) : <p className="empty-note">검색과 일치하는 실행이 없습니다.</p>}
     </div>
   </aside>;
 }
 
-function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, open }: {
+function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, open, denominator, showCost }: {
   run: Run; groups: ReturnType<typeof logGroups>; selected: TraceEvent | undefined;
   expanded: string | null; expand: (id: string | null) => void; problemsOnly: boolean; open: OpenEvidence;
+  denominator: Run[]; showCost: (call: string) => void;
 }) {
   const active = useRef<HTMLButtonElement>(null);
   const currentSelected = selected?.id;
@@ -136,7 +141,7 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
     <div className="timeline-head timeline-grid" aria-hidden="true">
       <span>호출과 관측 기록</span>
       <span className="timeline-axis mono"><span>0</span><span>{elapsed(span / 2)}</span><span>{elapsed(span)}</span></span>
-      <span>추정 비용 · USD</span>
+      <span>총비용 대비</span>
       <span>기록</span>
     </div>
     <div className="timeline-list scroller" aria-label="호출별 원자 로그">
@@ -152,7 +157,7 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
         }
         const left = Number.isFinite(start) ? Math.min(98, start / span * 100) : null;
         const width = left === null ? 0 : Math.min((end - start) / span * 100, 100 - left);
-        const header = <>
+        const label = <>
           <span className="call-name">
             {!problemsOnly && <ChevronDown size={15}/>}
             <strong>{group.label}</strong>{group.stage && <small>{stageLabel(group.stage)}</small>}
@@ -160,14 +165,18 @@ function ExecutionLogs({ run, groups, selected, expanded, expand, problemsOnly, 
           <span className={"time-track ink-" + (group.problems ? "fail" : "worker")} aria-hidden="true">
             {left !== null && <i className={width ? "time-bar" : "time-point"} style={{ left: left + "%", width: width ? "max(5px, " + width + "%)" : "5px" }}/>}
           </span>
-          <span className="call-cost mono">{group.id.startsWith("call-") ?
-            costText(costFor([run], group.id)) : "—"}</span>
-          <span className="call-count">{group.problems ? <span className="call-problem"><CircleAlert size={13}/>문제 {group.problems}</span> : <span>{group.events.length}개</span>}</span>
         </>;
         return <section className={"call-block" + (group.problems ? " has-problem" : "")} key={group.id}>
-          {problemsOnly ? <div className="call-row timeline-grid">{header}</div>
-            : <button className="call-row timeline-grid" aria-expanded={isOpen} aria-controls={"call-logs-" + group.id}
-              onClick={() => expand(isOpen ? null : group.id)}>{header}</button>}
+          <div className={"call-row timeline-grid" + (isOpen ? " expanded" : "")}>
+            {problemsOnly ? <div className="call-expand">{label}</div> :
+              <button type="button" className="call-expand" aria-expanded={isOpen} aria-controls={"call-logs-" + group.id}
+                onClick={() => expand(isOpen ? null : group.id)}>{label}</button>}
+            {group.events.some(event => event.call) ? <button type="button" className="call-cost mono"
+              aria-label={group.label + "의 비용 비중과 원화 금액 보기"} onClick={() => showCost(group.id)}>
+              {percentage(callShare([run], group.id, denominator))}
+            </button> : <span className="call-cost mono">—</span>}
+            <span className="call-count">{group.problems ? <span className="call-problem"><CircleAlert size={13}/>문제 {group.problems}</span> : <span>{group.events.length}개</span>}</span>
+          </div>
           <div id={"call-logs-" + group.id} hidden={!isOpen}>
             {isOpen && rows.map(event => {
               const selectedRow = event.id === currentSelected;
@@ -464,9 +473,10 @@ function IODialog({ records, initial, close }: { records: IORecord[]; initial: I
   </dialog>;
 }
 
-function Inspector({ run, selected, sample, open, showFeedback, connectIO, connecting, showIO, setShowIO }: {
+function Inspector({ run, selected, sample, open, showFeedback, connectIO, connecting, showIO, setShowIO, denominator, cohort }: {
   run: Run; selected: TraceEvent | undefined; sample: boolean; open: OpenEvidence; showFeedback?: () => void;
   connectIO: () => void; connecting: boolean; showIO: boolean; setShowIO: (value: boolean) => void;
+  denominator: Run[]; cohort: number[];
 }) {
   const [copied, setCopied] = useState("");
   const bodyButton = useRef<HTMLButtonElement>(null);
@@ -514,7 +524,7 @@ function Inspector({ run, selected, sample, open, showFeedback, connectIO, conne
           <div><dt>실행 시작 기준</dt><dd>{selected.offsetMs === null ? "—" : "+" + elapsed(selected.offsetMs)}</dd></div>
           {isPython && selected.durationMs !== null && <div><dt>실행 소요</dt><dd>{elapsed(selected.durationMs)}</dd></div>}
         </dl>
-        {selected.call && <CostDetails runs={[run]} call={selected.call} compact/>}
+        {selected.call && <CostDetails runs={[run]} call={selected.call} denominator={denominator} cohort={cohort} compact/>}
         {(currentBody || sample && showBodyAction)
           ? <button ref={bodyButton} type="button" className="io-open" disabled={connecting} onClick={currentBody ? () => setShowIO(true) : connectIO}>
               <Braces size={16}/>{currentBody ? "호출 입출력 보기" : connecting ? "기록 연결 중…" : "비공개 입출력 보기"}<ArrowUpRight size={14}/>
@@ -586,6 +596,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
+  const cohort = useMemo(() => snapshot.costCohort ?? costCohort(executions.map(group => group.attempts)), [snapshot, executions]);
   const logSections = useMemo(() => logGroups(run), [run]);
   const execution = executionIdentity(run);
   const attempts = executions.find(group => group.id === execution.id)?.attempts ?? [run];
@@ -606,6 +617,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
+  const [costFocus, setCostFocus] = useState<{ runs: Run[]; call?: string; denominator?: Run[] } | null>(null);
+  const showCallCost = (call: string) => setCostFocus({ runs: [run], call, denominator: attempts });
   const [showIO, setShowIO] = useState(() => (shared && readLocation().get("io") === "1") ||
     Boolean(privateSelection?.showIO && selected?.id === privateSelection.event));
   const sample = snapshot.scope === "sample";
@@ -680,12 +693,12 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       </div>
     </header>
     <main className="shell">
-      {(view === "recovery" || view === "requests") && <CostDetails runs={attempts}/>}
+      {(view === "recovery" || view === "requests") && <CostDetails runs={attempts} cohort={cohort}/>}
       {view === "recovery" && run.recoveryCase
         ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
             close={closeFullView}/>
         : view === "requests"
-        ? <RequestHistory run={run} local={!sample} open={open} close={closeFullView}/>
+        ? <RequestHistory run={run} local={!sample} open={open} close={closeFullView} denominator={attempts} showCost={showCallCost}/>
         : <>
       <div className="heading">
         <div><h1>실행 트레이스</h1><p>에이전트 실행을 선택하고 문제가 기록된 행을 엽니다.</p></div>
@@ -695,7 +708,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
         </div>
       </div>
       <div className="workbench">
-        <RunList snapshot={snapshot} executions={executions} selected={run} group={group} setGroup={setGroup} selectRun={item => {
+        <RunList snapshot={snapshot} executions={executions} selected={run} group={group} setGroup={setGroup}
+          cohort={cohort} showCost={runs => setCostFocus({ runs })} selectRun={item => {
           choose(item, firstEvent(item));
           setView("logs");
           setProblemsOnly(false);
@@ -717,8 +731,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
               }}>{attempts.map(attempt => <option value={attempt.id} key={attempt.id}>시도 {executionIdentity(attempt).attempt} · {statusLabels[attempt.outcome]}</option>)}</select>}
             </div>
           </div>
-          <div className="run-cost"><CostDetails runs={attempts}/>
-            {attempts.length > 1 && <span className="run-attempt-cost">선택한 시도 {costText(costFor([run]))} · 총액은 {attempts.length}회 시도 합계</span>}
+          <div className="run-cost"><CostDetails runs={attempts} cohort={cohort}/>
+            {attempts.length > 1 && <span className="run-attempt-cost">총비용은 {attempts.length}회 시도 합계</span>}
           </div>
           {failure ? <button className="problem-spotlight" aria-controls="selected-log" onClick={() => open(failure.id)}>
             <CircleAlert size={19}/><span><small>첫 관측 문제</small><strong>{problemLabel(run, failure)}</strong></span>
@@ -740,17 +754,19 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             </button>}
           </div>
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
-            expand={setExpanded} problemsOnly={problemsOnly} open={open}/>}
+            expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open}/></div>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>
         <Inspector key={run.id + "/" + selected?.id} run={run} selected={selected} sample={sample} open={open}
           connectIO={() => connectHere(true)} connecting={connecting} showIO={showIO} setShowIO={setShowIO}
+          denominator={attempts} cohort={cohort}
           showFeedback={feedback ? () => { setMethod("SSCBench"); setView("analysis"); } : undefined}/>
       </div>
         </>}
     </main>
+    {costFocus && <CostDialog {...costFocus} cohort={cohort} close={() => setCostFocus(null)}/>}
   </div>;
 }
 
@@ -791,7 +807,8 @@ function App() {
       }
       setFileName(undefined);
       setPrivateSelection(selection);
-      setSnapshot(value);
+      setSnapshot({ ...value, costCohort: snapshot?.costCohort ??
+        costCohort(executionGroups(snapshot?.runs ?? value.runs).map(group => group.attempts)) });
     } catch {
       setError("이 PC의 기록 서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인하고 브라우저에서 로컬 네트워크 접근을 허용해 주세요.");
     } finally {
