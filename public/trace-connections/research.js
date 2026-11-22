@@ -1,11 +1,11 @@
 const papers = {
   vcc: {
     overview: "요약·화면·원본을 같은 줄 번호로 잇습니다.",
-    connection: "실패 이벤트를 원본 JSONL 17행에 연결했습니다.",
+    connection: "11.19 사례의 실패 이벤트를 원본 JSONL 17행에 연결했습니다.",
     title: "VCC · 요약에서 원본 찾기",
     method: "같은 JSONL에서 전체 원본, 사용자 화면, 필요한 부분만 고른 뷰를 만듭니다. 뷰를 나누기 전에 줄 번호를 부여해 어떤 화면에서든 원래 근거의 위치를 찾습니다.",
     scope: "우리 적용",
-    adaptation: "Python 실행 실패를 event-017과 원본 JSONL 17행으로 연결했습니다. 오프라인 복원에서도 같은 위치를 확인할 수 있습니다.",
+    adaptation: "기존 11.19 사례의 Python 실패를 event-017과 원본 JSONL 17행으로 연결했습니다. 11.22 실기록은 대시보드의 별도 run_id와 원본 이벤트로 찾습니다.",
     evidence: "AppWorld에서는 회고 에이전트에 넣는 형식을 바꿔 과제 목표 통과율이 1.1~4.2%p 높아졌습니다. 우리 검증은 원본 위치가 보존되는지 확인했습니다.",
     source: "https://arxiv.org/html/2603.29678v3",
     next: ["원본 줄 복원 결과 보기 →", "#checks/replay"],
@@ -15,7 +15,7 @@ const papers = {
     connection: "같은 호출 번호가 다른 시도에 섞이는지 검사합니다.",
     title: "AgentRx · 규칙 위반 지점 찾기",
     method: "정책·도구 스키마·앞선 관측에서 적용 조건과 검사 규칙을 만들고, 단계별 위반과 근거를 남깁니다. 판정 모델이 그 기록으로 핵심 실패 단계와 유형을 고릅니다.",
-    scope: "우리 적용",
+    scope: "구조 검사 적용",
     adaptation: "같은 호출 번호도 다른 시도에 속하면 연결하지 않습니다. 같은 이벤트 ID에 다른 내용이 들어오면 충돌한 원본 줄을 표시합니다.",
     evidence: "논문에는 11개 설정의 실패 기록 170개에 대한 사람 주석이 있습니다. 우리 검증기는 ID와 로그 구조에 대한 규칙을 검사합니다.",
     source: "https://aclanthology.org/2026.findings-emnlp.598/",
@@ -23,11 +23,11 @@ const papers = {
   },
   sscbench: {
     overview: "증거가 노출된 시점과 사용된 시점을 구분합니다.",
-    connection: "실행 실패, 요청 첨부, 후속 응답을 따로 검증했습니다.",
+    connection: "11.19 Python 오류와 11.22 제어 진단의 전달을 따로 확인합니다.",
     title: "SSCBench · 증거가 보인 시점",
     method: "증거에 접근할 수 있었는지, 언제 실제로 노출됐는지, 잘못된 정보를 처음 사용한 행동이 언제였는지를 구분합니다.",
     scope: "우리 적용",
-    adaptation: "Python 실패, 다음 요청에 실린 진단, 후속 응답 수신을 따로 기록했습니다. 후속 행동이 그 진단을 참조했는지는 관측한 내용으로 추가 판단합니다.",
+    adaptation: "11.19 Python 실패의 전달 사례를 보존했습니다. 11.22에는 빈 코드 제어 진단을 후속 요청 7회에서 확인했습니다. 입력 첨부, 후속 응답, 실제 진단 활용은 구분합니다.",
     evidence: "논문의 WriteEffect에서 오류를 채택하고 이후 반증을 받은 44건 중 첫 사용 전 도착은 17건, 이후 도착은 27건이었습니다.",
     source: "https://arxiv.org/html/2610.11514v1",
     next: ["피드백 전달 사례 보기 →", "#checks/feedback"],
@@ -56,7 +56,7 @@ const papers = {
   },
 };
 
-const checkViews = ["ids", "feedback", "replay"];
+const checkViews = ["live", "ids", "feedback", "replay"];
 const viewLinks = document.querySelectorAll("[data-view]");
 const viewPanels = Array.from(document.querySelectorAll("[data-view-panel]"));
 const paperLinks = document.querySelectorAll("[data-paper]");
@@ -93,7 +93,7 @@ function updateView() {
     markCurrent(paperLinks, "paper", key);
   }
   if (view === "checks") {
-    const choice = checkViews.includes(subview) ? subview : "ids";
+    const choice = checkViews.includes(subview) ? subview : "live";
     for (const panel of checkPanels) panel.hidden = panel.dataset.checkPanel !== choice;
     markCurrent(checkLinks, "check", choice);
   }

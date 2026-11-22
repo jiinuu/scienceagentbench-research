@@ -253,12 +253,14 @@
     },
   ];
 
+  window.applyLiveTraceVerification?.(tools, records);
+
   const statusLabels = {
-    saved: "저장본",
+    saved: "실제 기록",
     planned: "계측 후보",
     reference: "원본 참조",
   };
-  const defaultRecord = "python-execution";
+  const defaultRecord = "model-response";
   const byId = new Map(records.map(record => [record.id, record]));
   const toolsById = new Map(tools.map(tool => [tool.id, tool]));
   const stageLinks = Array.from(document.querySelectorAll(".stage"));
@@ -276,7 +278,7 @@
     link.dataset.tool = tool.id;
     link.setAttribute("aria-label", (tool.short || tool.label) + " · " + tool.status);
     name.textContent = tool.short || tool.label;
-    scope.textContent = tool.badge || "저장본";
+    scope.textContent = tool.badge || "실제 확인";
     link.append(name, scope);
     return link;
   }
@@ -344,10 +346,9 @@
     }
   }
 
-  document.getElementById("saved-count").textContent = "저장본 " +
+  document.getElementById("saved-count").textContent = "실제 기록 " +
     records.filter(record => record.state === "saved").length + "종";
-  document.getElementById("planned-count").textContent = "추가 계측 " +
-    records.filter(record => record.state === "planned").length + "종";
+  document.getElementById("planned-count").textContent = "10호출 · SSE 5,002건";
 
   const recordLinks = document.querySelectorAll("[data-record]");
   const toolLinks = tableBody.querySelectorAll("[data-tool]");
@@ -360,13 +361,13 @@
     const item = tool || record;
     fields.title.textContent = item.label;
     fields.status.textContent = tool ? tool.status : statusLabels[record.state];
-    fields.status.dataset.state = tool ? (tool.role === "original" ? "saved" : "planned") : record.state;
+    fields.status.dataset.state = tool ? (tool.role === "original" ? "saved" : tool.confirmed ? "reference" : "planned") : record.state;
     fields.description.textContent = item.brief;
     fields.source.textContent = item.source;
     fields.join.textContent = item.join;
     fields.context.textContent = item.description;
     fields.example.textContent = item.example;
-    const docs = tool?.docs || candidateDocs[record?.id] || [];
+    const docs = tool?.docs || record?.docs || candidateDocs[record?.id] || [];
     fields.docs.replaceChildren(...docs.map(([label, url]) => {
       const link = document.createElement("a");
       link.textContent = label;

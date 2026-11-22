@@ -294,6 +294,17 @@
     .proof-detail summary:hover { text-decoration: underline; }
     .proof-detail summary:focus-visible { outline: 2px solid #3c7657; outline-offset: 2px; }
     .proof-detail[open] > p { margin: 2px 0 5px; color: var(--muted); }
+    .latest-note { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .audit-table th, .audit-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+    .audit-table thead th { color: var(--muted); font-size: 12px; }
+    .check-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .literature-list { display: grid; gap: 0; }
+    .literature-list details { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .literature-list summary { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; cursor: pointer; font-size: 14px; }
+    .literature-list summary span { color: var(--muted); }
+    .literature-list p { margin-top: 7px; font-size: 13px; line-height: 1.65; }
+    .literature-list a { display: inline-block; margin-top: 7px; font-size: 12px; }
     .reference-preview .paper-layer { grid-template-columns: 144px repeat(5, minmax(0, 1fr)); }
     .reference-preview .paper-layer a { background: #faf9f1; }
     .reference-preview .paper-layer a:hover { border-color: #729581; }
@@ -322,12 +333,14 @@
 <body>
   <main class="reference-preview">
     <header>
-      <h1>ClinTox 트레이스 연결도</h1>
+      <div><h1>ClinTox 트레이스 연결도</h1><p class="latest-note">11.22 실제 검증 · Baseline과 DatawiseAgent 각 1회 · Luna low · standard · Level 3</p></div>
     </header>
     <nav class="view-nav" aria-label="트레이스 리서치">
       <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
       <a href="#papers" data-view="papers">2. 논문 방법</a>
       <a href="#checks" data-view="checks">3. 검증 결과</a>
+      <a href="#literature" data-view="literature">4. 추가 참고 논문</a>
+      <a href="./trace-summary.md">트레이스 요약 문서</a>
       <a href="/trace-dashboard.html">실행 대시보드</a>
       <a href="/trace-dashboard.html?view=recovery">실제 복구 사례</a>
     </nav>
@@ -341,20 +354,20 @@
           <div class="matrix-key" aria-label="기록 적용 상태">
             <span>원본</span><span>참조</span><span>후보</span>
           </div>
-          <a class="advance" href="#checks/feedback">오류 전달 사례 →</a>
+          <a class="advance" href="#checks/live">이번 실제 검증 →</a>
         </div>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
             <thead>
               <tr>
-                <th class="rail" scope="col">도구<small>DatawiseAgent · Level 3<br>low · standard</small></th>
-                <th scope="col"><a class="stage" href="#methods/request-input"><small>call-04</small><b>① 요청 준비</b><span>저장됨</span></a></th>
-                <th scope="col"><a class="stage response" href="#methods/model-response"><small>call-04</small><b>② Luna 응답</b><span>완료 · 2,314토큰</span></a></th>
-                <th scope="col"><a class="stage error" href="#methods/python-execution"><small>call-04</small><b>③ Python 실행</b><span>실패 · 1.19초</span></a></th>
-                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>call-04 → call-05</small><b>④ 오류 전달</b><span>05번 요청에 첨부</span></a></th>
-                <th scope="col"><a class="stage recovery" href="#methods/state-transition"><small>call-05 → call-06</small><b>⑤ 수정·재검증</b><span>재실행 2건 통과</span></a></th>
-                <th scope="col"><a class="stage recovery" href="#methods/submission"><small>final</small><b>⑥ 제출·채점</b><span>완료</span></a></th>
+                <th class="rail" scope="col">도구<small>실제 기록과 투영 구분<br>같은 호출 중복 집계 없음</small></th>
+                <th scope="col"><a class="stage" href="#methods/request-input"><small>1 + 9 calls</small><b>① 요청 준비</b><span>실제 전송 입력 10건</span></a></th>
+                <th scope="col"><a class="stage response" href="#methods/model-response"><small>10 responses</small><b>② Luna 응답</b><span>요약 0 / 9개</span></a></th>
+                <th scope="col"><a class="stage error" href="#methods/python-execution"><small>1 + 7 executions</small><b>③ Python 실행</b><span>Baseline 특징값 오류</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/feedback-reference"><small>DatawiseAgent</small><b>④ 피드백 전달</b><span>제어 진단 → 후속 7회</span></a></th>
+                <th scope="col"><a class="stage" href="#methods/state-transition"><small>9 state transitions</small><b>⑤ 수정·재검증</b><span>Python 오류 복구 미발생</span></a></th>
+                <th scope="col"><a class="stage recovery" href="#methods/submission"><small>1 valid submission</small><b>⑥ 제출·채점</b><span>DatawiseAgent 완료</span></a></th>
               </tr>
             </thead>
             <tbody id="trace-tool-rows"></tbody>
@@ -423,16 +436,29 @@
 
     <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
       <div class="board-header">
-        <h2 id="checks-title">저장 기록 검증</h2>
-        <p class="hint">실행 80건 · 신규 모델 호출 0건</p>
+        <h2 id="checks-title">실제 검증과 과거 근거</h2>
+        <p class="hint">최신 2회 실측 · 과거 80회 감사 별도 보존</p>
       </div>
       <nav class="check-list" aria-label="검증 단계 선택">
+        <a class="choice" href="#checks/live" data-check="live"><b>11.22 실제 검증</b><span class="metric">10/10 응답 재조회</span></a>
         <a class="choice" href="#checks/ids" data-check="ids"><b>① ID 연결</b><span class="metric">287/287 호출</span></a>
         <a class="choice" href="#checks/feedback" data-check="feedback"><b>② 피드백 전달</b><span class="metric">26/26 후속 응답</span></a>
         <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
       </nav>
-      <article class="analysis" data-check-panel="ids" aria-labelledby="ids-title">
-        <h3 id="ids-title">요청·응답 ID 287쌍 일치</h3>
+      <article class="analysis" data-check-panel="live" aria-labelledby="live-title">
+        <div><h3 id="live-title">기록 수집은 통과 · 작업 결과는 서로 다릅니다</h3><p class="aim">요청·응답 10쌍 · Python 입출력 8구간 · 실제 SSE 5,002건의 번호 공백·중복 0</p></div>
+        <table class="audit-table"><caption class="hint">같은 Level 3 · low · standard에서 각 1회</caption><thead><tr><th scope="col">확인 항목</th><th scope="col">Baseline</th><th scope="col">DatawiseAgent</th></tr></thead><tbody>
+          <tr><th scope="row">요청 / 응답 / 저장 재조회</th><td>1 / 1 / 1건</td><td>9 / 9 / 9건</td></tr>
+          <tr><th scope="row">공식 추론 요약</th><td>API 미반환 · 0개</td><td>9개 · 본문 확인</td></tr>
+          <tr><th scope="row">Python 코드·stdout·stderr</th><td>1/1구간</td><td>7/7구간</td></tr>
+          <tr><th scope="row">오류 / 후속 대응</th><td>특징값 오류 · 자동 복구 없음</td><td>빈 코드 제어 진단 → 후속 7회 첨부</td></tr>
+          <tr><th scope="row">최종 결과</th><td>실행 실패 · 채점 불가</td><td>유효 제출 · AUC 0.8957 / F1 0.5935</td></tr>
+        </tbody></table>
+        <details class="proof-detail"><summary>수집 도구와 검증 한계</summary><p>Relay 23구간의 경계·부모 관계, Phoenix 저장 스팬 23/23 재조회, Agents SDK 메타데이터 2트레이스의 수신을 확인했습니다. 여러 도구에 투영된 같은 이벤트를 독립 호출로 합산하지 않습니다. SDK 수신 확인과 OpenAI hosted UI 표시는 별도입니다.</p><p>DatawiseAgent에서 Python 예외는 발생하지 않았습니다. 따라서 이번에 Python self-debugging의 실제 복구를 검증했다고 주장하지 않습니다. Baseline의 API 호출 전 준비 실패는 원본을 보존하고 실행 인자 전달을 고쳐 재개했으며, 실제 모델 호출은 1회입니다. 과거 결과는 보존했습니다.</p></details>
+        <div class="analysis-actions"><a href="./trace-summary.md">업데이트한 요약 문서</a><a class="advance" href="/trace-dashboard.html?run=luna-live-pair-20261122-datawise&amp;view=coverage">같은 실행의 원본 근거 →</a></div>
+      </article>
+      <article class="analysis" data-check-panel="ids" aria-labelledby="ids-title" hidden>
+        <h3 id="ids-title">11.19 저장 기록 · 요청·응답 ID 287쌍 일치</h3>
         <dl>
           <div><dt>대조 기준</dt><dd>앱 호출 키로 묶어 응답 ID와 서버 요청 ID를 대조했습니다.</dd></div>
           <div><dt>Python 실행 252쌍</dt><dd>213쌍은 호출 ID, 최종 재실행 39쌍은 시도 ID로 연결했습니다.</dd></div>
@@ -445,7 +471,7 @@
       </article>
       <article class="analysis" data-check-panel="feedback" aria-labelledby="feedback-title" hidden>
         <div>
-          <h3 id="feedback-title">피드백 전달 사례</h3>
+          <h3 id="feedback-title">11.19 저장 기록 · Python 오류 복구 사례</h3>
           <p class="aim">2건에서 앞선 Python 실패의 코드·진단과 일치했습니다.</p>
         </div>
         <ol class="chain" aria-label="실제 사례의 원본 JSONL 줄과 연결 순서">
@@ -463,7 +489,7 @@
       </article>
       <article class="analysis" data-check-panel="replay" aria-labelledby="replay-title" hidden>
         <div>
-          <h3 id="replay-title">이벤트 1,802개 복원</h3>
+          <h3 id="replay-title">11.19 저장 기록 · 이벤트 1,802개 복원</h3>
           <p class="aim">원본 JSONL 80개 해시 일치</p>
         </div>
         <ul class="cases" aria-label="합성 검증의 주요 입력과 판정">
@@ -480,10 +506,24 @@
       </article>
     </section>
 
+    <section class="board" data-view-panel="literature" aria-labelledby="literature-title" hidden>
+      <div class="board-header"><h2 id="literature-title">무엇을 기록하고, 어떻게 문제를 찾을까?</h2><span class="hint">논문 확인 P · 아래 적용안 I · 원 논문 실행 재현 U</span></div>
+      <p class="hint">수집 기반 → 원본 연결 → 단계별 주석 → 근거 기반 진단 순서입니다. 제목을 누르면 실제 논문 방법과 적용 한계를 볼 수 있습니다.</p>
+      <div class="literature-list">
+        <details><summary><b>① HAL</b><span>Weave로 호출·사용량을 수집하고 Docent로 행동을 분석</span></summary><p><b>논문 방법.</b> 실행 ID와 weave_task_id로 모델·도구 호출을 묶고, 정제한 transcript를 Docent에 넣어 실패·편법 행동을 살폈습니다. 근거: §2·§3, Appendix A2·A7.</p><p><b>우리 적용안.</b> 이미 수집한 호출을 고유 ID로 한 번 집계하고, 실패·보조 호출까지 포함한 비용과 행동 근거를 함께 봅니다. 도구를 추가한다고 독립 로그가 늘어나는 것은 아닙니다. Weave·Docent는 이번에 새로 연결하지 않았습니다.</p><a href="https://arxiv.org/html/2510.11977">HAL 원문 →</a></details>
+        <details><summary><b>② TRAIL</b><span>OpenTelemetry·OpenInference 스팬에 오류 유형과 위치를 주석</span></summary><p><b>논문 방법.</b> 구조화된 실행 스팬을 수집하고 추론·실행·계획 오류를 분류하며, 사람이 주석한 오류 위치를 기준으로 판정 모델을 평가했습니다. 근거: §3·§4.1–4.2, Appendix A.7.</p><p><b>우리 적용안.</b> API 오류·Python 오류·제어 진단·제출 계약 위반을 분리하고 각 판정에 event_id와 원문을 붙입니다. 현재 OTLP 스팬 저장이 논문의 OpenInference 스키마 준수나 전체 주석 절차 재현을 의미하지는 않습니다.</p><a href="https://arxiv.org/html/2505.08638v3">TRAIL 원문 →</a></details>
+        <details><summary><b>③ AgentRx</b><span>적용 조건 → 규칙 검사 → 위반 근거 → 핵심 실패 단계 판정</span></summary><p><b>논문 방법.</b> 도구 스키마·정책·앞선 관측에서 guarded constraint를 만들고 적용되는 단계만 검사합니다. 단계별 위반·증거 로그를 LLM judge에 제공해 핵심 실패 지점과 유형을 판정했습니다. 근거: §3.1–3.4, Appendix F.</p><p><b>우리 적용안.</b> 전송 입력과 준비 입력의 불일치, 존재하지 않는 호출 참조, 결과 첨부 누락을 결정적 검사로 먼저 확인합니다. 첫 오류와 최종 실패 원인을 분리하고 불충분한 증거는 미확인으로 남깁니다. 현재의 구조 검사와 논문 전체 진단기는 구분합니다.</p><a href="https://aclanthology.org/2026.findings-emnlp.598/">AgentRx 원문 →</a></details>
+        <details><summary><b>④ Revisit Self-Debugging</b><span>코드 블록 전후의 중간 변수 값을 실행 순서대로 수집</span></summary><p><b>논문 방법.</b> 기본 블록 전후에 계측 코드를 삽입해 변수 상태를 기록하고 실행 trace block을 디버깅 프롬프트에 제공합니다. 긴 기록은 앞·뒤 블록으로 제한했습니다. 근거: §2–4, Appendix D·Figure 10.</p><p><b>우리 적용안.</b> 전처리→학습 경계의 shape·dtype·NaN/Inf 수·행 정렬처럼 공개 입력의 상태 요약을 관측하는 후보입니다. 아직 구축하지 않았습니다. 이 기록을 모델에 주면 하네스 조건이 달라지므로 수집만 하는 조건과 피드백 조건을 별도로 검증해야 합니다.</p><a href="https://aclanthology.org/2025.acl-long.881/">Revisit 원문 →</a></details>
+        <details><summary><b>⑤ Who&amp;When</b><span>어느 구성요소가, 어느 단계에서 실패를 결정했는지 분리</span></summary><p><b>논문 방법.</b> 사람의 책임 에이전트·결정적 오류 단계 주석을 기준으로 전체 로그, 단계별 탐색, 이분 탐색을 비교했습니다. 근거: §3–4, Appendix B.</p><p><b>우리 적용안.</b> 모델 응답·하네스 제어·Python worker·평가기 중 관측된 문제의 위치를 먼저 좁히고 해당 구간을 원본에서 확인합니다. 원 연구는 멀티에이전트 실패 귀속이며, 단일 모델의 API·실행기 오류 분류에 그대로 검증된 방법은 아닙니다.</p><a href="https://proceedings.mlr.press/v267/zhang25cq.html">Who&amp;When 원문 →</a></details>
+      </div>
+      <div class="analysis-actions" style="margin-top:14px"><a href="#methods">수집 연결도 보기</a><a class="advance" href="#checks/live">실제 확보한 근거 확인 →</a></div>
+    </section>
+
     <footer>
       <a href="../research.html#playground">연구 노트로</a>
     </footer>
   </main>
+  <script src="./live-verification.js" defer></script>
   <script src="./capture.js" defer></script>
   <script src="./research.js" defer></script>
 </body>
