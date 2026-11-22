@@ -105,6 +105,7 @@ export type RepeatComparison = z.infer<typeof repeatComparison>;
 
 export const statusLabels = { passed: "통과", recovered: "복구 후 통과", failed: "실패", pending: "종료 미확인" };
 export const stageLabels: Record<string, string> = {
+  setup: "도구 등록", goal: "수치 목표 확정", explore: "사전 탐색",
   plan: "계획", plan_review: "계획 심사", execute: "실행", debug: "디버깅", filter: "수정 정리", final: "최종 재실행",
 };
 const eventLabels: Record<string, string> = {
@@ -114,6 +115,9 @@ const eventLabels: Record<string, string> = {
   response_retrieval: "저장 응답 재조회", python_execution: "Python 실행", execution_result: "실행 결과",
   worker_lifecycle: "워커 상태", resource_sample: "자원 표본", attachment: "피드백 전달",
   plan_tool_observation: "도구 관찰", plan_proposal: "계획 제안", plan_review: "Luna 계획 심사", plan_guard: "계획 검증 결과",
+  tool_defined: "도구 계약 등록", tool_selected: "Luna 도구 선택", goal_frozen: "수치 목표 확정",
+  preparation_ready: "근거 메모리 통과", preparation_blocked: "사전 준비 중단",
+  exploration_feedback: "탐색 보완 요청", goal_evaluation: "수치 목표 검증",
   state_transition: "단계 전환", checkpoint: "코드 체크포인트", controller_feedback: "하네스 진단",
   public_validation: "공개 스키마 검증", artifact_lineage: "예측 파일 변경", artifact_check: "산출물 검사",
   submission: "최종 제출", evaluation: "점수 평가", termination: "실행 종료",
@@ -141,6 +145,10 @@ export const sourceFields: Record<string, string> = {
   cpu_seconds: "누적 CPU 초", rss_bytes: "메모리 RSS 바이트", read_bytes: "읽기 바이트", write_bytes: "쓰기 바이트",
   input_index: "후속 입력 순번", field: "후속 입력 필드", schema_passed: "공개 형식 통과",
   tool_id: "도구 ID", plan_score: "심사 점수", plan_threshold: "통과 기준",
+  tool_kind: "도구 유형", tool_contract_passed: "도구 출력 계약 통과", evidence_count: "저장 근거 수",
+  exploration_calls: "탐색 호출", validation_ap: "검증 AP", target_validation_ap: "목표 검증 AP",
+  target_submission_rows: "목표 제출 행", submission_rows: "검증된 제출 행", goal_met: "수치 목표 달성",
+  validation_predictions_passed: "검증 예측 형식 통과",
   returncode: "프로세스 종료 코드", failed_writes: "기록 쓰기 실패 수", artifact_hash: "산출물 해시",
   macro_f1: "Macro-F1", average_precision: "불량 AP", roc_auc: "ROC-AUC",
   store: "서버 저장", received: "수신 수", accepted_cells: "채택 셀 수",
@@ -158,6 +166,7 @@ export const sourceFields: Record<string, string> = {
 export function eventLabel(event: TraceEvent) {
   if (event.kind === "queue_event") return queueLabels[event.recordedStatus ?? ""] ?? eventLabels.queue_event;
   if (event.kind === "attachment" && event.details.field === "/plan_memory") return "계획 메모리 전달";
+  if (event.kind === "attachment" && event.details.field === "/preparation_memory") return "탐색 근거 전달";
   if (event.kind === "span_end" && typeof event.details.operation === "string") {
     return (eventLabels[event.details.operation] ?? event.details.operation) + " 종료";
   }
@@ -272,6 +281,7 @@ export function eventGroup(event: TraceEvent): "model" | "worker" | "proof" | "f
 
 export function eventOutcome(event: TraceEvent) {
   const status = event.recordedStatus;
+  if (status === "goal_below_target") return "목표 미달";
   if (event.kind === "plan_guard" || event.kind === "plan_review") {
     if (status === "rejected") return "반려";
     if (status === "accepted") return "승인";
