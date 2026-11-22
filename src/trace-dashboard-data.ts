@@ -36,7 +36,9 @@ const traceEvent = z.object({
     fragments: z.array(z.string()).optional(), publicExcerpts: z.array(z.string()).optional(),
   }).optional(),
 });
-const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string() });
+const proof = z.object({ count: z.number(), verified: z.boolean(), link: z.string(),
+  mode: z.enum(["archive_projection", "observed_projection"]).optional(), verifiedAt: z.string().optional(),
+});
 const recoveryCase = z.object({
   request: z.string(), failure: z.string(), feedback: z.string(), attachment: z.string(),
   repair: z.string(), filtered: z.string(), submission: z.string(),
@@ -78,6 +80,7 @@ const traceRun = z.object({
 });
 export const snapshotSchema = z.object({
   version: z.literal(1), scope: z.enum(["sample", "workspace"]),
+  captureProfile: z.object({ enabled: z.boolean(), streaming: z.boolean(), platformLogs: z.boolean(), checkedAt: nullable }).optional(),
   groups: z.array(z.object({ id: z.string(), label: z.string() })),
   costCohort: z.array(z.number().nonnegative()).optional(),
   recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),

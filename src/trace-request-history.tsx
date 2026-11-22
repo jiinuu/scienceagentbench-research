@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { conditionLabel, harnessLabel, stageLabel, type Run, type TraceEvent } from "./trace-dashboard-data";
 import { callShare, percentage } from "./trace-cost-data";
+import { TraceMessage } from "./trace-message";
 
 function responseState(run: Run, request: TraceEvent) {
   const result = run.events.slice(run.events.indexOf(request) + 1)
@@ -26,11 +27,8 @@ function RequestBody({ request, local }: { request: TraceEvent; local: boolean }
   const stored = fields.flatMap(([key, label]) => parts?.[key] ? [{ label, part: parts[key] }] : []);
   if (!stored.length) return <p className="request-note">이 호출의 요청 본문이 스냅샷에 없습니다.</p>;
   return <>
-    {stored.map(({ label, part }) => <div className="request-message" key={label}>
-      <h4>{label}<span className="mono">{part.chars.toLocaleString("ko-KR")}자</span></h4>
-      {part.omittedAt && <p className="request-note">이 파일에는 일부 본문만 저장되어 있습니다.</p>}
-      <pre aria-label={label} tabIndex={0}>{part.text}</pre>
-    </div>)}
+    {stored.map(({ label, part }) => <TraceMessage key={label} part={part} title={label}
+      kind={label === "모델 입력" ? "input" : "text"}/>)}
     {request.wireRequests?.map((attempt, index) => <details className="request-wire" key={index}>
       <summary>HTTP 전송 시도 {index + 1}의 JSON 전문
         <span className="mono">{attempt.httpStatus !== null ? `HTTP ${attempt.httpStatus}` : transportLabels[attempt.status] ?? attempt.status}</span>

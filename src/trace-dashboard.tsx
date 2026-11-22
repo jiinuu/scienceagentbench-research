@@ -13,6 +13,8 @@ import {
 } from "./trace-dashboard-data";
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
+import { IOPanel } from "./trace-io-panel";
+import { TraceMessage } from "./trace-message";
 import { CostDetails, CostDialog } from "./trace-cost";
 import { callShare, costCohort, costFor, percentage, positionText } from "./trace-cost-data";
 import "./trace-dashboard.css";
@@ -322,7 +324,7 @@ function PaperAnalysis({ run, all, method, setMethod, open, showOriginal }: {
   </div>;
 }
 
-function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
+function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; profile: Snapshot["captureProfile"] }) {
   const events = run.events;
   const sources: Array<{
     name: string; caption: string; kinds: string[];
@@ -334,7 +336,7 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
     { name: "Python · psutil", kinds: [], caption: "실행·출력·워커 자원",
       select: e => ["worker_lifecycle", "resource_sample", "python_execution"].includes(e.kind) || e.details.operation === "python_execution" },
     { name: "OpenAI Agents SDK", proof: run.proof.agents, kinds: [], caption: "플랫폼 수신 확인",
-      select: (e: TraceEvent) => Boolean(run.proof.agents && e.primary && e.call) },
+      select: (e: TraceEvent) => Boolean(run.proof.agents && (run.proof.agents.mode ? e.details.atof_scope : e.primary && e.call)) },
     { name: "NVIDIA NeMo Relay", proof: run.proof.relay, kinds: [], caption: "ATOF 구간 연결",
       select: (e: TraceEvent) => e.details.atof_scope === true },
     { name: "OpenTelemetry · Phoenix", proof: run.proof.otel, kinds: [], caption: "저장 스팬 대조",
@@ -342,20 +344,28 @@ function SourcePanel({ run, open }: { run: Run; open: OpenEvidence }) {
     { name: "하네스 · ClinTox", kinds: ["queue_event", "public_validation", "submission", "evaluation"], caption: "대기열·제출·채점" },
   ];
   return <div className="source-items">
+    {profile?.enabled && <div className="collector-profile"><strong><Check size={14}/>새 실행 자동 수집</strong>
+      <p>모델·전송·Python·제출 기록을 수집하고 Relay, Phoenix, OpenAI Traces에 연결합니다.</p>
+      {profile.checkedAt && <small>설정 확인 {new Date(profile.checkedAt).toLocaleString("ko-KR")}</small>}
+    </div>}
     {sources.map(item => {
       const observed = events.filter(e => item.select?.(e) ?? item.kinds.includes(e.kind));
       const count = item.proof?.count ?? observed.length;
       const link = item.proof?.link ? safeLink(item.proof.link) : undefined;
-      const state = item.proof?.verified ? "검증" : count ? "수집" : "미계측";
+      const projected = item.proof?.mode === "archive_projection";
+      const state = item.proof?.verified ? "연결 검증" : count ? "수집" : "기록 없음";
       const heading = <><div><strong>{item.name}</strong><small>{item.caption}</small></div>
         <span className={count ? "source-state collected" : "source-state"}><Dot status={count ? "passed" : "pending"}/>{state}{count ? " " + count : ""}</span></>;
-      return observed.length || link ? <details className="source-entry" key={item.name} name="trace-source">
+      return <details className="source-entry" key={item.name} name="trace-source">
         <summary className="source-item">{heading}<ChevronDown size={14}/></summary>
         <div className="source-evidence">
+          {projected && <p className="source-explanation">저장된 실행 기록을 이 도구의 형식으로 변환했습니다. 당시 수집하지 않은 로그는 추가하지 않았습니다.</p>}
+          {item.proof?.verifiedAt && <p className="source-explanation">수신·연결 확인 {new Date(item.proof.verifiedAt).toLocaleString("ko-KR")}</p>}
+          {!count && <p className="source-explanation">이 실행에 남아 있는 기록이 없습니다.{profile?.enabled && " 새 실행에는 자동 수집 설정을 적용합니다."}</p>}
           {link && <a className="evidence-link" href={link} target="_blank" rel="noreferrer">도구의 기록 열기<ArrowUpRight size={13}/></a>}
           {observed.map(event => <EvidenceLink key={event.id} run={run} id={event.id} open={open}/>)}
         </div>
-      </details> : <div className="source-item" key={item.name}>{heading}</div>;
+      </details>;
     })}
   </div>;
 }
@@ -401,51 +411,6 @@ function ReasoningSummary({ event, sample, fixture, openResponse }: {
 
 type Body = NonNullable<TraceEvent["body"]>;
 type IORecord = { event: TraceEvent; body: Body; label: string };
-
-const ioPageSize = 60_000;
-
-function ioPageOffsets(text: string) {
-  const offsets = [0];
-  let start = 0;
-  while (text.length - start > ioPageSize) {
-    let end = start + ioPageSize;
-    const lineEnd = text.lastIndexOf("\n", end - 1);
-    const lastChar = text.charCodeAt(end - 1);
-    if (lineEnd >= start + ioPageSize / 2) end = lineEnd + 1;
-    else if (lastChar >= 0xd800 && lastChar <= 0xdbff) end--;
-    offsets.push(end);
-    start = end;
-  }
-  return [...offsets, text.length];
-}
-
-function IOPanel({ part, title }: {
-  part: Body["parts"][keyof Body["parts"]]; title: string;
-}) {
-  const text = part?.text ?? "";
-  const offsets = useMemo(() => ioPageOffsets(text), [text]);
-  const count = offsets.length - 1;
-  const [page, setPage] = useState(0);
-  const [copyStatus, setCopyStatus] = useState("");
-  return <section className="io-content" aria-label={title}>
-    <div className="io-panel-heading"><h3>{title}</h3>
-      {part && <span>{part.chars.toLocaleString("ko-KR")}자{part.omittedAt && (part.omittedAt === "start" ? " · 끝부분만 표시" : " · 앞부분만 표시")}</span>}
-    </div>
-    {count > 1 && <div className="io-pages">
-      <button type="button" disabled={page === 0} aria-label="이전 페이지" onClick={() => setPage(page - 1)}><ArrowLeft size={14}/></button>
-      <label><select aria-label={title + " 페이지"} value={page} onChange={event => setPage(Number(event.target.value))}>
-        {offsets.slice(0, -1).map((start, index) => <option key={start} value={index}>{index + 1}</option>)}
-      </select> / {count}</label>
-      <button type="button" disabled={page === count - 1} aria-label="다음 페이지" onClick={() => setPage(page + 1)}><ArrowRight size={14}/></button>
-      <button type="button" className="io-copy" aria-live="polite" onClick={async () => {
-        try { await navigator.clipboard.writeText(text); setCopyStatus("복사됨"); }
-        catch { setCopyStatus("복사 권한 확인"); }
-      }}>{copyStatus || "본문 전체 복사"}</button>
-    </div>}
-    {text ? <pre key={page} tabIndex={0}>{text.slice(offsets[page], offsets[page + 1])}</pre> :
-      <p className="io-empty">{part ? "기록된 출력 없음" : "본문 기록 없음"}</p>}
-  </section>;
-}
 
 const requestParts = [
   ["input", "요청 입력"], ["system", "시스템 메시지"], ["instructions", "API 지시문"],
@@ -494,8 +459,9 @@ function IODialog({ records, initial, close }: { records: IORecord[]; initial: I
         {messages.map(([key, label]) => <button key={key} type="button"
           aria-pressed={messageKey === key} onClick={() => setMessage(key)}>{label}</button>)}
       </nav>}
-      <IOPanel key={event.id + messageKey} part={parts.output ?? parts[messageKey]}
-        title={parts.output ? "Luna 응답 본문" : messageKey === "input" ? "Luna에 보낸 입력" : messageLabel}/>
+      <TraceMessage key={event.id + messageKey} part={parts.output ?? parts[messageKey]}
+        kind={parts.output ? "output" : messageKey === "input" ? "input" : "text"}
+        title={parts.output ? "Luna가 반환한 응답" : messageKey === "input" ? "Luna에 보낸 입력" : messageLabel}/>
     </div>}
   </dialog>;
 }
@@ -802,7 +768,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           </nav>}
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
-          {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open}/></div>}
+          {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open} profile={snapshot.captureProfile}/></div>}
           {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
             run={run} all={snapshot.runs} open={open}/>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
