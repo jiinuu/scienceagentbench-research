@@ -9,7 +9,7 @@ import {
   checksFor, comparePaths, conditionLabel, elapsed, eventGroup, eventOutcome, executionGroups,
   executionIdentity, firstEvent, harnessLabel, issueLabels, issuesFor, logGroups, logLabel, problemLabel, reasoningSummaryCount,
   relatedRuns, safeLink, snapshotSchema, sourceFields, stageLabel, statusLabels,
-  type Run, type Snapshot, type TraceEvent,
+  type RepeatComparison, type Run, type Snapshot, type TraceEvent,
 } from "./trace-dashboard-data";
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
@@ -53,7 +53,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -236,6 +236,50 @@ function HarnessPanel({ sections, run, all, open }: {
         <span>DatawiseAgent 원 논문</span><ArrowUpRight size={13}/>
       </a>}
     </div>
+  </div>;
+}
+
+function RepeatPanel({ batch, runs, open }: { batch: RepeatComparison; runs: Run[]; open: OpenEvidence }) {
+  const [left, right] = batch.series;
+  const repeatNumbers = [...new Set(batch.series.flatMap(series => series.members.map(member => member.repeat)))].sort((a, b) => a - b);
+  const metrics = batch.series.map(series => {
+    const values = series.members.flatMap(member => member.ap === null ? [] : [member.ap]);
+    return { count: values.length, average: values.length ? values.reduce((total, value) => total + value, 0) / values.length : null };
+  });
+  const [baseline, toolLearning] = metrics;
+  const change = baseline.average !== null && toolLearning.average !== null ? toolLearning.average - baseline.average : null;
+  const eligible = right.members.reduce((total, item) => total + (item.eligible ?? 0), 0);
+  const recurrences = right.members.reduce((total, item) => total + (item.recurrences ?? 0), 0);
+  const format = (value: number | null) => value === null ? "—" : value.toFixed(4);
+  return <div className="repeat-panel scroller" aria-label="KAMP 반복 실험 결과">
+    <p className="repeat-lead">동일 평가 631건 · Luna low · standard</p>
+    <table className="repeat-table">
+      <thead><tr><th scope="col">실험</th><th scope="col">v{left.version} 계획 심사</th>
+        <th scope="col">v{right.version} 도구 학습</th></tr></thead>
+      <tbody>
+        <tr className="repeat-average"><th scope="row">평균 AP</th>{metrics.map((group, index) =>
+          <td key={batch.series[index].version}><strong className="mono">{format(group.average)}</strong>
+            <small>유효 {group.count}/{batch.series[index].members.length}</small></td>)}</tr>
+        {repeatNumbers.map(number => <tr key={number}>
+          <th scope="row">{number}회</th>
+          {batch.series.map(series => {
+            const member = series.members.find(item => item.repeat === number);
+            const run = member?.run ? runs.find(item => item.id === member.run) : undefined;
+            const value = member?.ap === null ? "미채점" : format(member?.ap ?? null);
+            const recorded = run?.events.find(event => typeof event.details.average_precision === "number");
+            return <td key={series.version}>
+              {run ? <EvidenceLink run={run} id={recorded?.id ?? firstEvent(run)} label={`AP ${value} · 트레이스`} open={open}/>
+                : <span>{value}</span>}
+              {member?.eligible != null && <small>적법한 참조 {member.eligible}개 · 오분류 {member.recurrences}건</small>}
+              {run && member?.rejectEvent && <EvidenceLink run={run} id={member.rejectEvent}
+                label="참조 차단 근거" open={open}/>}
+            </td>;
+          })}
+        </tr>)}
+      </tbody>
+    </table>
+    <p className="repeat-lead">{change !== null && <span>평균 AP 차이 <strong className="mono">{change > 0 ? "+" : ""}{change.toFixed(4)}</strong> · </span>}
+      <span>v{right.version} 관찰 참조 검사 <strong>{eligible}개 중 오분류 {recurrences}건</strong></span></p>
   </div>;
 }
 
@@ -593,6 +637,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const versionTitle = run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
+  const repeatComparison = snapshot.repeatComparisons?.find(batch =>
+    batch.series.some(series => series.members.some(member => member.run === run.id)))
+    ?? (run.group === "kamp" ? snapshot.repeatComparisons?.at(-1) : undefined);
   useEffect(() => {
     if (!versionTitle) return;
     const originalTitle = document.title;
@@ -621,6 +668,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (route === "recovery" && run.recoveryCase) return "recovery";
     if (route === "requests" && run.calls) return "requests";
     if (route === "harness" && run.harnessDetails) return "harness";
+    if (route === "repeats" && repeatComparison) return "repeats";
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
@@ -722,6 +770,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           setProblemsOnly(false);
         }}/>
         <section className="center-pane pane" aria-label="실행 흐름과 분석">
+          {view === "repeats" && repeatComparison ? <div className="run-title">
+            <div className="run-heading"><h2>{repeatComparison.title}</h2></div>
+          </div> : <>
           <div className="run-title">
             <div><div className="run-heading"><h2>{versionTitle || harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
               <p className="run-caption"><span className="mono">{execution.name}</span>{conditionLabel(run) && <span>{conditionLabel(run)}</span>}
@@ -749,9 +800,11 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           </button> : <div className="problem-spotlight clear">
             <CircleCheck size={18}/><span><strong>{run.outcome === "pending" ? "종료 및 문제 기록 확인 중" : "관측된 문제 로그 없음"}</strong></span>
           </div>}
+          </>}
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
               <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
+              {repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
               {run.harnessDetails && <button aria-pressed={view === "harness"} onClick={() => setView("harness")}><Layers3 size={16}/>하네스 상세</button>}
               {run.recoveryCase && <button type="button" onClick={() => openRecovery(run)}><Workflow size={16}/>복구 흐름</button>}
               {run.calls > 0 && <button type="button" onClick={openRequests}><Radio size={16}/>요청 전문</button>}
@@ -771,6 +824,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open} profile={snapshot.captureProfile}/></div>}
           {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
             run={run} all={snapshot.runs} open={open}/>}
+          {view === "repeats" && repeatComparison && <RepeatPanel batch={repeatComparison} runs={snapshot.runs} open={open}/>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>

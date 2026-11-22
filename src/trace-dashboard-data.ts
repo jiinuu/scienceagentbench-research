@@ -78,16 +78,30 @@ const traceRun = z.object({
   task: z.string().optional(),
   metrics: z.object({ averagePrecision: z.number().min(0).max(1), rocAuc: z.number().min(0).max(1) }).nullable().optional(),
 });
+const repeatSeries = z.object({
+  version: z.string(),
+  members: z.array(z.object({
+    repeat: z.number().int().positive(), run: nullable,
+    ap: z.number().min(0).max(1).nullable(), auc: z.number().min(0).max(1).nullable(),
+    eligible: z.number().int().nonnegative().nullable(), recurrences: z.number().int().nonnegative().nullable(),
+    rejectEvent: nullable.optional(),
+  })),
+});
+const repeatComparison = z.object({
+  id: z.string(), title: z.string(), series: z.tuple([repeatSeries, repeatSeries]),
+});
 export const snapshotSchema = z.object({
   version: z.literal(1), scope: z.enum(["sample", "workspace"]),
   captureProfile: z.object({ enabled: z.boolean(), streaming: z.boolean(), platformLogs: z.boolean(), checkedAt: nullable }).optional(),
   groups: z.array(z.object({ id: z.string(), label: z.string() })),
   costCohort: z.array(z.number().nonnegative()).optional(),
   recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),
+  repeatComparisons: z.array(repeatComparison).optional(),
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Run = z.infer<typeof traceRun>;
 export type TraceEvent = z.infer<typeof traceEvent>;
+export type RepeatComparison = z.infer<typeof repeatComparison>;
 
 export const statusLabels = { passed: "통과", recovered: "복구 후 통과", failed: "실패", pending: "종료 미확인" };
 export const stageLabels: Record<string, string> = {
