@@ -70,7 +70,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -289,6 +289,7 @@ const searchStopLabels: Record<string, string> = {
   reserved_submission_budget: "재실행에 필요한 예산 확보",
   proposal_unavailable: "다음 후보 응답 없음",
   proposal_evidence_mismatch: "다음 후보의 근거가 측정 기록과 불일치",
+  preparation_blocked: "검증 근거 정리에서 중단",
 };
 
 function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: OpenEvidence }) {
@@ -302,7 +303,9 @@ function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: 
   const active = search.rounds[index];
   const recipeLabel = (name: string) => actionRecipeLabels[name] ?? name;
   const candidateLabel = (name: string) => actionCandidateLabels[name] ?? name;
-  const stop = search.stop ? searchStopLabels[search.stop] ?? search.stop : "후보 비교 완료 전 종료";
+  const preparationFailure = run.events.find(event => event.kind === "preparation_blocked" && event.status === "fail");
+  const stop = search.stop ? searchStopLabels[search.stop] ?? search.stop
+    : preparationFailure ? searchStopLabels.preparation_blocked : "후보 비교 완료 전 종료";
   const finalProof = search.verified ? run.events.find(event => event.kind === "evidence_action_verified" && event.status === "pass") : undefined;
   return <section className="action-evidence candidate-search-panel" aria-label="최고 후보 탐색 비교">
     <header>
@@ -345,10 +348,110 @@ function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: 
     <div className="search-evidence-links">
       {active?.proposalEvent && <EvidenceLink run={run} id={active.proposalEvent} open={open} label="선택 근거 로그"/>}
       {active?.measurementEvent && <EvidenceLink run={run} id={active.measurementEvent} open={open} label="검증·보존 로그"/>}
-      <EvidenceLink run={run} id={search.stopEvent} open={open} label={stop}/>
+      <EvidenceLink run={run} id={search.stopEvent ?? preparationFailure?.id ?? null} open={open} label={stop}/>
       {finalProof && <EvidenceLink run={run} id={finalProof.id} open={open} label="최종 반영 확인"/>}
     </div>
   </section>;
+}
+
+type SearchRepeat = NonNullable<NonNullable<Run["candidateSearch"]>["repeat"]>;
+
+function CandidateRepeatPanel({ cohort, runs, open }: { cohort: SearchRepeat; runs: Run[]; open: OpenEvidence }) {
+  const members = runs.filter(item => item.candidateSearch?.repeat?.batch === cohort.batch);
+  const domains = [...new Set(members.map(item => item.group))];
+  const average = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  const format = (value: number | null | undefined) => value == null ? "—" : value.toFixed(4);
+  const delta = (value: number | null) => value == null ? "—" : (value > 0 ? "+" : "") + value.toFixed(4);
+  return <div className="repeat-panel candidate-repeat-panel scroller" aria-label="태스크카드 반복 비교">
+    <p className="repeat-lead">조건당 {cohort.total}회 · 동일 첫 후보와 분할 · Luna low · standard · 최대 40호출</p>
+    <div className="candidate-repeat-grid">
+      {domains.map(domain => {
+        const cases = members.filter(item => item.group === domain);
+        const metric = cases[0]?.candidateSearch?.metric === "average_precision" ? "불량 AP" : "Macro ROC-AUC";
+        const pairs = Array.from({ length: cohort.total }, (_, offset) => {
+          const index = offset + 1;
+          const atIndex = cases.filter(item => item.candidateSearch?.repeat?.index === index);
+          const first = atIndex.find(item => item.candidateSearch?.mode === "first");
+          const search = atIndex.find(item => item.candidateSearch?.mode === "search");
+          const a = first?.candidateSearch?.evaluation;
+          const b = search?.candidateSearch?.evaluation;
+          return { index, first, search, a, b, difference: a != null && b != null ? b - a : null };
+        });
+        const aScores = pairs.flatMap(item => item.a == null ? [] : [item.a]);
+        const bScores = pairs.flatMap(item => item.b == null ? [] : [item.b]);
+        const changes = pairs.flatMap(item => item.difference === null ? [] : [item.difference]);
+        const winners = changes.filter(value => value > 0).length;
+        const ties = changes.filter(value => value === 0).length;
+        const completedSearches = pairs.flatMap(pair => {
+          const search = pair.search?.candidateSearch;
+          return search?.verified && search.rounds.length ? [search] : [];
+        });
+        const preserved = completedSearches.filter(search => {
+          const seed = search.rounds[0].incumbent;
+          const best = search.rounds.at(-1)?.incumbent;
+          return best?.recipe === seed.recipe && best.candidate === seed.candidate;
+        }).length;
+        const recipes = new Map<string, number[]>();
+        const stops = new Map<string, number>();
+        for (const pair of pairs) {
+          const reason = pair.search?.candidateSearch?.stop ?? (pair.search?.events.some(
+            event => event.kind === "preparation_blocked" && event.status === "fail") ? "preparation_blocked" : null);
+          if (reason) stops.set(reason, (stops.get(reason) ?? 0) + 1);
+          for (const round of pair.search?.candidateSearch?.rounds ?? []) {
+            if (!round.scores.length) continue;
+            const values = recipes.get(round.recipe) ?? [];
+            values.push(Math.max(...round.scores.map(item => item.score)));
+            recipes.set(round.recipe, values);
+          }
+        }
+        const scoreCell = (item: Run | undefined, value: number | null | undefined, label: string) => item
+          ? <button type="button" className="repeat-score-button mono" aria-label={`${label} ${value == null ? "미채점" : format(value)} 로그`}
+            onClick={() => open(item.candidateSearch?.stopEvent ?? item.events.find(event =>
+              event.kind === "preparation_blocked" && event.status === "fail")?.id ?? firstEvent(item), item)}>
+            {value == null ? "미채점" : format(value)}
+          </button>
+          : <span className="subtext">기록 없음</span>;
+        return <section className="candidate-repeat-domain" key={domain} aria-label={`${domain === "kamp" ? "KAMP" : "ClinTox"} 반복 결과`}>
+          <h3>{domain === "kamp" ? "KAMP" : "ClinTox"} <span>{metric}</span></h3>
+          <p className="candidate-repeat-outcome">
+            <strong>평균 차이 <span className="mono">{delta(average(changes))}</span></strong>
+            <span>{winners}승 {ties}무 {changes.length - winners - ties}패 · 공통 유효 {changes.length}/{cohort.total}</span>
+          </p>
+          <table className="repeat-table candidate-repeat-table">
+            <thead><tr><th scope="col">회차</th><th scope="col">기존</th><th scope="col">v4.3.0</th><th scope="col">차이</th></tr></thead>
+            <tbody>
+              <tr className="repeat-average"><th scope="row">평균</th>
+                <td><strong className="mono">{format(average(aScores))}</strong><small>유효 {aScores.length}/{cohort.total}</small></td>
+                <td><strong className="mono">{format(average(bScores))}</strong><small>유효 {bScores.length}/{cohort.total}</small></td>
+                <td><strong className="mono">{delta(average(changes))}</strong></td>
+              </tr>
+              {pairs.map(({ index, first, search, a, b, difference }) => <tr key={index}>
+                <th scope="row">{index}회</th>
+                <td>{scoreCell(first, a, `기존 ${index}회`)}</td>
+                <td>{scoreCell(search, b, `v4.3.0 ${index}회`)}</td>
+                <td className="mono">{delta(difference)}</td>
+              </tr>)}
+            </tbody>
+          </table>
+          {!!recipes.size && <dl className="candidate-repeat-recipes" aria-label="모델군별 검증 평균">
+            <dt>모델군별 검증 평균 {completedSearches.length > 0 &&
+              <strong>{preserved === completedSearches.length
+                ? `첫 후보 유지 ${preserved}/${completedSearches.length}`
+                : `최고 후보 갱신 ${completedSearches.length - preserved}/${completedSearches.length}`}</strong>}</dt>
+            {[...recipes].map(([recipe, values]) => <dd key={recipe}>
+              <span>{actionRecipeLabels[recipe] ?? recipe}</span>
+              <strong className="mono">{format(average(values))}</strong>
+              <small>{values.length}/{cohort.total}회</small>
+            </dd>)}
+          </dl>}
+          {!!stops.size && <p className="candidate-repeat-stops">
+            {[...stops].map(([reason, count]) => <span key={reason}>{searchStopLabels[reason] ?? reason} <b>{count}회</b></span>)}
+          </p>}
+        </section>;
+      })}
+    </div>
+    <p className="repeat-lead">회차 점수를 누르면 후보 선택과 종료 로그가 열립니다.</p>
+  </div>;
 }
 
 function HarnessPanel({ sections, run, all, open }: {
@@ -774,6 +877,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
+  const candidateRepeat = run.candidateSearch?.repeat;
   const versionTitle = run.candidateSearch
     ? `${run.task} · ${run.candidateSearch.mode === "search" ? "후보 반복 탐색 v4.3.0" : "기존 단일 선택"}`
     : run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
@@ -810,6 +914,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (route === "coverage" && run.captureAudit) return "coverage";
     if (route === "harness" && run.harnessDetails) return "harness";
     if (route === "repeats" && repeatComparison) return "repeats";
+    if (route === "search-repeats" && candidateRepeat) return "search-repeats";
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
@@ -846,6 +951,14 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (other.id !== run.id || !other.issues.some(issue => issue.evidence === id)) setProblemsOnly(false);
     setView("logs");
   };
+  const openSearchRepeats = () => {
+    const url = new URL(window.location.href);
+    if (sample || run.publicId) url.searchParams.set("run", sample ? run.id : run.publicId!);
+    url.searchParams.set("view", "search-repeats");
+    window.history.replaceState(null, "", url);
+    setView("search-repeats");
+  };
+  const comparisonTitle = view === "search-repeats" ? "KAMP·ClinTox 반복 비교" : view === "repeats" ? repeatComparison?.title : null;
   const failure = run.events.find(event => event.id === run.firstFailure);
   function showFullView(nextView: "recovery" | "requests", target: Run, event: string) {
     open(event, target);
@@ -911,8 +1024,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           setProblemsOnly(false);
         }}/>
         <section className="center-pane pane" aria-label="실행 흐름과 분석">
-          {view === "repeats" && repeatComparison ? <div className="run-title">
-            <div className="run-heading"><h2>{repeatComparison.title}</h2></div>
+          {comparisonTitle ? <div className="run-title">
+            <div className="run-heading"><h2>{comparisonTitle}</h2></div>
           </div> : <>
           <div className="run-title">
             <div><div className="run-heading"><h2>{versionTitle || harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
@@ -945,8 +1058,13 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           <div className="view-toolbar">
             <nav aria-label="대시보드 보기">
               {run.captureAudit && <button aria-pressed={view === "coverage"} onClick={() => setView("coverage")}><Check size={16}/>기록 검증</button>}
-              <button aria-pressed={view === "logs"} onClick={() => setView("logs")}><ListTree size={16}/>실행 로그</button>
-              {repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
+              <button aria-pressed={view === "logs"} onClick={() => {
+                if (view === "search-repeats") open(selected?.id ?? firstEvent(run));
+                else setView("logs");
+              }}><ListTree size={16}/>실행 로그</button>
+              {candidateRepeat ? <button aria-pressed={view === "search-repeats"} onClick={openSearchRepeats}>
+                <GitCompareArrows size={16}/>{candidateRepeat.total}회 비교
+              </button> : repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
               {run.harnessDetails && <button aria-pressed={view === "harness"} onClick={() => setView("harness")}><Layers3 size={16}/>하네스 상세</button>}
               {run.recoveryCase && <button type="button" onClick={() => openRecovery(run)}><Workflow size={16}/>복구 흐름</button>}
               {run.calls > 0 && <button type="button" onClick={openRequests}><Radio size={16}/>요청 전문</button>}
@@ -970,6 +1088,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
             run={run} all={snapshot.runs} open={open}/>}
           {view === "repeats" && repeatComparison && <RepeatPanel batch={repeatComparison} runs={snapshot.runs} open={open}/>}
+          {view === "search-repeats" && candidateRepeat && <CandidateRepeatPanel cohort={candidateRepeat} runs={snapshot.runs} open={open}/>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>

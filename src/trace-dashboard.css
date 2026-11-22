@@ -547,6 +547,27 @@ button.call-row:hover { background: #e9ece2; }
 .search-measurement > strong { color: var(--brand-strong); }
 .search-evidence-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; }
 .search-evidence-links .evidence-link { min-height: 28px; }
+.candidate-repeat-panel { padding: 10px 14px; }
+.candidate-repeat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.candidate-repeat-domain { min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 10px; }
+.candidate-repeat-domain h3 { font-size: 16px; }
+.candidate-repeat-domain h3 span { color: var(--secondary); font-size: 12px; font-weight: 500; padding-inline-start: 4px; }
+.candidate-repeat-outcome { display: flex; gap: 4px 8px; flex-wrap: wrap; color: var(--secondary); font-size: 12px; margin: 5px 0 8px; }
+.candidate-repeat-outcome strong { color: var(--brand-strong); }
+.candidate-repeat-table th, .candidate-repeat-table td { padding: 4px; }
+.candidate-repeat-table .repeat-average strong { font-size: 14px; }
+.repeat-score-button {
+  min-height: 28px; border: 0; padding: 2px 4px; font-size: 12px; color: var(--brand-strong);
+  background: transparent; text-decoration: underline; text-underline-offset: 2px;
+}
+.repeat-score-button:hover { background: var(--active); }
+.candidate-repeat-recipes { margin-top: 8px; display: grid; gap: 3px; font-size: 12px; }
+.candidate-repeat-recipes dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; color: var(--secondary); margin-bottom: 3px; }
+.candidate-repeat-recipes dt strong { color: var(--brand-strong); }
+.candidate-repeat-recipes dd { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 6px; }
+.candidate-repeat-recipes small { color: var(--secondary); }
+.candidate-repeat-stops { display: flex; flex-wrap: wrap; gap: 3px 8px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; color: var(--secondary); font-size: 12px; }
+@media (max-width: 720px) { .candidate-repeat-grid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
   .search-round-detail { grid-template-columns: 1fr; }
   .search-measurement { justify-items: start; }
