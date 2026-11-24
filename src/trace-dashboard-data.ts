@@ -124,6 +124,30 @@ const repeatSeries = z.object({
 const repeatComparison = z.object({
   id: z.string(), title: z.string(), series: z.tuple([repeatSeries, repeatSeries]),
 });
+const agentsApiComparison = z.object({
+  id: z.string(), model: z.string(), effort: z.string(), repeats: z.number(),
+  pricedAt: z.string(), pricingSource: z.string(), notes: z.array(z.string()),
+  tasks: z.array(z.object({
+    task: z.string(), label: z.string(), metric: z.string(), target: z.number(), comparisonDelta: z.number(),
+    rows: z.object({ train: z.number(), validation: z.number(), test: z.number() }),
+    arms: z.array(z.object({
+      run: z.string(), label: z.string(), kind: z.string(), score: z.number(), valid: z.boolean(),
+      calls: z.number(), elapsed: z.number(), failures: z.number(), recoveries: z.number(),
+      usage: z.object({ input_tokens: z.number(), cached_tokens: z.number(), output_tokens: z.number() }),
+      cost: z.object({ usd: z.number(), cacheWriteKnown: z.boolean() }), hostedReferenceUsd: z.number().optional(),
+    })),
+    failures: z.array(z.object({
+      label: z.string(), before: z.string(), after: z.string(), explanation: z.string(), exactFeedback: z.boolean(),
+      failure: nullable, repair: nullable, verified: nullable, feedback: nullable,
+    })),
+    history: z.array(z.object({
+      round: z.number(), recipe: z.string(), reason: z.string(), improved: z.boolean(), event: z.string(),
+      incumbent: z.object({ recipe: z.string(), candidate: z.string(), score: z.number() }),
+      scores: z.array(z.object({ candidate: z.string(), score: z.number() })),
+    })),
+    validation_differences: z.array(z.object({ recipe: z.string(), candidate: z.string(), native: z.number(), reference: z.number() })),
+  })),
+});
 export const snapshotSchema = z.object({
   version: z.literal(1), scope: z.enum(["sample", "workspace"]),
   captureProfile: z.object({ enabled: z.boolean(), streaming: z.boolean(), platformLogs: z.boolean(), checkedAt: nullable }).optional(),
@@ -131,11 +155,13 @@ export const snapshotSchema = z.object({
   costCohort: z.array(z.number().nonnegative()).optional(),
   recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),
   repeatComparisons: z.array(repeatComparison).optional(),
+  agentsApiComparisons: z.array(agentsApiComparison).optional(),
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Run = z.infer<typeof traceRun>;
 export type TraceEvent = z.infer<typeof traceEvent>;
 export type RepeatComparison = z.infer<typeof repeatComparison>;
+export type AgentsApiComparison = z.infer<typeof agentsApiComparison>;
 
 export const statusLabels = { passed: "통과", recovered: "복구 후 통과", failed: "실패", pending: "종료 미확인" };
 export const stageLabels: Record<string, string> = {
@@ -145,6 +171,7 @@ export const stageLabels: Record<string, string> = {
   candidate_search: "다음 후보 탐색",
 };
 const eventLabels: Record<string, string> = {
+  agents_generation: "Agents API 모델 생성", agents_command: "호스팅 명령 실행", budget_verification: "예산 사후 검증",
   trial_config: "실행 조건", queue_event: "작업 배정", request_input: "Luna 요청",
   model_call: "Luna 호출", model_response: "Luna 응답", model_error: "Luna 오류",
   transport_attempt: "HTTP 전송", stream_receipt: "SSE 수신", stream_end: "스트림 종료",
@@ -172,6 +199,7 @@ const queueLabels: Record<string, string> = {
   runner_exited: "자식 프로세스 종료", record_reused: "기존 기록 사용",
 };
 export const issueLabels: Record<string, string> = {
+  native_command: "호스팅 명령 실패",
   controller: "하네스 제어 피드백",
   python: "Python 실행 실패", validation: "공개 스키마 검사 실패",
   plan_reference: "관찰 참조 오분류",
@@ -179,6 +207,7 @@ export const issueLabels: Record<string, string> = {
   scheduler: "실행 프로세스 종료 오류", termination: "정상 완료 없이 종료",
 };
 export const sourceFields: Record<string, string> = {
+  input_scope: "공개된 모델 입력 범위", generated_calls: "모델 생성 스팬 수", model: "모델", effort: "추론 강도",
   event_type: "이벤트 유형", sequence_number: "수신 순번", input_tokens: "입력 토큰",
   output_tokens: "출력 토큰", reasoning_tokens: "추론 토큰", cached_input_tokens: "캐시 적중 토큰",
   summary_fragments: "추론 요약 조각", request_id: "서버 요청 ID", response_id: "응답 ID",
@@ -227,12 +256,13 @@ export function stageLabel(stage: string | null) {
 
 export function conditionLabel(run: Run) {
   const { input_level, effort, reasoning_mode, model } = run.condition;
-  return [run.candidateSearch ? model : null, input_level?.replace("level_", "L").toUpperCase(), effort, reasoning_mode]
+  return [run.candidateSearch || run.condition.harness === "agents_api" ? model : null, input_level?.replace("level_", "L").toUpperCase(), effort, reasoning_mode]
     .filter(Boolean).join(" · ");
 }
 
 export function harnessLabel(run: Run) {
   const name = run.condition.harness;
+  if (name === "agents_api") return "OpenAI Agents API";
   if (run.group === "queue" || run.name.endsWith("-queue")) return "스케줄러 검증";
   if (run.group === "transport") return "Luna API 전송 검증";
   if (name === "reference") return "로지스틱 회귀 참조";
@@ -278,7 +308,7 @@ export function logGroups(run: Run) {
   for (const event of run.events) {
     const id = event.call ?? (beganCalls ? "final" : "setup");
     if (event.call) beganCalls = true;
-    const label = event.call?.replace(/^call-/, "호출 ") ?? (beganCalls ? "마무리·채점" : "실행 준비");
+    const label = event.call?.replace(/^call-/, "호출 ").replace(/^command-/, "명령 ").replace(/^generation-/, "생성 ") ?? (beganCalls ? "마무리·채점" : "실행 준비");
     const group = groups.get(id) ?? { id, label, events: [], problems: 0, stage: null };
     group.events.push(event);
     if (issues.has(event.id)) group.problems++;
@@ -322,8 +352,8 @@ export function problemLabel(run: Run, event: TraceEvent) {
 export function eventGroup(event: TraceEvent): "model" | "worker" | "proof" | "flow" {
   const kind = (event.kind === "span_end" || event.kind === "execution_result") && typeof event.details.operation === "string"
     ? event.details.operation : event.kind;
-  if (["request_input", "model_call", "model_response", "model_error", "stream_receipt", "stream_end", "transport_attempt", "response_retrieval"].includes(kind)) return "model";
-  if (["python_execution", "execution_result", "worker_lifecycle", "resource_sample"].includes(kind)) return "worker";
+  if (["request_input", "model_call", "model_response", "model_error", "stream_receipt", "stream_end", "transport_attempt", "response_retrieval", "agents_generation"].includes(kind)) return "model";
+  if (["python_execution", "execution_result", "worker_lifecycle", "resource_sample", "agents_command"].includes(kind)) return "worker";
   if (["validation", "public_validation", "evaluation", "submission", "artifact_check", "artifact_lineage"].includes(kind)) return "proof";
   return "flow";
 }
@@ -357,6 +387,12 @@ export function safeLink(value: string) {
 
 type Check = { name: string; value: string; tone: "pass" | "fail" | "pending"; evidence?: string };
 export function checksFor(run: Run): Check[] {
+  if (run.condition.harness === "agents_api") return [
+    { name: "네이티브 생성 기록", value: `${run.calls}개 스팬`, tone: "pass", evidence: "generation-1" },
+    { name: "명령 실행", value: `${run.verification.workerPairs ?? 0}건 · 실패 ${run.issues.length}건`, tone: run.valid ? "pass" : "pending", evidence: run.firstFailure ?? undefined },
+    { name: "최종 제출·채점", value: run.valid ? "독립 평가 통과" : "미확인", tone: run.valid ? "pass" : "pending", evidence: run.submission ?? undefined },
+    { name: "후속 모델 입력", value: "시스템 지침만 공개", tone: "pending", evidence: "generation-1" },
+  ];
   const responseCount = run.events.filter(e => e.kind === "model_response").length;
   const modelError = run.events.find(e => e.kind === "model_error");
   const workerError = run.events.find(e => e.id === run.issues.find(item => item.code === "python")?.evidence);

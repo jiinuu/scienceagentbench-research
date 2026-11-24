@@ -14,6 +14,7 @@ import {
 import { RecoveryFlow } from "./trace-recovery";
 import { RequestHistory } from "./trace-request-history";
 import { CaptureAudit } from "./trace-capture-audit";
+import { AgentsComparison } from "./agents-api-comparison";
 import { IOPanel } from "./trace-io-panel";
 import { TraceMessage } from "./trace-message";
 import { CostDetails, CostDialog } from "./trace-cost";
@@ -70,7 +71,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats" | "agents-comparison";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -120,16 +121,20 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup, c
         const active = execution.id === selectedExecution;
         const matchingAttempt = withIssues ? execution.attempts.find(attempt => attempt.issues.length) : undefined;
         const run = matchingAttempt ?? (active ? selected : execution.attempts[0]);
+        const nativePrice = run.condition.harness === "agents_api"
+          ? snapshot.agentsApiComparisons?.flatMap(item => item.tasks).flatMap(item => item.arms).find(item => item.run === run.id)?.cost
+          : undefined;
         return <div className={"run-row" + (active ? " selected" : "")} key={execution.id}>
           <button type="button" className="run-row-select" onClick={() => selectRun(run)}
             aria-current={active ? "true" : undefined} ref={active ? selectedRef : undefined}>
-          <span className="run-row-main"><strong>{harnessLabel(run)}{run.harnessVersion && ` v${run.harnessVersion}`}</strong><Dot status={run.outcome}/></span>
+          <span className="run-row-main"><strong>{harnessLabel(run)}{run.harnessVersion && run.condition.harness !== "agents_api" && ` v${run.harnessVersion}`}</strong><Dot status={run.outcome}/></span>
           <span className="run-row-id mono">{execution.name}</span>
           <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
             <span>{statusLabels[run.outcome]}</span></span>
           </button>
-          <button type="button" className="run-row-cost mono" onClick={() => showCost(execution.attempts)}
-            aria-label={(run.publicId ?? run.id) + "의 비용 분포와 원화 금액 보기"}>비용 {positionText(costFor(execution.attempts), cohort)}</button>
+          {run.condition.harness === "agents_api" ? <span className="run-row-cost mono">{nativePrice ? `토큰 환산 $${nativePrice.usd.toFixed(4)} +α` : "비용 정보 미제공"}</span> :
+            <button type="button" className="run-row-cost mono" onClick={() => showCost(execution.attempts)}
+              aria-label={(run.publicId ?? run.id) + "의 비용 분포와 원화 금액 보기"}>비용 {positionText(costFor(execution.attempts), cohort)}</button>}
         </div>;
       }) : <p className="empty-note">검색과 일치하는 실행이 없습니다.</p>}
     </div>
@@ -634,6 +639,10 @@ function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; pro
   if (run.proof.docent) sources.splice(run.proof.weave ? 7 : 6, 0, {
     name: "Docent · HAL", proof: run.proof.docent, kinds: [], caption: "정제 transcript 저장·재조회",
   });
+  if (run.proof.native_agents) sources.unshift({
+    name: "OpenAI Agents API · Native OTLP", proof: run.proof.native_agents,
+    kinds: ["agents_generation", "agents_command"], caption: "API에서 원격 생성·명령 스팬 다운로드 확인",
+  });
   return <div className="source-items">
     {profile?.enabled && <div className="collector-profile"><strong><Check size={14}/>새 실행 자동 수집</strong>
       <p>모델·전송·Python·제출 기록을 수집하고 Relay, Phoenix, OpenAI Traces에 연결합니다.</p>
@@ -829,7 +838,12 @@ function Inspector({ run, selected, sample, open, showFeedback, connectIO, conne
         {nearbyResponse && <ReasoningSummary event={nearbyResponse} sample={sample} fixture={run.group === "fixture"}
           openResponse={() => open(nearbyResponse.id)}/>}
         {issue && selected.call && selected.kind !== "model_response" && !nearbyResponse &&
-          <p className="summary-empty">{matches.length > 1 ? "같은 호출에 응답 기록이 여러 개 있습니다." : "같은 호출에 연결된 Luna 응답이 없습니다."}</p>}
+          <p className="summary-empty">{run.condition.harness === "agents_api" ? "명령 원문과 네이티브 도구 스팬을 대조했습니다. 후속 모델 입력은 시스템 지침만 공개됩니다."
+            : matches.length > 1 ? "같은 호출에 응답 기록이 여러 개 있습니다." : "같은 호출에 연결된 Luna 응답이 없습니다."}</p>}
+        {run.condition.harness === "agents_api" && selected.body && <div className="native-inspector-evidence">
+          {selected.body.parts.stderr && <><strong>관측한 오류</strong><pre>{selected.body.parts.stderr.text}</pre></>}
+          {selected.body.parts.code && <details><summary>실제 명령 보기</summary><pre>{selected.body.parts.code.text}</pre></details>}
+        </div>}
         <details className="raw" key={selected.id}>
           <summary><Braces size={15}/>이 행의 기록 필드<ChevronDown size={14}/></summary>
           <pre tabIndex={0}>{raw}</pre>
@@ -885,7 +899,11 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const candidateRepeat = run.candidateSearch?.repeat;
-  const versionTitle = run.candidateSearch
+  const agentsComparison = snapshot.agentsApiComparisons?.find(item => item.tasks.some(task => task.arms.some(arm => arm.run === run.id)));
+  const nativeAgent = run.condition.harness === "agents_api";
+  const nativeCost = agentsComparison?.tasks.flatMap(task => task.arms).find(arm => arm.run === run.id)?.cost;
+  const versionTitle = nativeAgent ? `${run.task} · OpenAI Agents API`
+    : run.candidateSearch
     ? `${run.task} · ${run.candidateSearch.mode === "search" ? "후보 반복 탐색 v4.3.0" : "기존 단일 선택"}`
     : run.harnessVersion ? `DatawiseAgent 기반 KAMP 하네스 v${run.harnessVersion}` : "";
   const repeatComparison = snapshot.repeatComparisons?.find(batch =>
@@ -922,6 +940,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (route === "harness" && run.harnessDetails) return "harness";
     if (route === "repeats" && repeatComparison) return "repeats";
     if (route === "search-repeats" && candidateRepeat) return "search-repeats";
+    if (route === "agents-comparison" && agentsComparison) return "agents-comparison";
+    if (!route && nativeAgent && agentsComparison && !readLocation().get("event") && !privateSelection?.event) return "agents-comparison";
     return route === "sources" || route === "analysis" ? route : "logs";
   });
   const [method, setMethod] = useState<Method>("AgentRx");
@@ -965,7 +985,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     window.history.replaceState(null, "", url);
     setView("search-repeats");
   };
-  const comparisonTitle = view === "search-repeats" ? "KAMP·ClinTox 반복 비교" : view === "repeats" ? repeatComparison?.title : null;
+  const openAgentsComparison = () => {
+    const url = new URL(window.location.href);
+    if (sample || run.publicId) url.searchParams.set("run", sample ? run.id : run.publicId!);
+    url.searchParams.set("view", "agents-comparison");
+    window.history.replaceState(null, "", url);
+    setView("agents-comparison");
+  };
+  const comparisonTitle = view === "agents-comparison" ? "Agents API · 동일 과제 비교"
+    : view === "search-repeats" ? "KAMP·ClinTox 반복 비교" : view === "repeats" ? repeatComparison?.title : null;
   const failure = run.events.find(event => event.id === run.firstFailure);
   function showFullView(nextView: "recovery" | "requests", target: Run, event: string) {
     open(event, target);
@@ -1051,7 +1079,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
                 ? `v${attempt.harnessVersion}` : `시도 ${executionIdentity(attempt).attempt}`} · {statusLabels[attempt.outcome]}</option>)}</select>}
             </div>
           </div>
-          <div className="run-cost"><CostDetails runs={attempts} cohort={cohort}/>
+          <div className="run-cost">{nativeAgent && nativeCost ? <span>토큰 환산액 ${nativeCost.usd.toFixed(4)} + 캐시 쓰기·호스팅 비용</span> : <CostDetails runs={attempts} cohort={cohort}/>}
             {attempts.length > 1 && <span className="run-attempt-cost">총비용은 {attempts.length}회 시도 합계</span>}
           </div>
           {failure ? <button className="problem-spotlight" aria-controls="selected-log" onClick={() => open(failure.id)}>
@@ -1066,15 +1094,17 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             <nav aria-label="대시보드 보기">
               {run.captureAudit && <button aria-pressed={view === "coverage"} onClick={() => setView("coverage")}><Check size={16}/>기록 검증</button>}
               <button aria-pressed={view === "logs"} onClick={() => {
-                if (view === "search-repeats") open(selected?.id ?? firstEvent(run));
+                if (view === "search-repeats" || view === "agents-comparison") open(selected?.id ?? firstEvent(run));
                 else setView("logs");
               }}><ListTree size={16}/>실행 로그</button>
+              {agentsComparison && <button type="button" aria-pressed={view === "agents-comparison"} onClick={openAgentsComparison}>
+                <GitCompareArrows size={16}/>Agents API 비교</button>}
               {candidateRepeat ? <button aria-pressed={view === "search-repeats"} onClick={openSearchRepeats}>
                 <GitCompareArrows size={16}/>{candidateRepeat.total}회 비교
               </button> : repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
               {run.harnessDetails && <button aria-pressed={view === "harness"} onClick={() => setView("harness")}><Layers3 size={16}/>하네스 상세</button>}
               {run.recoveryCase && <button type="button" onClick={() => openRecovery(run)}><Workflow size={16}/>복구 흐름</button>}
-              {run.calls > 0 && <button type="button" onClick={openRequests}><Radio size={16}/>요청 전문</button>}
+              {run.calls > 0 && !nativeAgent && <button type="button" onClick={openRequests}><Radio size={16}/>요청 전문</button>}
               <button aria-pressed={view === "sources"} onClick={() => setView("sources")}><Database size={15}/>수집 도구</button>
               <button aria-pressed={view === "analysis"} onClick={() => setView("analysis")}><GitCompareArrows size={16}/>논문 분석</button>
             </nav>
@@ -1091,6 +1121,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
           {view === "logs" && <ExecutionLogs run={run} groups={logSections} selected={selected} expanded={expanded}
             expand={setExpanded} problemsOnly={problemsOnly} open={open} denominator={attempts} showCost={showCallCost}/>}
           {view === "coverage" && <CaptureAudit run={run} open={open}/>}
+          {view === "agents-comparison" && agentsComparison && <AgentsComparison key={agentsComparison.id}
+            comparison={agentsComparison} selected={run} runs={snapshot.runs} open={open} selectTask={target => {
+              if (group !== "all" && group !== target.group) setGroup(target.group);
+              choose(target, firstEvent(target));
+              const url = new URL(window.location.href);
+              url.searchParams.set("view", "agents-comparison");
+              window.history.replaceState(null, "", url);
+              setView("agents-comparison");
+            }}/>}
           {view === "sources" && <div className="analysis-pane scroller" aria-label="선택 실행의 수집 도구"><SourcePanel key={run.id} run={run} open={open} profile={snapshot.captureProfile}/></div>}
           {view === "harness" && run.harnessDetails && <HarnessPanel key={run.id} sections={run.harnessDetails}
             run={run} all={snapshot.runs} open={open}/>}
