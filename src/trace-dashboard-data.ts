@@ -127,6 +127,7 @@ const repeatComparison = z.object({
 const agentsApiComparison = z.object({
   id: z.string(), model: z.string(), effort: z.string(), repeats: z.number(),
   pricedAt: z.string(), pricingSource: z.string(), notes: z.array(z.string()),
+  isolation: z.object({ limitation: z.string(), preservedFiles: z.number(), excludedAttempts: z.number() }).optional(),
   tasks: z.array(z.object({
     task: z.string(), label: z.string(), metric: z.string(), target: z.number(), comparisonDelta: z.number(),
     rows: z.object({ train: z.number(), validation: z.number(), test: z.number() }),
@@ -134,7 +135,10 @@ const agentsApiComparison = z.object({
       run: z.string(), label: z.string(), kind: z.string(), score: z.number(), valid: z.boolean(),
       calls: z.number(), elapsed: z.number(), failures: z.number(), recoveries: z.number(),
       usage: z.object({ input_tokens: z.number(), cached_tokens: z.number(), output_tokens: z.number() }),
-      cost: z.object({ usd: z.number(), cacheWriteKnown: z.boolean() }), hostedReferenceUsd: z.number().optional(),
+      cost: z.object({ usd: z.number(), cacheWriteKnown: z.boolean(), maxUsd: z.number().optional(),
+        uncachedEquivalentUsd: z.number().optional() }), hostedReferenceUsd: z.number().optional(),
+      cache: z.object({ effective: z.enum(["disabled", "unavailable"]), verifiedCalls: z.number(),
+        freshState: z.boolean(), evidence: z.string() }).optional(),
     })),
     failures: z.array(z.object({
       label: z.string(), before: z.string(), after: z.string(), explanation: z.string(), exactFeedback: z.boolean(),
@@ -172,8 +176,9 @@ export const stageLabels: Record<string, string> = {
 };
 const eventLabels: Record<string, string> = {
   agents_generation: "Agents API 모델 생성", agents_command: "호스팅 명령 실행", budget_verification: "예산 사후 검증",
-  trial_config: "실행 조건", queue_event: "작업 배정", request_input: "Luna 요청",
-  model_call: "Luna 호출", model_response: "Luna 응답", model_error: "Luna 오류",
+  cache_policy_verification: "캐시·세션 격리 검증",
+  trial_config: "실행 조건", queue_event: "작업 배정", request_input: "모델 요청",
+  model_call: "모델 호출", model_response: "모델 응답", model_error: "모델 오류",
   transport_attempt: "HTTP 전송", stream_receipt: "SSE 수신", stream_end: "스트림 종료",
   response_retrieval: "저장 응답 재조회", python_execution: "Python 실행", execution_result: "실행 결과",
   worker_lifecycle: "워커 상태", resource_sample: "자원 표본", attachment: "피드백 전달",

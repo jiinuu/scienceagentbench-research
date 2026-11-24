@@ -58,6 +58,29 @@
 .agents-case-detail { margin-top: 9px; font-size: 11px; }
 .agents-case-detail summary { cursor: pointer; min-height: 25px; color: var(--secondary); }
 .agents-recovery-next { margin-top: 3px; }
+.agents-condition-nav { display: flex; gap: 8px; margin-bottom: 10px; }
+.agents-condition-nav button, .agents-cache-evidence button { min-height: 32px; border: 1px solid var(--line-strong); border-radius: 3px; background: transparent; padding: 5px 8px; font: inherit; }
+.agents-condition-nav button[aria-pressed="true"] { background: var(--active); color: var(--brand-strong); border-color: var(--active-line); }
+.agents-isolation { display: grid; gap: 8px; }
+.agents-isolation p { display: grid; grid-template-columns: 106px 1fr; gap: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--line); color: var(--secondary); font-size: 11px; line-height: 1.7; }
+.agents-isolation strong { color: var(--ink); font-weight: 600; }
+.agents-cache-evidence { display: flex; gap: 8px; margin-top: 8px; }
+.agents-cache-evidence button { display: flex; align-items: center; gap: 5px; color: var(--brand-strong); font-size: 11px; }
+.agents-preservation { margin-top: 9px; color: var(--secondary); font-size: 10px; line-height: 1.6; }
+.agents-comparison.is-isolated { padding-bottom: 10px; }
+.is-isolated .agents-headline { margin-top: 6px; font-size: 16px; }
+.is-isolated .agents-table tbody th, .is-isolated .agents-table tbody td { padding-block: 5px; }
+.is-isolated .agents-decision { min-height: 46px; margin-top: 7px; }
+.is-isolated .agents-selection-flow { margin-top: 8px; }
+.is-isolated .agents-next { margin-top: 8px; }
+.agents-condition-details { font-size: 11px; line-height: 1.7; }
+.agents-condition-details > p { color: var(--secondary); }
+.agents-condition-details ul { margin: 10px 0; padding-left: 16px; min-height: 120px; }
+.agents-condition-details li + li { margin-top: 8px; }
+.agents-condition-details nav { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.agents-condition-details button { min-height: 32px; border: 1px solid var(--line-strong); border-radius: 3px; background: transparent; padding: 5px 9px; font: inherit; }
+.agents-condition-details button:disabled { opacity: .45; }
+.agents-condition-details a { color: var(--brand-strong); }
 .native-inspector-evidence { margin-top: 12px; font-size: 12px; }
 .native-inspector-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 176px; overflow: auto; font: 11px/1.6 var(--mono); background: var(--canvas); border: 1px solid var(--line); padding: 8px; margin: 6px 0 10px; }
 .native-inspector-evidence summary { min-height: 32px; cursor: pointer; color: var(--secondary); }
