@@ -548,6 +548,13 @@ button.call-row:hover { background: #e9ece2; }
 .search-evidence-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; }
 .search-evidence-links .evidence-link { min-height: 28px; }
 .candidate-repeat-panel { padding: 10px 14px; }
+.effort-comparison { padding: 10px 14px; }
+.effort-table th, .effort-table td { padding: 6px 8px; text-align: start; vertical-align: top; }
+.effort-table thead small { display: block; font-weight: 500; color: var(--secondary); }
+.effort-cell-value, .effort-run-links { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.effort-cell-value small { color: var(--secondary); font-size: 11px; }
+.effort-run-links .repeat-score-button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; }
+.effort-footnote { margin-top: 9px; }
 .candidate-repeat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .candidate-repeat-domain { min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 10px; }
 .candidate-repeat-domain h3 { font-size: 16px; }

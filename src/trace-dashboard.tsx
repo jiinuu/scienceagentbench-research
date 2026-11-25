@@ -71,7 +71,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats" | "agents-comparison";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats" | "agents-comparison" | "effort-comparison";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -295,6 +295,8 @@ const searchStopLabels: Record<string, string> = {
   proposal_unavailable: "다음 후보 응답 없음",
   proposal_evidence_mismatch: "다음 후보의 근거가 측정 기록과 불일치",
   preparation_blocked: "검증 근거 정리에서 중단",
+  exploration_budget: "탐색 호출 한도 소진",
+  max_output_tokens: "응답당 출력 8,000토큰 한도",
 };
 
 function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: OpenEvidence }) {
@@ -309,18 +311,22 @@ function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: 
   const recipeLabel = (name: string) => actionRecipeLabels[name] ?? name;
   const candidateLabel = (name: string) => actionCandidateLabels[name] ?? name;
   const preparationFailure = run.events.find(event => event.kind === "preparation_blocked" && event.status === "fail");
-  const stop = search.stop ? searchStopLabels[search.stop] ?? search.stop
+  const stopCode = search.stop ?? search.effortSweep?.failureReason;
+  const stop = stopCode ? searchStopLabels[stopCode] ?? stopCode
     : preparationFailure ? searchStopLabels.preparation_blocked : "후보 비교 완료 전 종료";
   const finalProof = search.verified ? run.events.find(event => event.kind === "evidence_action_verified" && event.status === "pass") : undefined;
   return <section className="action-evidence candidate-search-panel" aria-label="최고 후보 탐색 비교">
     <header>
       <h3>최종 평가 {metric}</h3>
-      <div className="search-comparison">
+      {search.effortSweep ? <div className="search-comparison">
+        <span>{run.condition.effort} · {search.effortSweep.index}회 <b className="mono">{search.evaluation?.toFixed(4) ?? "미채점"}</b></span>
+        {search.effortSweep.reasoningTokens != null && <span>추론 <b className="mono">{search.effortSweep.reasoningTokens.toLocaleString("ko-KR")}</b>토큰</span>}
+      </div> : <div className="search-comparison">
         <span>기존 <b className="mono">{first?.evaluation?.toFixed(4) ?? "미채점"}</b></span>
         <ArrowRight size={14} aria-hidden="true"/>
         <span>탐색 <b className="mono">{iterative?.evaluation?.toFixed(4) ?? "미채점"}</b></span>
         {difference !== null && <span className="search-delta">차이 <b className="mono">{difference > 0 ? "+" : ""}{difference.toFixed(4)}</b></span>}
-      </div>
+      </div>}
       {counterpart && <button type="button" className="plain-button search-counterpart"
         onClick={() => open(counterpart.candidateSearch?.rounds[0]?.measurementEvent ?? firstEvent(counterpart), counterpart)}>
         {search.mode === "search" ? "기존 실행" : "탐색 실행"}<ArrowUpRight size={14} aria-hidden="true"/>
@@ -341,7 +347,8 @@ function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: 
           {active.reason ? <>
             <b>인용한 검증 근거</b> {recipeLabel(active.reason.recipe)} · {candidateLabel(active.reason.candidate)} <b className="mono">{active.reason.score.toFixed(4)}</b>
             <p>{active.reason.hypothesis}</p>
-          </> : <p>두 방식에서 고정한 첫 모델을 같은 검증 데이터에 적용했습니다.</p>}
+          </> : <p>{search.effortSweep ? "모든 강도에서 같은 첫 모델과 검증 데이터를 사용했습니다."
+            : "두 방식에서 고정한 첫 모델을 같은 검증 데이터에 적용했습니다."}</p>}
         </div>
         <div className="search-measurement">
           <span>{active.failed ? "검증 실패" : active.scores.map(item =>
@@ -353,13 +360,65 @@ function CandidateSearchPanel({ run, all, open }: { run: Run; all: Run[]; open: 
     <div className="search-evidence-links">
       {active?.proposalEvent && <EvidenceLink run={run} id={active.proposalEvent} open={open} label="선택 근거 로그"/>}
       {active?.measurementEvent && <EvidenceLink run={run} id={active.measurementEvent} open={open} label="검증·보존 로그"/>}
-      <EvidenceLink run={run} id={search.stopEvent ?? preparationFailure?.id ?? null} open={open} label={stop}/>
+      <EvidenceLink run={run} id={search.stopEvent ?? search.effortSweep?.endEvent ?? preparationFailure?.id ?? null} open={open} label={stop}/>
       {finalProof && <EvidenceLink run={run} id={finalProof.id} open={open} label="최종 반영 확인"/>}
     </div>
   </section>;
 }
 
 type SearchRepeat = NonNullable<NonNullable<Run["candidateSearch"]>["repeat"]>;
+type EffortSweep = NonNullable<NonNullable<Run["candidateSearch"]>["effortSweep"]>;
+
+const effortOrder = ["low", "medium", "high", "xhigh", "max"];
+const effortTasks = [{ id: "kamp", label: "KAMP" }, { id: "clintox", label: "ClinTox" }];
+
+function EffortComparison({ sweep, runs, open }: { sweep: EffortSweep; runs: Run[]; open: OpenEvidence }) {
+  const members = runs.filter(run => run.candidateSearch?.effortSweep?.batch === sweep.batch);
+  const model = members[0]?.condition.model;
+  const scored = members.filter(run => run.candidateSearch?.evaluation != null).length;
+  const scoresMatch = effortTasks.every(task => {
+    const scores = members.flatMap(run => run.group === task.id && run.candidateSearch?.evaluation != null
+      ? [run.candidateSearch.evaluation] : []);
+    return scores.length > 1 && new Set(scores).size === 1;
+  });
+  const mean = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+  return <div className="repeat-panel effort-comparison scroller" aria-label="강도별 실험 결과">
+    <p className="repeat-lead">{model === "gpt-6-luna" ? "GPT‑6 Luna" : model} · v4.3.0 · 조건당 {sweep.total}회 · 유효 채점 {scored}/{effortOrder.length * effortTasks.length * sweep.total}</p>
+    {scoresMatch && <p className="repeat-lead"><strong>채점된 실행에서 두 과제 모두 최종 점수가 같았습니다.</strong></p>}
+    <table className="repeat-table effort-table">
+      <thead><tr>
+        <th scope="col">추론 강도</th>
+        <th scope="col">KAMP <small>불량 AP</small></th>
+        <th scope="col">ClinTox <small>Macro ROC-AUC</small></th>
+      </tr></thead>
+      <tbody>{effortOrder.map(effort => <tr key={effort}>
+        <th scope="row" className="mono">{effort}</th>
+        {effortTasks.map(task => {
+          const cases = members.filter(run => run.group === task.id && run.condition.effort === effort)
+            .sort((a, b) => a.candidateSearch!.effortSweep!.index - b.candidateSearch!.effortSweep!.index);
+          const scores = cases.flatMap(run => run.candidateSearch?.evaluation == null ? [] : [run.candidateSearch.evaluation]);
+          const time = mean(cases.map(run => run.elapsedMs));
+          return <td key={task.id}>
+            <div className="effort-cell-value"><strong className="mono">{mean(scores)?.toFixed(4) ?? "미채점"}</strong>
+              <small>유효 {scores.length}/{sweep.total}{time == null ? "" : ` · 평균 ${elapsed(time)}`}</small>
+            </div>
+            <div className="effort-run-links">{cases.map(run => {
+              const search = run.candidateSearch!;
+              const index = search.effortSweep!.index;
+              const score = search.evaluation?.toFixed(4) ?? "미채점";
+              return <button key={run.id} type="button" className="repeat-score-button"
+                aria-label={`${task.label} ${effort} ${index}회 ${score} 로그`}
+                onClick={() => open(search.effortSweep?.endEvent ?? run.firstFailure ?? firstEvent(run), run)}>
+                {index}회 <span className="mono">{score}</span><ArrowUpRight size={12} aria-hidden="true"/>
+              </button>;
+            })}</div>
+          </td>;
+        })}
+      </tr>)}</tbody>
+    </table>
+    <p className="repeat-lead effort-footnote">점수는 유효 제출의 평균입니다. 회차를 눌러 후보 선택과 종료 근거를 확인할 수 있습니다.</p>
+  </div>;
+}
 
 function CandidateRepeatPanel({ cohort, runs, open }: { cohort: SearchRepeat; runs: Run[]; open: OpenEvidence }) {
   const members = runs.filter(item => item.candidateSearch?.repeat?.batch === cohort.batch);
@@ -899,6 +958,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
   const candidateRepeat = run.candidateSearch?.repeat;
+  const effortSweep = run.candidateSearch?.effortSweep;
   const agentsComparison = snapshot.agentsApiComparisons?.find(item => item.tasks.some(task => task.arms.some(arm => arm.run === run.id)));
   const nativeAgent = run.condition.harness === "agents_api";
   const nativeCost = agentsComparison?.tasks.flatMap(task => task.arms).find(arm => arm.run === run.id)?.cost;
@@ -940,6 +1000,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (route === "harness" && run.harnessDetails) return "harness";
     if (route === "repeats" && repeatComparison) return "repeats";
     if (route === "search-repeats" && candidateRepeat) return "search-repeats";
+    if (route === "effort-comparison" && effortSweep) return "effort-comparison";
     if (route === "agents-comparison" && agentsComparison) return "agents-comparison";
     if (!route && nativeAgent && agentsComparison && !readLocation().get("event") && !privateSelection?.event) return "agents-comparison";
     return route === "sources" || route === "analysis" ? route : "logs";
@@ -985,6 +1046,14 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     window.history.replaceState(null, "", url);
     setView("search-repeats");
   };
+  const openEffortComparison = () => {
+    const url = new URL(window.location.href);
+    if (sample || run.publicId) url.searchParams.set("run", sample ? run.id : run.publicId!);
+    url.searchParams.delete("event");
+    url.searchParams.set("view", "effort-comparison");
+    window.history.replaceState(null, "", url);
+    setView("effort-comparison");
+  };
   const openAgentsComparison = () => {
     const url = new URL(window.location.href);
     if (sample || run.publicId) url.searchParams.set("run", sample ? run.id : run.publicId!);
@@ -993,6 +1062,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     setView("agents-comparison");
   };
   const comparisonTitle = view === "agents-comparison" ? "Agents API · 동일 과제 비교"
+    : view === "effort-comparison" ? "추론 강도 비교"
     : view === "search-repeats" ? "KAMP·ClinTox 반복 비교" : view === "repeats" ? repeatComparison?.title : null;
   const failure = run.events.find(event => event.id === run.firstFailure);
   function showFullView(nextView: "recovery" | "requests", target: Run, event: string) {
@@ -1094,11 +1164,13 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             <nav aria-label="대시보드 보기">
               {run.captureAudit && <button aria-pressed={view === "coverage"} onClick={() => setView("coverage")}><Check size={16}/>기록 검증</button>}
               <button aria-pressed={view === "logs"} onClick={() => {
-                if (view === "search-repeats" || view === "agents-comparison") open(selected?.id ?? firstEvent(run));
+                if (view === "search-repeats" || view === "agents-comparison" || view === "effort-comparison") open(selected?.id ?? firstEvent(run));
                 else setView("logs");
               }}><ListTree size={16}/>실행 로그</button>
               {agentsComparison && <button type="button" aria-pressed={view === "agents-comparison"} onClick={openAgentsComparison}>
                 <GitCompareArrows size={16}/>Agents API 비교</button>}
+              {effortSweep && <button type="button" aria-pressed={view === "effort-comparison"} onClick={openEffortComparison}>
+                <GitCompareArrows size={16}/>추론 강도 비교</button>}
               {candidateRepeat ? <button aria-pressed={view === "search-repeats"} onClick={openSearchRepeats}>
                 <GitCompareArrows size={16}/>{candidateRepeat.total}회 비교
               </button> : repeatComparison && <button aria-pressed={view === "repeats"} onClick={() => setView("repeats")}><GitCompareArrows size={16}/>반복 비교</button>}
@@ -1135,6 +1207,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             run={run} all={snapshot.runs} open={open}/>}
           {view === "repeats" && repeatComparison && <RepeatPanel batch={repeatComparison} runs={snapshot.runs} open={open}/>}
           {view === "search-repeats" && candidateRepeat && <CandidateRepeatPanel cohort={candidateRepeat} runs={snapshot.runs} open={open}/>}
+          {view === "effort-comparison" && effortSweep && <EffortComparison sweep={effortSweep} runs={snapshot.runs} open={open}/>}
           {view === "analysis" && <PaperAnalysis run={run} all={snapshot.runs} method={method} setMethod={setMethod} open={open}
             showOriginal={() => { if (selected) open(selected.id); setProblemsOnly(false); setView("logs"); }}/>}
         </section>

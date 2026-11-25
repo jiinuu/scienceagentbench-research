@@ -66,6 +66,10 @@ const candidateSearch = z.object({
   pair: z.string(), mode: z.enum(["first", "search"]), metric: z.string(),
   target: z.number(), evaluation: z.number().nullable(), verified: z.boolean(),
   repeat: z.object({ batch: z.string(), index: z.number().int().positive(), total: z.number().int().positive() }).optional(),
+  effortSweep: z.object({
+    batch: z.string(), index: z.number().int().positive(), total: z.number().int().positive(),
+    reasoningTokens: z.number().int().nonnegative().nullable(), endEvent: nullable, failureReason: nullable,
+  }).optional(),
   stop: nullable, stopEvent: nullable,
   rounds: z.array(z.object({
     round: z.number().int().positive(), recipe: z.string(),
