@@ -40,6 +40,9 @@
     }
     const settings = {
       responses: ["OpenAI Responses", "필수 · 7/7 재조회", "7/7 저장 재조회 · 요약 1 / 4개"],
+      harness: ["로컬 하네스 · JSONL", "실제 확인", "전송 7건 · 첨부 13관계 대조"],
+      worker: ["Python worker", "실제 확인", "실제 입출력 6/6 · 예외 0건"],
+      evaluator: ["ClinTox 검사기·평가기", "실제 확인", "유효 제출 2 · 두 실행 별도 채점"],
       "agents-sdk": ["OpenAI Agents SDK", "필수 · 수신 2건", "2트레이스 ACK · hosted UI 미검증"],
       relay: ["NVIDIA NeMo Relay", "실측 투영 · 19구간", "19구간 · 96 ATOF 이벤트 경계·부모 확인"],
       otel: ["OTel → Phoenix", "저장 재조회 · 19/19", "새 두 실행 · 19/19스팬 재조회"],
@@ -50,7 +53,7 @@
       if (!settings[tool.id]) continue;
       [tool.label, tool.badge, tool.status] = settings[tool.id]; tool.short = tool.label;
       tool.brief = tool.status;
-      tool.description = "이번 두 실제 실행에서 생긴 관측의 저장·투영 범위입니다. 플랫폼별 건수를 독립 원본이나 호출 수로 더하지 않습니다.";
+      tool.description = ["harness", "worker", "evaluator", "responses"].includes(tool.id) ? "이번 두 실제 실행에서 직접 확인한 원본 경계·입출력입니다. 최신 오류 복구 분기는 미발생입니다." : "이번 두 실제 실행에서 생긴 관측의 저장·투영 범위입니다. 플랫폼별 건수를 독립 원본이나 호출 수로 더하지 않습니다.";
       tool.example = "11.28 확인. SDK·Weave hosted UI, Weave 자동 금액, Docent 자동 판정은 미검증입니다.";
       tool.docs = [latest, source];
     }

@@ -6,6 +6,7 @@
   <title>실행 트레이스 · 로그와 역할별 활용</title>
   <link rel="stylesheet" href="./scope-plan.css">
   <link rel="stylesheet" href="./matrix-update.css">
+  <link rel="stylesheet" href="./tool-scope.css">
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -365,7 +366,7 @@
           <div class="path-options" role="group" aria-label="표시할 수집 경로"><button data-path-filter="original" aria-pressed="true">원본 4</button><button data-path-filter="stores" aria-pressed="false">저장·조회 5</button><button data-path-filter="all" aria-pressed="false">전체 9</button></div>
           <a class="advance" href="#roles/trace">내 역할에서 어떻게 쓰나요? →</a>
         </div>
-        <p class="matrix-range" id="harness-range">11.28 실제 두 실행의 원본 · 관측과 문헌상 대응을 구분합니다</p>
+        <p class="matrix-range"><span id="harness-range">11.28 실제 두 실행의 원본 · 관측과 문헌상 대응을 구분합니다</span> <a href="#scope/tools" class="tool-scope-entry">지원 범위·실제 수집 비교 →</a></p>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
@@ -563,9 +564,8 @@
     </section>
 
     <section class="board scope-board" data-view-panel="scope" aria-labelledby="scope-title" hidden>
-      <div class="board-header"><h2 id="scope-title">API와 실제 실행 경계까지 추적 · 모델 내부는 비공개</h2><span class="hint">도구의 지원 범위와 우리 실증 범위 구분</span></div>
-      <p class="scope-lead">API 입출력·실제 실행·피드백·제출을 잇습니다. 내부 CoT·미수집 변수·수정의 인과 효과는 포함하지 않습니다.</p>
-      <nav class="scope-tabs" aria-label="추적 범위 선택"><a href="#scope/records" data-scope="records">확보한 로그 전체</a><a href="#scope/tools" data-scope="tools">다른 도구와 비교</a><a href="#scope/limits" data-scope="limits">가능한 것과 한계</a></nav>
+      <div class="board-header"><h2 id="scope-title">지원 기능과 실제 수집을 나란히 확인하세요</h2><span class="hint">마지막 실측 · 11.28 두 실행</span></div>
+      <nav class="scope-tabs" aria-label="추적 범위 선택"><a href="#scope/records" data-scope="records">확보한 로그</a><a href="#scope/tools" data-scope="tools">지원·실제 수집</a><a href="#scope/overlap" data-scope="overlap">겹치는 원본</a><a href="#scope/limits" data-scope="limits">추가 계측·검증</a></nav>
       <div id="scope-content"></div>
       <details class="proof-detail" id="scope-join-detail"><summary>로그는 어떤 ID로 연결되나요?</summary><p>run_id → attempt_id → call_id로 실행·시도·모델 호출을 구분합니다. HTTP 전송은 transport_attempt_id·x-request-id, 응답은 response_id, Python은 operation_id, 원본은 event_id·part로 연결합니다. 저장소의 trace_id·span_id와 Docent transcript는 이 원본의 대응표를 사용합니다.</p><p>입력에 오류가 첨부됐다는 관측, 후속 응답이 왔다는 관측, 실제 오류 활용과 수정 효과는 각각 다른 주장입니다. 같은 응답의 토큰은 저장소 수와 무관하게 한 번 집계합니다.</p></details>
       <div class="analysis-actions"><a id="scope-prev" href="#methods">도구와 단계 연결도로</a><a id="scope-next" class="advance" href="#checks/hal">범위를 뒷받침하는 검증 보기 →</a></div>
@@ -580,6 +580,8 @@
   <script src="./latest-data.js" defer></script>
   <script src="./latest-capture.js" defer></script>
   <script src="./capture.js" defer></script>
+  <script src="./tool-scope-data.js" defer></script>
+  <script src="./tool-scope.js" defer></script>
   <script src="./scope-plan.js" defer></script>
   <script src="./research.js" defer></script>
   <script src="./handoff-data.js" defer></script>

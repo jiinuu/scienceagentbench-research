@@ -17,7 +17,7 @@ fs.mkdirSync(qa, {recursive: true});
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const originalReceiptHash = digest(path.join(target, 'hal-verification.json'));
 const checks = [];
-const verifiedAssets = ['index.html', 'capture.js', 'live-verification.js', 'matrix-update.js', 'matrix-update.css', 'research.js', 'scope-plan.js', 'scope-plan.css', 'handoff-data.js', 'handoff.js', 'handoff.css', 'trace-summary.md', 'trace-inventory.json', 'hal-verification.json', 'latest-verification.json', 'latest-data.js', 'latest-capture.js', 'harnesses.js', 'harnesses.css'];
+const verifiedAssets = ['index.html', 'capture.js', 'live-verification.js', 'matrix-update.js', 'matrix-update.css', 'research.js', 'scope-plan.js', 'scope-plan.css', 'handoff-data.js', 'handoff.js', 'handoff.css', 'trace-summary.md', 'trace-inventory.json', 'hal-verification.json', 'latest-verification.json', 'latest-data.js', 'latest-capture.js', 'harnesses.js', 'harnesses.css', 'tool-scope-data.js', 'tool-scope.js', 'tool-scope.css'];
 const assetHashes = () => Object.fromEntries(verifiedAssets.map(name => [name, crypto.createHash('sha256').update(fs.readFileSync(path.join(target, name), 'utf8').replace(/\r\n/g, '\n')).digest('hex')]));
 const mark = (name, scope) => checks.push({name, passed: true, scope});
 const write = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj, null, 2) + '\n');
@@ -49,8 +49,8 @@ const server = http.createServer((req, res) => {
     await page.route('**/release-verification.json', route => route.fulfill({status: 404, body: ''}));
     await page.goto(origin + '/trace-connections/#methods');
     await page.locator('#trace-tool-rows tr').first().waitFor();
-    const data = await page.evaluate(() => ({editorial: window.traceHandoff, records: window.traceMapCatalog, tools: window.traceToolCatalog}));
-    const {editorial, records, tools} = data;
+    const data = await page.evaluate(() => ({editorial: window.traceHandoff, records: window.traceMapCatalog, tools: window.traceToolCatalog, toolScope: window.traceToolScope}));
+    const {editorial, records, tools, toolScope} = data;
     assert.equal(records.filter(r => r.state === 'saved').length, 19);
     assert.equal(records.filter(r => r.state === 'reference').length, 3);
     assert.equal(new Set(records.map(r => r.id)).size, 22);
@@ -100,6 +100,41 @@ const server = http.createServer((req, res) => {
     for (const hash of legacy) { await navigate(hash); await assertOnePanel(hash.slice(1).split('/')[0]); }
     mark('기존 링크·연결도', `${new Set(selections).size}개 선택 경로와 기존 심화 화면 16경로 · 출처·연결 키 확인`);
 
+    assert.deepEqual(toolScope.counts, {calls:7, python:6, summaries:5, sse:4458, attachments:13, nativeToolCalls:0});
+    assert.equal(tools.find(t => t.id === 'worker').status, '실제 입출력 6/6 · 예외 0건');
+    assert.equal(tools.find(t => t.id === 'evaluator').status, '유효 제출 2 · 두 실행 별도 채점');
+    for (const tool of toolScope.tools) {
+      await navigate('#scope/tools/' + tool.id); await assertOnePanel('scope');
+      assert.equal(await page.locator('.ts-matrix tbody tr').count(), 9);
+      assert.equal(await page.locator('.ts-tool-detail').getAttribute('data-tool-detail'), tool.id);
+      assert.equal(await page.locator('.ts-tool-detail details[open]').count(), 0);
+      await page.locator('.ts-tool-detail summary').click();
+      const actual = await page.locator('.ts-tool-detail').textContent(); assert.ok(actual.includes(tool.actual));
+      assert.equal(tool.capability.length,6); assert.equal(tool.observed.length,6);
+    }
+    assert.ok(toolScope.tools.filter(t => ['langsmith','langfuse'].includes(t.id)).every(t=>t.state.every(s=>s==='not_connected')));
+    assert.ok(toolScope.tools.find(t=>t.id==='agents-sdk').actual.includes('custom span'));
+    for (const family of toolScope.families) {
+      await navigate('#scope/overlap/' + family.id);
+      assert.equal(await page.locator('.ts-lineage').getAttribute('data-family'),family.id);
+      assert.ok((await page.locator('.ts-overlap-detail').textContent()).includes(family.key));
+    }
+    for (const gap of toolScope.gaps) {
+      await navigate('#scope/limits/' + gap.id);
+      assert.equal(await page.locator('.ts-gap-detail').getAttribute('data-gap'),gap.id);
+      assert.ok((await page.locator('.ts-gap-detail').textContent()).includes(gap.action));
+    }
+    await navigate('#scope/tools/analysis'); assert.equal(await page.locator('.ts-tool-detail').getAttribute('data-tool-detail'),'viewers');
+    await navigate('#scope/limits/more'); assert.equal(await page.locator('.ts-gap-detail').getAttribute('data-gap'),'causal');
+    await navigate('#methods'); await page.locator('.tool-scope-entry').click();
+    await page.locator('[data-coverage-select="agents-sdk"]').focus(); await page.keyboard.press('Enter');
+    assert.equal(await page.locator('.ts-tool-detail').getAttribute('data-tool-detail'),'agents-sdk');
+    await page.locator('#scope-next').click(); await page.locator('.ts-options a[href="#scope/overlap/python"]').click();
+    assert.equal(await page.locator('.ts-lineage').getAttribute('data-family'),'python');
+    await page.locator('#scope-next').click();
+    assert.equal(await page.locator('.ts-gap-detail').getAttribute('data-gap'),'native');
+    mark('지원·실측·원본 재사용 구분', '9도구×6경계 · 5원본 묶음·5추가 검증 · 미연동·ACK·정제·미발생 구분 · 최신 분모 7/6/13/4458');
+
     for (const role of editorial.roles) {
       await navigate('#roles/' + role.id); await assertOnePanel('roles');
       assert.equal(await page.locator('#role-detail h3').textContent(), role.question);
@@ -132,15 +167,15 @@ const server = http.createServer((req, res) => {
     await page.route('**/release-verification.json', route => route.fulfill({json: {version: editorial.version, verified: true, checks: [{passed: true}], hash_format: 'sha256_utf8_lf', artifact_hashes: wrongAssets}}));
     await page.reload(); await page.getByText('배포 검증 영수증 확인 불가', {exact: true}).waitFor();
     await page.unroute('**/release-verification.json');
-    mark('누락·오래된 영수증 처리', '404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 19파일 SHA-256 대조');
+    mark('누락·오래된 영수증 처리', `404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · ${verifiedAssets.length}파일 SHA-256 대조`);
 
     for (const viewport of [{width: 1280, height: 720}, {width: 1440, height: 900}]) {
       await page.setViewportSize(viewport);
-      for (const [name, hash] of [['matrix', '#methods'], ['roles', '#roles/trace'], ['current', '#ideas/current'], ['next', '#ideas/next']]) {
+      for (const [name, hash] of [['matrix', '#methods'], ['roles', '#roles/trace'], ['current', '#ideas/current'], ['next', '#ideas/next'], ['tools', '#scope/tools'], ['overlap', '#scope/overlap/python'], ['gaps', '#scope/limits/variables']]) {
         await navigate(hash);
         if (name === 'matrix') await page.locator('[data-path-filter="original"]').click();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name);
-        const selector = name === 'matrix' ? '#capture-use-link' : name === 'roles' ? '#role-detail .advance' : '#idea-content .advance';
+        const selector = name === 'matrix' ? '#capture-use-link' : name === 'roles' ? '#role-detail .advance' : ['tools','overlap','gaps'].includes(name) ? '#scope-next' : '#idea-content .advance';
         await page.screenshot({path: path.join(qa, `${name}-${viewport.width}.png`), fullPage: true});
         const box = await page.locator(selector).boundingBox(); assert.ok(box && box.y + box.height <= viewport.height, `${name}: action outside viewport ${JSON.stringify(box)}`);
       }
@@ -169,7 +204,7 @@ const server = http.createServer((req, res) => {
     mark('새 실행 대시보드·기존 결과', `${priorSnapshot.runs.length}개 이전 실행 불변 · 새 두 실행의 검증 7행·Weave·Docent 증거 렌더링`);
     await page.goto(origin + '/trace-connections/#checks/stability');
 
-    for (const name of ['index.html', 'handoff-data.js', 'handoff.js', 'handoff.css']) {
+    for (const name of ['index.html', 'handoff-data.js', 'handoff.js', 'handoff.css', 'tool-scope-data.js', 'tool-scope.js', 'tool-scope.css']) {
       const text = fs.readFileSync(path.join(target, name), 'utf8');
       assert.doesNotMatch(text, /sk-(?:proj-|svcacct-)[A-Za-z0-9_-]{12,}|Bearer\s+[A-Za-z0-9_.-]{20,}|[A-Z]:[\\/]Users[\\/]/i);
     }
@@ -177,7 +212,7 @@ const server = http.createServer((req, res) => {
     assert.equal(digest(path.join(target, 'hal-verification.json')), originalReceiptHash);
     mark('공유 범위', '추가 파일은 정제 설명·ID·수치만 포함 · 키·로컬 경로·원본 요청/응답·정답 추가 없음');
 
-    const inventory = {version: editorial.version, evidence_date: editorial.evidenceDate, scope: '11.28 two actual executions; historical 11.22 and 11.19 evidence remains separate', definition: 'schema categories, not independent sensors; not all categories occur in every run', records, tools, families: editorial.families};
+    const inventory = {version: editorial.version, evidence_date: editorial.evidenceDate, scope: '11.28 two actual executions; historical 11.22 and 11.19 evidence remains separate', definition: 'schema categories, not independent sensors; not all categories occur in every run', records, tools, families: editorial.families, tool_scope: toolScope};
     write(path.join(target, 'trace-inventory.json'), inventory);
     write(path.join(dist, 'trace-connections/trace-inventory.json'), inventory);
     const receipt = {version: editorial.version, checked_on: editorial.version.slice(0, 10), checked_at: new Date().toISOString(), verified: true, kind: 'static_dashboard_release', service_liveness: 'not_checked', source_receipt_checked_at: source.checked_at, source_receipt_sha256: originalReceiptHash, hash_format: 'sha256_utf8_lf', artifact_hashes: assetHashes(), new_model_calls: 0, checks};

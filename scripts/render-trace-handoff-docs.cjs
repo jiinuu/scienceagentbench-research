@@ -5,7 +5,10 @@ const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'public/trace-connections');
 const context = {window: {}};
 vm.runInNewContext(fs.readFileSync(path.join(dir, 'handoff-data.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(dir, 'latest-data.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(dir, 'tool-scope-data.js'), 'utf8'), context);
 const data = context.window.traceHandoff;
+const toolScope = context.window.traceToolScope;
 const inventory = JSON.parse(fs.readFileSync(path.join(dir, 'trace-inventory.json'), 'utf8'));
 if (inventory.version !== data.version) throw new Error('Run the handoff verification for this version first.');
 const site = 'https://scienceagentbench-research.vercel.app/trace-connections/';
@@ -25,6 +28,12 @@ list.push('# 실행 트레이스 — 로그·역할별 활용·확장안', '',
   '- **mini-SWE-agent:** SWE-bench 공식 bash-only 공통 하네스. query → action 실행 → 관측을 이력에 추가 → 반복·제출. [공식 평가 방식](https://www.swebench.com/verified.html) · [제어 흐름·trajectory](https://mini-swe-agent.com/latest/advanced/control_flow/)',
   '- **OpenHands SDK:** SWE-bench·GAIA 등 공식 평가 구현과 Action/Observation·ConversationState·EventStore 구조가 공개됨. [공식 벤치마크](https://github.com/OpenHands/benchmarks) · [SDK 논문 §4·§5.4](https://arxiv.org/html/2511.03690v2)', '',
   `[최신 검증 수치](${site}latest-verification.json) · ${mdLink('새 실행 대시보드', '#checks/latest')}`, '',
+  '## 도구 지원과 실제 수집 · 원본 재사용', '',
+  `${mdLink('지원·실제 수집 비교', '#scope/tools')} → ${mdLink('겹치는 원본', '#scope/overlap')} → ${mdLink('추가 계측·검증', '#scope/limits')}`, '',
+  '지원 기능은 공식 문서의 연동 조건에 따른 범위이고, 실측은 11.28 두 실행에서 확인한 기록입니다. SDK는 custom span 메타데이터 ACK, Relay는 완료 관측 투영이며, LangSmith·Langfuse는 미연동입니다. 이 화면은 현재 수집기 생존 상태를 재검증하지 않습니다.', '',
+  table(['도구', '우리 연결 방식', '실제 확인 범위'], toolScope.tools.map(t => [t.name, t.kind, t.actual])), '',
+  table(['원본 단위', '연결 키', '중복 집계 경계'], toolScope.families.map(f => [f.amount.toLocaleString() + ' ' + f.unit, f.key, f.meaning])), '',
+  table(['추가 확인', '현재 상태', '다음 행동'], toolScope.gaps.map(g => [g.label, g.status, g.action])), '',
   '## 1. 기존 기반으로 확보하는 로그', '',
   '**원본 분류 19종·재사용 참조 3종입니다.** 분류 수는 서로 독립인 센서 수가 아니며 모든 실행에서 전부 발생하는 것도 아닙니다. 요약 미반환·도구 미호출·오류 미발생과 수집 누락을 구분합니다.', '',
   table(['로그 묶음', '확보 경로', '확인할 정보', '역할별 활용'], data.families.map(f => [f.ids.map(id => mdLink(byId.get(id).label, '#methods/' + id)).join(' · '), f.tools, f.question, f.use])), '',

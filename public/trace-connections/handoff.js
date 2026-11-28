@@ -1,5 +1,5 @@
 (() => {
-  const verifiedAssets = ["index.html", "capture.js", "live-verification.js", "matrix-update.js", "matrix-update.css", "research.js", "scope-plan.js", "scope-plan.css", "handoff-data.js", "handoff.js", "handoff.css", "trace-summary.md", "trace-inventory.json", "hal-verification.json", "latest-verification.json", "latest-data.js", "latest-capture.js", "harnesses.js", "harnesses.css"];
+  const verifiedAssets = ["index.html", "capture.js", "live-verification.js", "matrix-update.js", "matrix-update.css", "research.js", "scope-plan.js", "scope-plan.css", "handoff-data.js", "handoff.js", "handoff.css", "trace-summary.md", "trace-inventory.json", "hal-verification.json", "latest-verification.json", "latest-data.js", "latest-capture.js", "harnesses.js", "harnesses.css", "tool-scope-data.js", "tool-scope.js", "tool-scope.css"];
   const data = window.traceHandoff;
   const catalog = window.traceMapCatalog || [];
   const byId = new Map(catalog.map(item => [item.id, item]));

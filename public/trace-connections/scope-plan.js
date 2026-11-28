@@ -104,9 +104,17 @@
     document.querySelector(".plan-detail .proof-detail").open = false;
   }
   function showScope(requested, part) {
-    const id = ["records", "tools", "limits"].includes(requested) ? requested : "records";
+    const id = ["records", "tools", "overlap", "limits"].includes(requested) ? requested : "records";
     for (const a of document.querySelectorAll("[data-scope]")) { if (a.dataset.scope === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
     const content = document.getElementById("scope-content"); content.replaceChildren();
+    document.getElementById("scope-join-detail").hidden = id === "tools";
+    content.className = "";
+    if (id !== "records" && window.traceToolScopeUI) {
+      window.traceToolScopeUI.render(content, id, part);
+      const routes = {tools: [["확보한 로그 보기", "#scope/records"], ["어떤 원본이 겹치나요? →", "#scope/overlap"]], overlap: [["지원·실제 수집 비교", "#scope/tools"], ["어디에 계측을 더 붙이나요? →", "#scope/limits"]], limits: [["겹치는 원본 보기", "#scope/overlap"], ["실제 수집 검증 보기 →", "#checks/latest"]]};
+      ["prev", "next"].forEach((name,i)=>{const a=document.getElementById("scope-"+name);[a.textContent,a.href]=routes[id][i];});
+      return;
+    }
     let previous = ["도구와 단계 연결도로", "#methods"];
     let next = ["다른 도구와 비교 →", "#scope/tools"];
     if (id === "records") {

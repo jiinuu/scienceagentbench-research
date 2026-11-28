@@ -1,7 +1,7 @@
 {
-  "version": "2026-11-28.2",
+  "version": "2026-11-28.3",
   "checked_on": "2026-11-28",
-  "checked_at": "2026-11-28T03:50:41.904Z",
+  "checked_at": "2026-11-28T07:52:11.638Z",
   "verified": true,
   "kind": "static_dashboard_release",
   "service_liveness": "not_checked",
@@ -9,25 +9,28 @@
   "source_receipt_sha256": "8cf28254bd3b9991190ebe47414bd5c42205407fc20202bb6809d5189b09aea8",
   "hash_format": "sha256_utf8_lf",
   "artifact_hashes": {
-    "index.html": "32b1cc8c728dbf2c8bd107afea604f05cc0ce6213b41d5dcb4adfa77f1a8c51e",
+    "index.html": "766a0c830069ae73a32ac866efc171f24ea7c0989371effae61dd3ab94dbadc5",
     "capture.js": "0560152f9d6bdb8256f179ce1f3e1bcd91c181ba8234ec6017e1323973709414",
     "live-verification.js": "574366880d3f24db64eecd10d689c2e898dfa3a0918652db9b59975859822d8e",
     "matrix-update.js": "4117a5ff4d3d5a1e6b0d1f647817240e4ee704982382983c7111156e86a46f0f",
     "matrix-update.css": "13f86ecb7ca5c7162260a65f7ff5257346f94bfd955e80ae02207ab7ba781fff",
     "research.js": "309bb79b1ef8edd40815d427b8dd22f1c667acda95f57c1e934a083f190ca5be",
-    "scope-plan.js": "e7cb9be57e13bc495488b652251725c8afda744afbfd5c4f6997e6dfb05687ce",
+    "scope-plan.js": "8065f03635ad71407996ec1617e4fa30f37e436101ba30c391b622bfe898fb2d",
     "scope-plan.css": "f6210cfed8e9f62dc6e9772f7382f820c32519c40b4d88dcd816fe6d852bbd63",
-    "handoff-data.js": "a2117e1d4213075436cc7c87c903b9cebf90c8b363e4a4d052bee2d1eb3bfe8b",
-    "handoff.js": "8c852ca9da0c922f7452d2af5ede1e3aaa22beffb0e5974100bbdb043e438a80",
+    "handoff-data.js": "e8d9d8e9b0435842a1ceaed12826a99ec21982d5244cef5a7cc4d98890b0c182",
+    "handoff.js": "b61a101d8a0bbee60a13fe6e1c10aaadb657b96b755d927adcd3eef238656094",
     "handoff.css": "50d19d9c57b497cdada5edeab6e35d6943dc9be1d25ccddd3217c109a0e9fdda",
-    "trace-summary.md": "30deead96d081ac21620eb96b5ef32c65883099c8b520f9931a4f5fca8c4e076",
-    "trace-inventory.json": "e1aa5a9cbb39ab7059971b8fc7fc6255f5545c5b6b65b7d3e7413f95518c081e",
+    "trace-summary.md": "e61fa0d32eeb134889c80acc652c94b6a50c0c3ab56e21c9c03524f5b82fa812",
+    "trace-inventory.json": "971d4053ab83d4a07d81637108ce2ec5acbbdb280db2b7159bd8c090a487032c",
     "hal-verification.json": "a4160c615ae951138ca30e45e6696d97a40e2a4bfe9805e28d8be10b580a74c6",
     "latest-verification.json": "0d0727f8c6d985a47bd579c36f04ed6364e1a7d61ba125b748e12c2b86ae8718",
     "latest-data.js": "b5634e2c6718adcf6d0eef2ebbc3d509ca0d2874927e7191c5264d636919acb6",
-    "latest-capture.js": "81ada846b4801c80cd004ce2e142d7e680fcb199cdcdaf943b72d534a7c7c182",
+    "latest-capture.js": "2e63255b23412858829aa118f45be6d62e557bc708a6c5f1457ba3eb04ca042c",
     "harnesses.js": "8b52874d9caf4c7f2f9f4eb661a1ff3b6e4eb6254f91c974bfaca766ef53454a",
-    "harnesses.css": "31ae05253e8b9b32382918b65312c19390cbce9d4178b53fbb098f0d347d75b0"
+    "harnesses.css": "31ae05253e8b9b32382918b65312c19390cbce9d4178b53fbb098f0d347d75b0",
+    "tool-scope-data.js": "df37714d1efc1638b214867414eebb14223e47f62fee97a4cdbc61ae2ef73613",
+    "tool-scope.js": "01c6db18bba562bdd8f07b5a59802a7bb97208995405fee2f7908d043fee699c",
+    "tool-scope.css": "2c868b8be886d73816d713925f56c58bb1671ab30b1ce95209f8bd234be5f867"
   },
   "new_model_calls": 0,
   "checks": [
@@ -52,6 +55,11 @@
       "scope": "46개 선택 경로와 기존 심화 화면 16경로 · 출처·연결 키 확인"
     },
     {
+      "name": "지원·실측·원본 재사용 구분",
+      "passed": true,
+      "scope": "9도구×6경계 · 5원본 묶음·5추가 검증 · 미연동·ACK·정제·미발생 구분 · 최신 분모 7/6/13/4458"
+    },
+    {
       "name": "역할별 인수인계·확장안",
       "passed": true,
       "scope": "6역할의 정보→작업→산출물·이익 · 현재 연결 3항목과 미구현 후보 3항목 분리 · 키보드 확인"
@@ -59,7 +67,7 @@
     {
       "name": "누락·오래된 영수증 처리",
       "passed": true,
-      "scope": "404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 19파일 SHA-256 대조"
+      "scope": "404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 22파일 SHA-256 대조"
     },
     {
       "name": "데스크톱 가독성·동작",
@@ -69,7 +77,7 @@
     {
       "name": "새 실행 대시보드·기존 결과",
       "passed": true,
-      "scope": "241개 이전 실행 불변 · 새 두 실행의 검증 7행·Weave·Docent 증거 렌더링"
+      "scope": "243개 이전 실행 불변 · 새 두 실행의 검증 7행·Weave·Docent 증거 렌더링"
     },
     {
       "name": "공유 범위",

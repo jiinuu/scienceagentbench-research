@@ -25,6 +25,40 @@ Relay 19구간·Phoenix 19/19·SDK 2트레이스 ACK·Weave 15/15·Docent 정제
 
 [최신 검증 수치](https://scienceagentbench-research.vercel.app/trace-connections/latest-verification.json) · [새 실행 대시보드](https://scienceagentbench-research.vercel.app/trace-connections/#checks/latest)
 
+## 도구 지원과 실제 수집 · 원본 재사용
+
+[지원·실제 수집 비교](https://scienceagentbench-research.vercel.app/trace-connections/#scope/tools) → [겹치는 원본](https://scienceagentbench-research.vercel.app/trace-connections/#scope/overlap) → [추가 계측·검증](https://scienceagentbench-research.vercel.app/trace-connections/#scope/limits)
+
+지원 기능은 공식 문서의 연동 조건에 따른 범위이고, 실측은 11.28 두 실행에서 확인한 기록입니다. SDK는 custom span 메타데이터 ACK, Relay는 완료 관측 투영이며, LangSmith·Langfuse는 미연동입니다. 이 화면은 현재 수집기 생존 상태를 재검증하지 않습니다.
+
+| 도구 | 우리 연결 방식 | 실제 확인 범위 |
+| --- | --- | --- |
+| OpenAI Responses | 원본 · API | 7/7 저장 응답 재조회, 공식 요약 5/7, native tool call 0건입니다. 외부 Python 실행 경계는 API 자체가 기록하지 않습니다. 결과 전달은 로컬 wire 입력과 후속 응답의 대조를 참조합니다. |
+| OpenAI Agents SDK | 메타 투영 · ACK | 현재 Runner로 실험을 옮기지 않고 원본 관측을 custom span 메타데이터로 투영합니다. 2트레이스 HTTP ACK까지 확인했습니다. 함수 본문 자동 수집이나 hosted Traces UI 표시를 검증한 상태는 아닙니다. |
+| 하네스·Python 실행기 | 원본 · 직접 계측 | Python 6/6구간의 코드·stdout·stderr, 전송 입력 7건, 13개 누적 첨부 관계와 두 유효 제출을 대조했습니다. 최신 두 실행에는 오류 복구가 발생하지 않았습니다. |
+| NVIDIA NeMo Relay | 메타 투영 · 경계 대조 | 현재는 완료한 원본 기록을 19구간·96 ATOF 이벤트로 투영해 경계·부모를 대조했습니다. 원본 SSE 4,458건이나 Python 본문을 새로 독립 수집한 기록으로 더하지 않습니다. |
+| OTel → Phoenix | 메타 투영 · 재조회 | 동일 관측에서 만든 19/19스팬을 저장 후 재조회했습니다. 코드·요약 원문이나 모든 함수 내부를 Phoenix에서 자동 수집한 결과는 아닙니다. |
+| W&B Weave | 메타 투영 · 재조회 | 루트 2 + 모델 7 + Python 6 = 15/15스팬의 메타데이터·부모·사용량을 재조회했습니다. 원본 본문은 보내지 않았고 hosted UI·자동 금액은 미검증입니다. |
+| Docent | 정제 본문 · 재조회 | 두 실행의 38개 정제 메시지와 원본 event_id·part 대응을 재조회했습니다. 지시 6 + 입력 7 + 응답 7 + 코드·stdout·stderr 18입니다. 자동 rubric·사람 검토는 미실행입니다. |
+| LangSmith | 비교 후보 · 미연동 | 우리 환경에서 대상별 인증·전송·재조회 근거가 없습니다. UI 참고나 공식 지원 기능은 실제 수집 완료를 뜻하지 않습니다. |
+| Langfuse | 비교 후보 · 미연동 | 우리 환경의 Langfuse 수신·재조회는 미검증이며 현재 미연동으로 표시합니다. 디자인을 참고한 것과 수집기를 연결한 것은 구분합니다. |
+
+| 원본 단위 | 연결 키 | 중복 집계 경계 |
+| --- | --- | --- |
+| 7 호출 | run_id → call_id ↔ response_id | SDK·Relay·Phoenix·Weave·Docent는 같은 7호출을 재사용합니다. 저장소별 스팬·메시지 수를 더해 모델 호출 수로 세지 않습니다. |
+| 6 실행 구간 | run_id → call_id → operation_id · event_id | 실제 실행은 6구간입니다. SDK·Relay·Phoenix·Weave의 경계 메타와 Docent의 정제 코드·출력은 이 실행을 다른 형식으로 보여줍니다. |
+| 13 누적 첨부 관계 | source event_id → next_call_id → wire 입력 해시 | 같은 결과가 여러 후속 요청에 누적 첨부된 관계입니다. 13개 오류·13개 독립 실행·13개 Docent 메시지라는 뜻이 아닙니다. |
+| 4,458 클라이언트 수신 이벤트 | call_id → sequence_number → 수신 시각 | 7호출 안에서 받은 4,458개 수신 이벤트입니다. Relay의 96 ATOF 이벤트와 단위·생성 경계가 달라 합산하지 않습니다. |
+| 2 유효 제출 | run_id → artifact hash → evaluator version | Baseline·DatawiseAgent가 각각 제출하고 별도로 평가받았습니다. 모델 호출 성공·스팬 저장 OK와 과제의 유효 제출·점수를 구분합니다. |
+
+| 추가 확인 | 현재 상태 | 다음 행동 |
+| --- | --- | --- |
+| 공식 툴 호출 | 미발생 · 누락 아님 | 별도 실험 조건에서 도구 스키마·dispatcher·call_id ↔ operation_id 매칭을 구현하고 요청→실행→결과 반환을 검증합니다. |
+| 전처리·변수 | 추가 계측 필요 | 전처리 전후·학습 직전에 shape·dtype·라벨 분포·결측/비유한값 검사를 넣고 operation_id·코드 버전에 연결합니다. |
+| 오류 복구 | 최신 분기 미발생 | 오류 발생→다음 요청 첨부→수정 코드→재실행→평가를 원본 ID로 연결한 별도 복구 사례를 검증합니다. |
+| 저장·화면 | 추가 조회·연동 필요 | hosted UI의 ID 대응·가격 계산을 확인하고, 필요할 때만 LangSmith·Langfuse 인증·최소 전송·재조회를 검증합니다. |
+| 활용·효과 | 추가 분석·평가 필요 | 명시한 판정 기준·근거 event_id·검토 이력을 남기고, 효과 검증은 예산을 맞춘 반복·구성요소 제거 등 별도 비교로 진행합니다. |
+
 ## 1. 기존 기반으로 확보하는 로그
 
 **원본 분류 19종·재사용 참조 3종입니다.** 분류 수는 서로 독립인 센서 수가 아니며 모든 실행에서 전부 발생하는 것도 아닙니다. 요약 미반환·도구 미호출·오류 미발생과 수집 누락을 구분합니다.
