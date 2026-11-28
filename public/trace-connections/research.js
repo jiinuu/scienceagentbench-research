@@ -56,7 +56,7 @@ const papers = {
   },
 };
 
-const checkViews = ["live", "hal", "ids", "feedback", "replay"];
+const checkViews = ["stability", "live", "hal", "ids", "feedback", "replay"];
 const viewLinks = document.querySelectorAll("[data-view]");
 const viewPanels = Array.from(document.querySelectorAll("[data-view-panel]"));
 const paperLinks = document.querySelectorAll("[data-paper]");
@@ -93,7 +93,7 @@ function updateView() {
     markCurrent(paperLinks, "paper", key);
   }
   if (view === "checks") {
-    const choice = checkViews.includes(subview) ? subview : "live";
+    const choice = checkViews.includes(subview) ? subview : "stability";
     for (const panel of checkPanels) panel.hidden = panel.dataset.checkPanel !== choice;
     markCurrent(checkLinks, "check", choice);
   }

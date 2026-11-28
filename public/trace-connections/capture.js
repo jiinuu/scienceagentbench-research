@@ -254,7 +254,8 @@
   ];
 
   window.applyLiveTraceVerification?.(tools, records);
-  window.traceMapCatalog = records.map(({id, stage, state, label, source, join}) => ({id, stage, state, label, source, join}));
+  window.traceMapCatalog = records.map(({id, stage, state, tool, label, source, join}) => ({id, stage, state, tool, label, source, join}));
+  window.traceToolCatalog = tools.map(({id, label, role, status, badge, confirmed}) => ({id, label, role, status, badge, confirmed}));
 
   const statusLabels = {
     saved: "실제 기록",
@@ -411,6 +412,8 @@
     }
     stageLinks.forEach((link, index) => link.classList.toggle("is-active", activeStage === index));
     for (const cell of stageCells) cell.classList.toggle("is-stage", activeStage === Number(cell.dataset.gridStage));
+    window.traceSelection = {recordId: record?.id || null, toolId: tool?.id || coverage?.tool || record?.tool, kind: coverage ? "coverage" : tool ? "tool" : "record"};
+    dispatchEvent(new CustomEvent("trace-selection", {detail: window.traceSelection}));
   }
 
   addEventListener("hashchange", selectCapture);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ClinTox 트레이스 연결도</title>
+  <title>실행 트레이스 · 로그와 역할별 활용</title>
   <link rel="stylesheet" href="./scope-plan.css">
   <link rel="stylesheet" href="./matrix-update.css">
   <style>
@@ -331,42 +331,43 @@
     }
     @media (prefers-reduced-motion: reduce) { .reference-preview .choice, .reference-preview .advance { transition: none; } }
   </style>
+  <link rel="stylesheet" href="./handoff.css">
 </head>
 <body>
   <main class="reference-preview">
     <header>
-      <div><h1>ClinTox 트레이스 연결도</h1><p class="latest-note">11.22 최종 갱신 · OpenAI 필수 유지 · HAL 저장 검증 완료 · 자동 분석·변수 계측은 후속</p></div>
+      <div><h1>실행 트레이스 연결도</h1><p class="latest-note">11.28 문서·화면 정리 · 수집 근거: 11.22 검증 스냅샷 · ClinTox는 활용 예시입니다</p></div>
     </header>
     <nav class="view-nav" aria-label="트레이스 리서치">
       <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
-      <a href="#papers" data-view="papers">2. 논문 방법</a>
-      <a href="#checks" data-view="checks">3. 검증 결과</a>
-      <a href="#literature" data-view="literature">4. 추가 참고 논문</a>
-      <a href="#plan" data-view="plan">5. 실행 계획</a>
-      <a href="#scope" data-view="scope">6. 추적 범위·비교</a>
+      <a href="#roles/trace" data-view="roles">2. 역할별 활용</a>
+      <a href="#checks/stability" data-view="checks">3. 검증 상태</a>
+      <a href="#ideas/current" data-view="ideas">4. 우리 설계</a>
+      <a href="#papers" data-view="papers" class="nav-secondary">논문 근거</a>
+      <a href="#scope/records" data-view="scope">로그 범위·비교</a>
+      <a href="#plan" data-view="plan">운영·후속 계획</a>
       <a href="./trace-summary.md">트레이스 요약 문서</a>
       <a href="/trace-dashboard.html">실행 대시보드</a>
-      <a href="/trace-dashboard.html?view=recovery">실제 복구 사례</a>
     </nav>
     <div data-view-panel="methods">
       <section class="board overview-board matrix-updated" aria-labelledby="coverage-title">
         <div class="board-header">
           <div class="overview-heading">
-            <h2 id="coverage-title">단계별 기록</h2>
+            <h2 id="coverage-title">기존 도구·연구 기반 로그</h2>
             <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong></p>
           </div>
           <div class="matrix-key" aria-label="기록 적용 상태">
             <span>원본</span><span>저장·참조</span><span>후속</span>
           </div>
-          <a class="advance" href="#methods/coverage/weave/stored">최신 저장 검증 ↘</a>
+          <a class="advance" href="#roles/trace">내 역할에서 어떻게 쓰나요? →</a>
         </div>
-        <p class="matrix-range">원본·SDK·Relay·Phoenix: 11.22 두 실행 <span>│</span> Weave·Docent: 과거 복구 사례 포함 세 저장실행</p>
+        <p class="matrix-range">① 원본 4경로 → ② 같은 원본의 저장·조회 5경로 <span>│</span> 11.22 두 실행 · Weave·Docent는 과거 사례 포함 3실행</p>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
             <thead>
               <tr>
-                <th class="rail" scope="col">도구<small>실제 기록과 투영 구분<br>같은 호출 중복 집계 없음</small></th>
+                <th class="rail" scope="col">확보 경로<small>칸 선택 → 정보·활용 확인<br>같은 호출은 한 번만 집계</small></th>
                 <th scope="col"><a class="stage" href="#methods/request-input"><small>1 + 9 calls</small><b>① 요청 준비</b><span>실제 전송 입력 10건</span></a></th>
                 <th scope="col"><a class="stage response" href="#methods/model-response"><small>10 responses</small><b>② Luna 응답</b><span>요약 0 / 9개</span></a></th>
                 <th scope="col"><a class="stage error" href="#methods/python-execution"><small>1 + 7 executions</small><b>③ Python 실행</b><span>Baseline 특징값 오류</span></a></th>
@@ -389,6 +390,7 @@
           </div>
           <div class="evidence-origin"><span id="capture-source"></span><code id="capture-join"></code></div>
         </div>
+        <div class="capture-use" aria-live="polite"><p><b>이 정보로 할 수 있는 일</b> <span id="capture-use-text"></span></p><a id="capture-use-link" href="#roles/trace">역할별 작업 보기 →</a></div>
         <details class="proof-detail">
           <summary>상세 근거</summary>
           <p id="capture-context"></p>
@@ -397,15 +399,23 @@
         </details>
       </section>
 
-      <nav class="paper-layer" aria-label="같은 원본을 쓰는 논문 분석">
-        <div><h2>논문별 분석</h2></div>
-        <a href="#papers/vcc"><b>VCC</b><small>원본 행</small></a>
-        <a href="#papers/agentrx"><b>AgentRx</b><small>규칙 점검</small></a>
-        <a href="#papers/sscbench"><b>SSCBench</b><small>피드백 전달</small></a>
-        <a href="#papers/traceprobe"><b>TraceProbe</b><small>경로 비교</small></a>
-        <a href="#papers/signals"><b>Signals</b><small>반복 이슈</small></a>
-      </nav>
+      <p class="handoff-caption">표는 저장 기록의 확보 범위입니다. 현재 가동 상태·모든 실행의 완전성과 구분합니다. <a href="#ideas/next">미구현 후보는 우리 확장안에서 →</a></p>
     </div>
+
+    <section class="board handoff-board" data-view-panel="roles" aria-labelledby="roles-title" hidden>
+      <div class="board-header"><h2 id="roles-title">같은 로그로, 각 역할이 다른 결정을 합니다</h2><span class="hint">SoT 12 v0.2 팀 검토안 참고 · 역할별 활용 예시</span></div>
+      <p class="handoff-lead">팀 목표: 같은 모델에서 하네스 변경의 성능·비용·안정성 차이를 설명합니다. 트레이스는 그 차이가 나타난 위치와 행동의 근거를 제공합니다.</p>
+      <nav id="role-options" class="handoff-options" aria-label="로그 활용 역할"></nav>
+      <article id="role-detail" class="handoff-detail" aria-live="polite"></article>
+      <details class="proof-detail"><summary>팀 기준과 확인 범위</summary><p>역할·전달 산출물은 SoT 12 §12.3–12.4의 팀 검토안을 참고했습니다. 아래는 기능별 활용 예시입니다. ClinTox 사례의 관측을 KAMP의 수집 완료나 일반적인 성능 효과로 확대하지 않습니다.</p><a href="https://github.com/Generoustandard/OpenAI-Science-Agent-Leaderboard/issues/40">역할·업무 기준 원문 →</a></details>
+    </section>
+
+    <section class="board handoff-board" data-view-panel="ideas" aria-labelledby="ideas-title" hidden>
+      <div class="board-header"><h2 id="ideas-title">기존 기반 위에 연결하고, 필요한 관측만 추가합니다</h2><span class="hint">기존 기법의 응용·우리 설계 제안 · 독창성 검증 전</span></div>
+      <p class="handoff-lead">도구가 남긴 원본과 우리가 만든 연결·검사, 앞으로 확보할 정보를 분리합니다.</p>
+      <nav class="handoff-options idea-options" aria-label="우리 설계 범위"><a href="#ideas/current" data-idea="current">현재 만든 연결·검사</a><a href="#ideas/next" data-idea="next">다음 관측 후보 · 미구현</a></nav>
+      <div id="idea-content"></div>
+    </section>
 
     <section class="board" data-view-panel="papers" aria-labelledby="papers-title" hidden>
       <div class="board-header">
@@ -441,16 +451,23 @@
 
     <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
       <div class="board-header">
-        <h2 id="checks-title">실제 검증과 과거 근거</h2>
-        <p class="hint">실제 2회 검증 · HAL은 3저장실행 재생 · 과거 감사 보존</p>
+        <h2 id="checks-title">배포 검증과 수집 검증을 나눠 확인합니다</h2>
+        <p class="hint">화면 검증: 11.28 · 수집 검증 근거: 11.22 · 실시간 가동 상태 미조회</p>
       </div>
       <nav class="check-list" aria-label="검증 단계 선택">
+        <a class="choice" href="#checks/stability" data-check="stability"><b>11.28 배포 검증</b><span class="metric">화면·연결·누락 표시</span></a>
         <a class="choice" href="#checks/live" data-check="live"><b>11.22 실제 검증</b><span class="metric">10/10 응답 재조회</span></a>
         <a class="choice" href="#checks/hal" data-check="hal"><b>HAL 저장 검증</b><span class="metric">38스팬 · 104메시지</span></a>
         <a class="choice" href="#checks/ids" data-check="ids"><b>① ID 연결</b><span class="metric">287/287 호출</span></a>
         <a class="choice" href="#checks/feedback" data-check="feedback"><b>② 피드백 전달</b><span class="metric">26/26 후속 응답</span></a>
         <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
       </nav>
+      <article class="analysis" data-check-panel="stability" aria-labelledby="stability-title" hidden>
+        <div><h3 id="stability-title">안정적인 공유를 위한 확인 범위</h3><p class="aim">원본 목록·연결 키·상태 구분·역할별 경로를 고정합니다. 신규 API 호출은 수행하지 않습니다.</p></div>
+        <div id="release-checks" role="status">배포 검증 영수증 확인 중…</div>
+        <details class="proof-detail"><summary>운영 안정성과는 어떻게 다른가요?</summary><p>이번 배포 검증은 정적 화면·링크·분류·누락 표시의 검증입니다. 11.22 수집·저장 영수증은 날짜를 보존했습니다. 현재 Relay·Phoenix·Weave·Docent의 생존 상태와 새 실행의 종단 수집은 별도 확인이 필요합니다. SDK·Weave hosted UI와 Docent 자동 판정도 미검증 상태를 유지합니다.</p></details>
+        <div class="analysis-actions"><a href="./release-verification.json">배포 검증 영수증</a><a class="advance" href="#checks/live">실제 수집 근거 확인 →</a></div>
+      </article>
       <article class="analysis" data-check-panel="hal" aria-labelledby="hal-title" hidden>
         <div><h3 id="hal-title">원본은 유지 · Weave와 Docent 저장·재조회 확인</h3><p class="aim">OpenAI는 11.22 두 실행, HAL은 해당 두 실행과 11.19 Python 복구 사례를 대조했습니다. 신규 모델 호출은 0회입니다.</p></div>
         <div id="hal-receipts"></div>
@@ -557,5 +574,7 @@
   <script src="./capture.js" defer></script>
   <script src="./scope-plan.js" defer></script>
   <script src="./research.js" defer></script>
+  <script src="./handoff-data.js" defer></script>
+  <script src="./handoff.js" defer></script>
 </body>
 </html>

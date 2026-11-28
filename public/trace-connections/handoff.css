@@ -1,0 +1,45 @@
+.nav-secondary { margin-top: 12px; }
+.matrix tr[data-tool-row="next"]:not(.is-selected-tool) { display: none; }
+.capture-use { display: flex; align-items: center; gap: 10px 18px; justify-content: space-between; margin: 7px 0 1px; padding-top: 7px; border-top: 1px solid #d6dfd0; font-size: 12px; }
+.capture-use p { max-width: 83ch; line-height: 1.55; }
+.capture-use b { color: #314c3b; font-weight: 650; margin-right: 8px; }
+.capture-use a { flex: 0 0 auto; color: #27553e; text-underline-offset: 3px; min-height: 28px; display: inline-flex; align-items: center; }
+.handoff-caption { margin: 5px 0 0; color: #536257; font-size: 11px; }
+.handoff-lead { margin-bottom: 15px; max-width: 105ch; color: #465849; font-size: 13px; line-height: 1.65; }
+.handoff-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid #b9c7b7; margin: 0 0 20px; gap: 4px; }
+.handoff-options a { display: flex; justify-content: center; align-items: center; min-height: 42px; padding: 7px; color: #4e6153; text-decoration: none; font-size: 13px; border-bottom: 2px solid transparent; text-align: center; }
+.handoff-options a[aria-current] { color: #19452e; border-color: #376c51; background: #edf1e5; font-weight: 700; }
+.handoff-options a:hover { background: #f0f2e8; }
+.handoff-options a:focus-visible, .handoff-board a:focus-visible { outline: 2px solid #376c51; outline-offset: 3px; }
+.handoff-detail h3 { font-size: 22px; letter-spacing: -.04em; line-height: 1.4; text-wrap: balance; }
+.handoff-action { margin-top: 8px; color: #385441; font-size: 14px; line-height: 1.65; }
+.handoff-log-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; padding: 13px 0; font-size: 12px; }
+.handoff-log-links > span { color: #62705f; }
+.handoff-log-links a { min-height: 28px; display: inline-flex; align-items: center; color: #255d49; text-underline-offset: 3px; }
+.handoff-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 25px; margin: 0; padding: 15px 0; border-block: 1px solid #d8dfd1; }
+.handoff-facts dt { color: #63705f; font-size: 12px; margin-bottom: 5px; }
+.handoff-facts dd { margin: 0; font-size: 14px; line-height: 1.65; }
+.handoff-limit { margin: 13px 0; color: #596758; font-size: 12px; line-height: 1.7; }
+.handoff-detail .analysis-actions { margin: 10px 0; }
+.handoff-board .analysis-actions a { min-height: 36px; align-items: center; display: inline-flex; }
+.idea-options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 540px; }
+.idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.idea-item { min-width: 0; }
+.idea-item h3 { font-size: 17px; letter-spacing: -.03em; margin: 8px 0 6px; line-height: 1.45; }
+.idea-item p { font-size: 13px; line-height: 1.7; margin: 7px 0; }
+.idea-item .idea-source { font-size: 11px; color: #5c6c5d; min-height: 35px; }
+.idea-item .idea-value { border-top: 1px solid #d5ddcf; padding-top: 9px; margin-top: 12px; color: #2d5039; }
+.idea-item a { display: inline-flex; align-items: center; min-height: 32px; color: #27553e; font-size: 12px; text-underline-offset: 3px; }
+.idea-state { display: inline-block; font-size: 11px; color: #385640; background: #e8eee2; padding: 3px 6px; border-radius: 3px; }
+.idea-state[data-state="pending"] { background: #f4eddc; color: #795420; }
+.idea-item details { margin-top: 10px; }
+.reference-preview .check-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.reference-preview .check-list .choice { padding: 8px 9px; }
+.reference-preview .check-list b { font-size: 12px; }
+.release-status { display: flex; align-items: center; gap: 10px; padding: 10px 0; color: #255d49; font-weight: 650; }
+.release-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.release-table th, .release-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #d8dfd1; }
+.release-table th { font-size: 12px; color: #5b6c60; font-weight: 600; }
+.release-warning { color: #865817; }
+@media (max-width: 1150px) { .handoff-facts { gap: 16px; } .idea-grid { gap: 13px; } .capture-use { gap: 10px; } .reference-preview .check-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .handoff-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } .idea-options { grid-template-columns: 1fr 1fr; } .handoff-facts, .idea-grid { grid-template-columns: 1fr; } .capture-use { align-items: flex-start; flex-direction: column; gap: 0; } }

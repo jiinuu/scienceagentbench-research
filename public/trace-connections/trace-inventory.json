@@ -1,0 +1,374 @@
+{
+  "version": "2026-11-28.1",
+  "evidence_date": "2026-11-22",
+  "scope": "11.22 two executions; HAL includes one 11.19 stored recovery case",
+  "definition": "schema categories, not independent sensors; not all categories occur in every run",
+  "records": [
+    {
+      "id": "trial-config",
+      "stage": 0,
+      "state": "saved",
+      "tool": "harness",
+      "label": "실험 조건",
+      "source": "manifest · 실제 전송 설정",
+      "join": "run_id → attempt_id → call_id"
+    },
+    {
+      "id": "request-input",
+      "stage": 0,
+      "state": "saved",
+      "tool": "harness",
+      "label": "요청 입력",
+      "source": "호출 전 입력 · wire JSON",
+      "join": "call_id → transport_attempt_id → response_id"
+    },
+    {
+      "id": "queue-events",
+      "stage": 0,
+      "state": "saved",
+      "tool": "harness",
+      "label": "대기열·배정",
+      "source": "스케줄러 queue_event",
+      "join": "예정 실행 → trial_id → attempt_id"
+    },
+    {
+      "id": "transport-attempt",
+      "stage": 0,
+      "state": "saved",
+      "tool": "responses",
+      "label": "HTTP 전송 시도",
+      "source": "전송 경계 · wire body",
+      "join": "call_id → transport_attempt_id → x-request-id"
+    },
+    {
+      "id": "model-response",
+      "stage": 1,
+      "state": "saved",
+      "tool": "responses",
+      "label": "최종 응답·사용량",
+      "source": "Responses 저장 응답 · 요약 반환 상태",
+      "join": "call_id ↔ response_id"
+    },
+    {
+      "id": "stream-receipt",
+      "stage": 1,
+      "state": "saved",
+      "tool": "responses",
+      "label": "스트림 수신 순서",
+      "source": "실제 SSE 수신 journal",
+      "join": "call_id → sequence_number → 수신 시각"
+    },
+    {
+      "id": "python-execution",
+      "stage": 2,
+      "state": "saved",
+      "tool": "worker",
+      "label": "Python 실행 구간",
+      "source": "실행 journal · 분할 입출력 sidecar",
+      "join": "operation_id → code · stdout · stderr"
+    },
+    {
+      "id": "execution-result",
+      "stage": 2,
+      "state": "saved",
+      "tool": "worker",
+      "label": "실행 진단·출력",
+      "source": "worker 실행 결과 · 입출력 sidecar",
+      "join": "operation_id → 실행 종료·출력"
+    },
+    {
+      "id": "worker-lifecycle",
+      "stage": 2,
+      "state": "saved",
+      "tool": "worker",
+      "label": "worker 가동·종료",
+      "source": "worker_lifecycle 이벤트",
+      "join": "attempt_id → worker_id / epoch"
+    },
+    {
+      "id": "resource-sample",
+      "stage": 2,
+      "state": "saved",
+      "tool": "worker",
+      "label": "CPU·메모리·I/O",
+      "source": "OS 프로세스 자원 표본",
+      "join": "worker_id → 수집 시각 → 실행 구간"
+    },
+    {
+      "id": "feedback-reference",
+      "stage": 3,
+      "state": "reference",
+      "tool": "harness",
+      "label": "요청 입력 참조",
+      "source": "controller_feedback · wire 입력 대조",
+      "join": "call-02 → 후속 call-03…09"
+    },
+    {
+      "id": "attachment",
+      "stage": 3,
+      "state": "saved",
+      "tool": "harness",
+      "label": "결과 첨부·제외",
+      "source": "attachment 이벤트 · 실제 wire 입력",
+      "join": "result_id → next_call_id · input_index"
+    },
+    {
+      "id": "state-transition",
+      "stage": 4,
+      "state": "saved",
+      "tool": "harness",
+      "label": "하네스 상태 전이",
+      "source": "state_transition journal",
+      "join": "call_id → 이전 상태 → 다음 상태"
+    },
+    {
+      "id": "follow-up-responses",
+      "stage": 4,
+      "state": "reference",
+      "tool": "responses",
+      "label": "피드백 후속 응답",
+      "source": "Responses 응답 원본 참조",
+      "join": "call-03…09 → response_id"
+    },
+    {
+      "id": "checkpoint",
+      "stage": 4,
+      "state": "saved",
+      "tool": "harness",
+      "label": "코드 체크포인트",
+      "source": "checkpoint journal",
+      "join": "checkpoint_id → parent_checkpoint_id"
+    },
+    {
+      "id": "reexecution",
+      "stage": 4,
+      "state": "reference",
+      "tool": "worker",
+      "label": "후속 코드 실행",
+      "source": "worker 실행 원본 참조",
+      "join": "operation_id → code hash → 실행 결과"
+    },
+    {
+      "id": "public-validation",
+      "stage": 5,
+      "state": "saved",
+      "tool": "evaluator",
+      "label": "공개 출력 검사",
+      "source": "public_validation journal",
+      "join": "attempt_id → 검사 결과"
+    },
+    {
+      "id": "submission",
+      "stage": 5,
+      "state": "saved",
+      "tool": "harness",
+      "label": "제출 파일·해시",
+      "source": "submission journal · artifact hash",
+      "join": "attempt_id → submission_id → SHA-256"
+    },
+    {
+      "id": "evaluation",
+      "stage": 5,
+      "state": "saved",
+      "tool": "evaluator",
+      "label": "채점 결과",
+      "source": "최종 evaluation 기록",
+      "join": "submission hash → evaluator version → score"
+    },
+    {
+      "id": "termination",
+      "stage": 5,
+      "state": "saved",
+      "tool": "harness",
+      "label": "실행 종료 사유",
+      "source": "manifest · termination journal",
+      "join": "run_id → attempt_id → 최종 상태"
+    },
+    {
+      "id": "artifact-lineage",
+      "stage": 5,
+      "state": "saved",
+      "tool": "worker",
+      "label": "파일 생성·변경",
+      "source": "artifact_lineage journal",
+      "join": "execution_id → artifact_id → hash"
+    },
+    {
+      "id": "collector-health",
+      "stage": null,
+      "state": "saved",
+      "tool": "otel",
+      "label": "전 구간 · 수집기 상태",
+      "source": "수집기 heartbeat · export receipt · read-back",
+      "join": "event_id → trace_id / span_id"
+    }
+  ],
+  "tools": [
+    {
+      "id": "responses",
+      "label": "OpenAI Responses API / Logs",
+      "role": "original",
+      "status": "실제 10/10 재조회",
+      "badge": "필수 · 10/10"
+    },
+    {
+      "id": "harness",
+      "label": "로컬 하네스 · JSONL",
+      "role": "original",
+      "status": "실제 입력·전이 확인",
+      "badge": "실제 확인"
+    },
+    {
+      "id": "worker",
+      "label": "Python worker",
+      "role": "original",
+      "status": "실제 입출력 8/8",
+      "badge": "실제 확인"
+    },
+    {
+      "id": "evaluator",
+      "label": "ClinTox 검사기·평가기",
+      "role": "original",
+      "status": "유효 제출 1 · 채점 불가 1",
+      "badge": "실제 확인"
+    },
+    {
+      "id": "agents-sdk",
+      "label": "OpenAI Agents SDK Traces",
+      "role": "replay",
+      "status": "실제 2트레이스 전송 수신",
+      "badge": "필수 · 수신 2건",
+      "confirmed": true
+    },
+    {
+      "id": "relay",
+      "label": "NVIDIA NeMo Relay",
+      "role": "replay",
+      "status": "실제 23구간 경계·부모 확인",
+      "badge": "실기록 투영",
+      "confirmed": true
+    },
+    {
+      "id": "otel",
+      "label": "OTel → Phoenix",
+      "role": "replay",
+      "status": "두 실행 · 23/23 저장 재조회",
+      "badge": "실기록 · 23/23",
+      "confirmed": true
+    },
+    {
+      "id": "weave",
+      "label": "W&B Weave",
+      "role": "replay",
+      "status": "세 저장실행 · 38/38스팬 재조회",
+      "badge": "메타 · 38/38",
+      "confirmed": true
+    },
+    {
+      "id": "viewers",
+      "label": "Docent · HAL",
+      "role": "replay",
+      "status": "3실행 · 104메시지 재조회",
+      "badge": "정제 본문 104",
+      "confirmed": true
+    },
+    {
+      "id": "next",
+      "label": "후속 계측·분석",
+      "role": "candidate",
+      "status": "별도 구축·검증 필요",
+      "badge": "미구현·미실행"
+    }
+  ],
+  "families": [
+    {
+      "id": "request",
+      "label": "조건·준비·전송",
+      "ids": [
+        "trial-config",
+        "request-input",
+        "queue-events",
+        "transport-attempt"
+      ],
+      "tools": "하네스 JSONL·HTTPX → Responses ID",
+      "question": "어떤 조건과 입력을 실제로 보냈나?",
+      "role": "runner",
+      "use": "Runner·설계: 준비 실패와 전송 문제를 나누고 비교 조건을 고정합니다."
+    },
+    {
+      "id": "response",
+      "label": "응답·요약·사용량·SSE",
+      "ids": [
+        "model-response",
+        "stream-receipt"
+      ],
+      "tools": "Responses API·Logs + 클라이언트 SSE 계측",
+      "question": "무엇이 반환됐고 어떤 순서로 도착했나?",
+      "role": "analysis",
+      "use": "분석·비용: 응답 상태와 고유 호출 사용량을 검산합니다. 요약은 실제 반환 범위만 확인합니다."
+    },
+    {
+      "id": "execution",
+      "label": "코드·출력·가동·자원",
+      "ids": [
+        "python-execution",
+        "execution-result",
+        "worker-lifecycle",
+        "resource-sample"
+      ],
+      "tools": "Python worker·subprocess·psutil",
+      "question": "무엇을 실행했고 어디에서 어떻게 끝났나?",
+      "role": "runner",
+      "use": "Runner·Trace: 실제 오류·종료·자원 표본으로 문제 위치를 좁힙니다."
+    },
+    {
+      "id": "feedback",
+      "label": "결과 첨부·제외",
+      "ids": [
+        "attachment"
+      ],
+      "tools": "하네스 첨부 기록 + 실제 전송 입력 대조",
+      "question": "어떤 결과가 다음 요청에 실렸나?",
+      "role": "trace",
+      "use": "Trace: 로컬에만 남은 오류와 모델에 전달된 오류를 구분합니다."
+    },
+    {
+      "id": "state",
+      "label": "상태 전이·체크포인트",
+      "ids": [
+        "state-transition",
+        "checkpoint"
+      ],
+      "tools": "하네스 상태·코드 버전 journal",
+      "question": "어느 단계·코드 버전을 채택했나?",
+      "role": "harness",
+      "use": "설계: 실패 이후 진행 경로를 확인해 비교할 정책을 선정합니다."
+    },
+    {
+      "id": "outcome",
+      "label": "검사·제출·채점·종료·계보",
+      "ids": [
+        "public-validation",
+        "submission",
+        "evaluation",
+        "termination",
+        "artifact-lineage"
+      ],
+      "tools": "공개 검사기·하네스 산출물·별도 평가기",
+      "question": "무엇을 제출했고 어떤 판정을 받았나?",
+      "role": "evaluation",
+      "use": "평가·공개: 실행·제출·과제 성공을 나눠 보고합니다."
+    },
+    {
+      "id": "health",
+      "label": "수집·저장 상태",
+      "ids": [
+        "collector-health"
+      ],
+      "tools": "로컬 heartbeat·Relay·OTLP 영수증·재조회",
+      "question": "무엇의 수신·저장을 어느 시점에 확인했나?",
+      "role": "runner",
+      "use": "운영: 기록 누락과 과제 실패를 구분합니다. 현재 가동 상태는 별도 조회합니다."
+    }
+  ]
+}

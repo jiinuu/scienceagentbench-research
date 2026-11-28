@@ -1,0 +1,65 @@
+{
+  "version": "2026-11-28.1",
+  "checked_on": "2026-11-28",
+  "checked_at": "2026-11-28T03:11:02.050Z",
+  "verified": true,
+  "kind": "static_dashboard_release",
+  "service_liveness": "not_checked",
+  "source_receipt_checked_at": "2026-11-22T08:43:31.973175+00:00",
+  "source_receipt_sha256": "8cf28254bd3b9991190ebe47414bd5c42205407fc20202bb6809d5189b09aea8",
+  "hash_format": "sha256_utf8_lf",
+  "artifact_hashes": {
+    "index.html": "8fecd4ed9282a002e53e32d6ecdb54507f74f0128d6a37cf9361378c448aaee8",
+    "capture.js": "0560152f9d6bdb8256f179ce1f3e1bcd91c181ba8234ec6017e1323973709414",
+    "live-verification.js": "574366880d3f24db64eecd10d689c2e898dfa3a0918652db9b59975859822d8e",
+    "matrix-update.js": "4117a5ff4d3d5a1e6b0d1f647817240e4ee704982382983c7111156e86a46f0f",
+    "matrix-update.css": "13f86ecb7ca5c7162260a65f7ff5257346f94bfd955e80ae02207ab7ba781fff",
+    "research.js": "d49a8e0dd115f6e1224cdbba6097fbd4a9799f60eed86203faf6fda41064895a",
+    "scope-plan.js": "3613dc4ac1934fc114141ebc2104a615ad1b6bbf63ecc546dd08d058fdea8557",
+    "scope-plan.css": "f6210cfed8e9f62dc6e9772f7382f820c32519c40b4d88dcd816fe6d852bbd63",
+    "handoff-data.js": "dd66d2249486a7f10d4d292ccacbe2e005588cf04183336d92eb7aafb9d8a1c5",
+    "handoff.js": "27f4bf8d641b764284e78219d3adfa361b5667e99d01898c9f7bed89a09ed08b",
+    "handoff.css": "50d19d9c57b497cdada5edeab6e35d6943dc9be1d25ccddd3217c109a0e9fdda",
+    "trace-summary.md": "156628fa4dfc1e446f9fe481205a4ed7480d148c5e8e5825b0c10c4f4a52c3c3",
+    "trace-inventory.json": "7b7aecb6e3717c3cdddf6a88e9b12dd2b564c2c51d3cc209448d956271e26e41",
+    "hal-verification.json": "a4160c615ae951138ca30e45e6696d97a40e2a4bfe9805e28d8be10b580a74c6"
+  },
+  "new_model_calls": 0,
+  "checks": [
+    {
+      "name": "원본 목록·중복 구분",
+      "passed": true,
+      "scope": "원본 분류 19종 · 재사용 참조 3종 · 저장소별 건수는 독립 원본에 미합산"
+    },
+    {
+      "name": "수집 근거 보존",
+      "passed": true,
+      "scope": "11.22 저장 영수증 불변 · Responses 10 · Weave 38 · Docent 104 · 미검증 상태 보존"
+    },
+    {
+      "name": "기존 링크·연결도",
+      "passed": true,
+      "scope": "46개 선택 경로와 기존 심화 화면 16경로 · 출처·연결 키 확인"
+    },
+    {
+      "name": "역할별 인수인계·확장안",
+      "passed": true,
+      "scope": "6역할의 정보→작업→산출물·이익 · 현재 연결 3항목과 미구현 후보 3항목 분리 · 키보드 확인"
+    },
+    {
+      "name": "누락·오래된 영수증 처리",
+      "passed": true,
+      "scope": "404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 14파일 SHA-256 대조"
+    },
+    {
+      "name": "데스크톱 가독성·동작",
+      "passed": true,
+      "scope": "1280×720·1440×900 · 가로 넘침 없음 · 근거와 다음 행동 같은 화면 · 실행 오류 없음"
+    },
+    {
+      "name": "공유 범위",
+      "passed": true,
+      "scope": "추가 파일은 정제 설명·ID·수치만 포함 · 키·로컬 경로·원본 요청/응답·정답 추가 없음"
+    }
+  ]
+}
