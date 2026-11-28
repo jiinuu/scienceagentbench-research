@@ -1,7 +1,7 @@
 /* Editorial metadata only. Original records remain in capture.js and its verification overlays. */
 window.traceHandoff = {
-  version: "2026-11-28.1",
-  evidenceDate: "2026-11-22",
+  version: "2026-11-28.2",
+  evidenceDate: "2026-11-28",
   roles: [
     {id: "trace", label: "Trace 분석", question: "오류 이후, 실제로 무엇이 전달되고 바뀌었나요?",
       action: "첫 문제 → 전달된 피드백 → 후속 코드 → 제출·판정을 같은 실행에서 대조합니다.",

@@ -1,7 +1,7 @@
 {
-  "version": "2026-11-28.1",
+  "version": "2026-11-28.2",
   "checked_on": "2026-11-28",
-  "checked_at": "2026-11-28T03:11:02.050Z",
+  "checked_at": "2026-11-28T03:50:41.904Z",
   "verified": true,
   "kind": "static_dashboard_release",
   "service_liveness": "not_checked",
@@ -9,20 +9,25 @@
   "source_receipt_sha256": "8cf28254bd3b9991190ebe47414bd5c42205407fc20202bb6809d5189b09aea8",
   "hash_format": "sha256_utf8_lf",
   "artifact_hashes": {
-    "index.html": "8fecd4ed9282a002e53e32d6ecdb54507f74f0128d6a37cf9361378c448aaee8",
+    "index.html": "32b1cc8c728dbf2c8bd107afea604f05cc0ce6213b41d5dcb4adfa77f1a8c51e",
     "capture.js": "0560152f9d6bdb8256f179ce1f3e1bcd91c181ba8234ec6017e1323973709414",
     "live-verification.js": "574366880d3f24db64eecd10d689c2e898dfa3a0918652db9b59975859822d8e",
     "matrix-update.js": "4117a5ff4d3d5a1e6b0d1f647817240e4ee704982382983c7111156e86a46f0f",
     "matrix-update.css": "13f86ecb7ca5c7162260a65f7ff5257346f94bfd955e80ae02207ab7ba781fff",
-    "research.js": "d49a8e0dd115f6e1224cdbba6097fbd4a9799f60eed86203faf6fda41064895a",
-    "scope-plan.js": "3613dc4ac1934fc114141ebc2104a615ad1b6bbf63ecc546dd08d058fdea8557",
+    "research.js": "309bb79b1ef8edd40815d427b8dd22f1c667acda95f57c1e934a083f190ca5be",
+    "scope-plan.js": "e7cb9be57e13bc495488b652251725c8afda744afbfd5c4f6997e6dfb05687ce",
     "scope-plan.css": "f6210cfed8e9f62dc6e9772f7382f820c32519c40b4d88dcd816fe6d852bbd63",
-    "handoff-data.js": "dd66d2249486a7f10d4d292ccacbe2e005588cf04183336d92eb7aafb9d8a1c5",
-    "handoff.js": "27f4bf8d641b764284e78219d3adfa361b5667e99d01898c9f7bed89a09ed08b",
+    "handoff-data.js": "a2117e1d4213075436cc7c87c903b9cebf90c8b363e4a4d052bee2d1eb3bfe8b",
+    "handoff.js": "8c852ca9da0c922f7452d2af5ede1e3aaa22beffb0e5974100bbdb043e438a80",
     "handoff.css": "50d19d9c57b497cdada5edeab6e35d6943dc9be1d25ccddd3217c109a0e9fdda",
-    "trace-summary.md": "156628fa4dfc1e446f9fe481205a4ed7480d148c5e8e5825b0c10c4f4a52c3c3",
-    "trace-inventory.json": "7b7aecb6e3717c3cdddf6a88e9b12dd2b564c2c51d3cc209448d956271e26e41",
-    "hal-verification.json": "a4160c615ae951138ca30e45e6696d97a40e2a4bfe9805e28d8be10b580a74c6"
+    "trace-summary.md": "30deead96d081ac21620eb96b5ef32c65883099c8b520f9931a4f5fca8c4e076",
+    "trace-inventory.json": "e1aa5a9cbb39ab7059971b8fc7fc6255f5545c5b6b65b7d3e7413f95518c081e",
+    "hal-verification.json": "a4160c615ae951138ca30e45e6696d97a40e2a4bfe9805e28d8be10b580a74c6",
+    "latest-verification.json": "0d0727f8c6d985a47bd579c36f04ed6364e1a7d61ba125b748e12c2b86ae8718",
+    "latest-data.js": "b5634e2c6718adcf6d0eef2ebbc3d509ca0d2874927e7191c5264d636919acb6",
+    "latest-capture.js": "81ada846b4801c80cd004ce2e142d7e680fcb199cdcdaf943b72d534a7c7c182",
+    "harnesses.js": "8b52874d9caf4c7f2f9f4eb661a1ff3b6e4eb6254f91c974bfaca766ef53454a",
+    "harnesses.css": "31ae05253e8b9b32382918b65312c19390cbce9d4178b53fbb098f0d347d75b0"
   },
   "new_model_calls": 0,
   "checks": [
@@ -32,9 +37,14 @@
       "scope": "원본 분류 19종 · 재사용 참조 3종 · 저장소별 건수는 독립 원본에 미합산"
     },
     {
-      "name": "수집 근거 보존",
+      "name": "수집 근거 보존·최신 실행",
       "passed": true,
-      "scope": "11.22 저장 영수증 불변 · Responses 10 · Weave 38 · Docent 104 · 미검증 상태 보존"
+      "scope": "11.22 영수증 불변 · 11.28 응답 7/7·Python 6/6·Weave 15·Docent 38 · 미검증·미발생 구분"
+    },
+    {
+      "name": "하네스 구조·로그 강조",
+      "passed": true,
+      "scope": "DatawiseAgent·mini-SWE-agent·OpenHands·Baseline · 구조 대응과 실측 구분 · 선택별 로그 강조"
     },
     {
       "name": "기존 링크·연결도",
@@ -49,12 +59,17 @@
     {
       "name": "누락·오래된 영수증 처리",
       "passed": true,
-      "scope": "404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 14파일 SHA-256 대조"
+      "scope": "404·버전 불일치·빈 검사·자산 해시 불일치 시 완료 표시하지 않음 · 19파일 SHA-256 대조"
     },
     {
       "name": "데스크톱 가독성·동작",
       "passed": true,
       "scope": "1280×720·1440×900 · 가로 넘침 없음 · 근거와 다음 행동 같은 화면 · 실행 오류 없음"
+    },
+    {
+      "name": "새 실행 대시보드·기존 결과",
+      "passed": true,
+      "scope": "241개 이전 실행 불변 · 새 두 실행의 검증 7행·Weave·Docent 증거 렌더링"
     },
     {
       "name": "공유 범위",

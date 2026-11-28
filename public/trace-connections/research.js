@@ -56,7 +56,7 @@ const papers = {
   },
 };
 
-const checkViews = ["stability", "live", "hal", "ids", "feedback", "replay"];
+const checkViews = ["latest", "stability", "live", "hal", "ids", "feedback", "replay"];
 const viewLinks = document.querySelectorAll("[data-view]");
 const viewPanels = Array.from(document.querySelectorAll("[data-view-panel]"));
 const paperLinks = document.querySelectorAll("[data-paper]");

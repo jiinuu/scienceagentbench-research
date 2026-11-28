@@ -1,5 +1,5 @@
 (() => {
-  const dashboard = "/trace-dashboard.html?run=luna-live-pair-20261122-datawise&view=sources";
+  const dashboard = "/trace-dashboard.html?run=luna-live-pair-20261128-datawise&view=sources";
   const docs = {
     responses: ["Responses API", "https://developers.openai.com/api/reference/resources/responses/methods/retrieve"],
     reasoning: ["공식 추론 요약", "https://developers.openai.com/api/docs/guides/reasoning#reasoning-summaries"],
@@ -38,6 +38,13 @@
       gate: "작은 Baseline·DatawiseAgent 실행에서 발생한 필수 이벤트가 원본·수신·재조회까지 연결됨",
       detail: "앞 단계 검증 후 실행 조건·예산을 고정해 각 1회부터 확인합니다. 없는 오류·추론 요약·native tool call을 검증용으로 만들어 넣지 않습니다. 이 계획지도 갱신으로 새 실험을 시작하지 않습니다.", link: ["현재 확보 범위부터 확인", "#scope/records"]},
   ];
+  const latestSteps = {
+    freeze: {answer: "11.28 두 실행의 원본 ID·해시를 고정하고 기존 640회·두 80회·11.22 기록을 보존했습니다.", evidence: "Luna low · standard · Level 3 · 각 1회 · 과거 복구 사례는 별도 보존", link: ["최신 실제 검증", "#checks/latest"]},
+    openai: {evidence: "저장 응답 7/7 · 요약 1/1 및 4/6응답 · SSE 4,458건 · Python 6/6 · SDK 2건 ACK", detail: "11.28 두 실제 실행입니다. 요약 2건 미반환과 미수집을 구분합니다. SDK hosted UI는 별도 미검증이며 Python 오류 복구는 미발생입니다.", link: ["최신 호출·실행 검증", "#checks/latest"]},
+    hal: {evidence: "Relay 19구간 · Phoenix 19/19 · Weave 15/15 · Docent 2실행·38메시지", detail: "이번 실제 실행의 native 원본을 종료 후 투영했습니다. 메타데이터·정제 본문의 저장·재조회를 확인했으며 자동 의미 판정과 hosted UI는 별도 미검증입니다.", link: ["최신 저장 근거", "#checks/latest"]},
+    rerun: {title: "통합 실제 확인", state: "done", answer: "Luna low로 Baseline과 DatawiseAgent 각 1회 실행을 완료하고 발생한 기록의 저장·전달을 대조했습니다.", evidence: "유효 제출 2건 · 7 API 호출 · 6 Python 구간 · 실제 오류 0건", detail: "관측된 정상 경로를 검증했습니다. 오류 복구·변수 경계 계측·Docent 자동 판정은 이 실행에서 검증한 범위가 아닙니다.", link: ["이번 실행의 전체 검증", "#checks/latest"]},
+  };
+  steps.forEach(s => Object.assign(s, latestSteps[s.id] || {}));
   const comparisons = [
     ["OpenAI Responses·Logs", "API 입력·출력 항목·상태·사용량과 지원 시 공식 요약을 확인합니다.", "필수 유지. 저장 응답 10/10과 요약 반환 상태를 대조했습니다.", "로컬 Python 실행·OS 자원·결과의 후속 첨부는 앱 계측으로 연결합니다.", ["responses", "reasoning"]],
     ["OpenAI Agents SDK", "SDK가 실행한 모델·함수 도구·handoff·guardrail과 custom span을 기록할 수 있습니다.", "기존 하네스는 유지하고 실제 관측의 메타데이터 2트레이스 수신을 확인했습니다.", "SDK Runner로 이관한 구현이 아닙니다. 임의 subprocess를 자동 추적하거나 내부 CoT를 공개하지 않습니다. hosted UI는 미확인입니다.", ["agents"]],
@@ -45,6 +52,11 @@
     ["Docent · HAL 분석", "transcript를 행동 기준에 따라 탐색·분석하고 근거를 검토합니다.", "로컬 Docent 3실행·104메시지의 정제 본문·이벤트 대응을 재조회했습니다.", "저장 검증까지입니다. rubric 자동 분석·사람 검토와 논문 전체 절차 재현은 미실행입니다.", ["docent", "hal"]],
     ["LangSmith · Langfuse", "클라이언트 래퍼·함수 계측 등으로 요청·응답·도구·시간·비용·평가를 모아 볼 수 있습니다.", "UI 참고·추가 저장 후보입니다. 우리 계정으로 전송·저장을 검증하지 않았습니다.", "우리만 가능한 기능이라는 비교가 아닙니다. 우리 구성의 초점은 원본 이벤트와 실제 Python·피드백·평가를 대조하는 방식입니다.", ["langsmith", "langfuse"]],
   ];
+  for (const row of comparisons) {
+    if (row[0].startsWith("OpenAI Responses")) row[2] = "11.28 저장 응답 7/7과 요약 반환 1/1·4/6을 대조했습니다.";
+    if (row[0].startsWith("Relay")) row[2] = "이번 두 실행의 Relay 19구간·Phoenix 19/19·Weave 15/15를 확인했습니다.";
+    if (row[0].startsWith("Docent")) row[2] = "이번 두 실행의 정제 38메시지를 로컬에서 저장·재조회했습니다.";
+  }
   const limits = [
     ["API 응답과 공식 추론 요약", "확인", "설정·응답 ID·상태·출력·반환된 요약·토큰·캐시를 확인합니다.", "요약 0개는 API 미반환일 수 있습니다. 요약은 내부 CoT 원문이나 사고 과정 전체가 아닙니다.", "reasoning"],
     ["시간·HTTP·SSE", "확인", "앱 전송 시도·응답 헤더·SSE 수신 순서·수신 시각·실행 구간을 대조합니다.", "앱에서 관측한 시간입니다. 모델 서버의 내부 큐·GPU 커널·내부 추론 단계별 시간을 분해하지 못합니다.", "responses"],

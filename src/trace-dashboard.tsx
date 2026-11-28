@@ -703,8 +703,8 @@ function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; pro
     kinds: ["agents_generation", "agents_command"], caption: "API에서 원격 생성·명령 스팬 다운로드 확인",
   });
   return <div className="source-items">
-    {profile?.enabled && <div className="collector-profile"><strong><Check size={14}/>새 실행 자동 수집</strong>
-      <p>모델·전송·Python·제출 기록을 수집하고 Relay, Phoenix, OpenAI Traces에 연결합니다.</p>
+    {profile?.enabled && <div className="collector-profile"><strong><Check size={14}/>선택 실행의 수집 설정</strong>
+      <p>계측한 모델·전송·Python·제출 기록을 확인합니다. 수집기 대상과 저장 검증은 선택 실행의 근거를 따릅니다.</p>
       {profile.checkedAt && <small>설정 확인 {new Date(profile.checkedAt).toLocaleString("ko-KR")}</small>}
     </div>}
     {sources.map(item => {
@@ -719,10 +719,11 @@ function SourcePanel({ run, open, profile }: { run: Run; open: OpenEvidence; pro
         <summary className="source-item">{heading}<ChevronDown size={14}/></summary>
         <div className="source-evidence">
           {projected && <p className="source-explanation">저장된 실행 기록을 이 도구의 형식으로 변환했습니다. 당시 수집하지 않은 로그는 추가하지 않았습니다.</p>}
+          {item.proof?.mode === "observed_projection" && <p className="source-explanation">실제로 관측한 원본을 종료 후 이 도구의 형식으로 투영했습니다. 원본 수집·전송 수신·저장 재조회·웹 표시는 서로 다른 확인 단계입니다.</p>}
           {item.proof?.note && <p className="source-explanation">{item.proof.note}</p>}
           {item.proof?.verifiedAt && <p className="source-explanation">수신·연결 확인 {new Date(item.proof.verifiedAt).toLocaleString("ko-KR")}</p>}
           {!count && <p className="source-explanation">이 실행에 남아 있는 기록이 없습니다.{profile?.enabled && " 새 실행에는 자동 수집 설정을 적용합니다."}</p>}
-          {link && <a className="evidence-link" href={link} target="_blank" rel="noreferrer">도구의 기록 열기<ArrowUpRight size={13}/></a>}
+          {link && <a className="evidence-link" href={link} target="_blank" rel="noreferrer">{link.startsWith(PLAN) ? "검증 근거 열기" : "도구의 기록 열기"}<ArrowUpRight size={13}/></a>}
           {observed.map(event => <EvidenceLink key={event.id} run={run} id={event.id} open={open}/>)}
         </div>
       </details>;

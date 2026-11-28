@@ -386,8 +386,9 @@ export function eventOutcome(event: TraceEvent) {
 
 export function safeLink(value: string) {
   try {
-    const url = new URL(value);
+    const url = new URL(value, "https://scienceagentbench-research.vercel.app");
     return (url.origin === "https://platform.openai.com" ||
+      (url.origin === "https://scienceagentbench-research.vercel.app" && url.pathname.startsWith("/trace-connections/")) ||
       (url.origin === "http://127.0.0.1:6006" && url.pathname.startsWith("/projects/"))) ? url.href : undefined;
   } catch {
     return undefined;

@@ -332,11 +332,12 @@
     @media (prefers-reduced-motion: reduce) { .reference-preview .choice, .reference-preview .advance { transition: none; } }
   </style>
   <link rel="stylesheet" href="./handoff.css">
+  <link rel="stylesheet" href="./harnesses.css">
 </head>
 <body>
   <main class="reference-preview">
     <header>
-      <div><h1>실행 트레이스 연결도</h1><p class="latest-note">11.28 문서·화면 정리 · 수집 근거: 11.22 검증 스냅샷 · ClinTox는 활용 예시입니다</p></div>
+      <div><h1>실행 트레이스 연결도</h1><p class="latest-note">11.28 실제 재검증 · Luna low · Baseline·DatawiseAgent 각 1회 · 외부 하네스는 문헌 구조 대응</p></div>
     </header>
     <nav class="view-nav" aria-label="트레이스 리서치">
       <a href="#methods" data-view="methods" aria-current="location">1. 전체 연결도</a>
@@ -350,18 +351,21 @@
       <a href="/trace-dashboard.html">실행 대시보드</a>
     </nav>
     <div data-view-panel="methods">
+      <section class="harness-board" aria-labelledby="harness-title">
+        <div class="harness-heading"><h2 id="harness-title">하네스를 고르면, 연결되는 로그가 켜집니다</h2><span>같은 열은 비교용 관측 경계입니다</span></div>
+        <div id="harness-options" role="group" aria-label="구조와 로그를 비교할 하네스"></div>
+        <p id="harness-caption" aria-live="polite"></p>
+      </section>
       <section class="board overview-board matrix-updated" aria-labelledby="coverage-title">
         <div class="board-header">
           <div class="overview-heading">
             <h2 id="coverage-title">기존 도구·연구 기반 로그</h2>
             <p class="coverage-summary"><strong id="saved-count"></strong><strong id="planned-count"></strong></p>
           </div>
-          <div class="matrix-key" aria-label="기록 적용 상태">
-            <span>원본</span><span>저장·참조</span><span>후속</span>
-          </div>
+          <div class="path-options" role="group" aria-label="표시할 수집 경로"><button data-path-filter="original" aria-pressed="true">원본 4</button><button data-path-filter="stores" aria-pressed="false">저장·조회 5</button><button data-path-filter="all" aria-pressed="false">전체 9</button></div>
           <a class="advance" href="#roles/trace">내 역할에서 어떻게 쓰나요? →</a>
         </div>
-        <p class="matrix-range">① 원본 4경로 → ② 같은 원본의 저장·조회 5경로 <span>│</span> 11.22 두 실행 · Weave·Docent는 과거 사례 포함 3실행</p>
+        <p class="matrix-range" id="harness-range">11.28 실제 두 실행의 원본 · 관측과 문헌상 대응을 구분합니다</p>
         <div class="matrix-scroll" role="region" aria-label="도구와 실행 단계의 연결" tabindex="0">
           <table class="matrix" aria-label="데이터와이즈 에이전트의 도구별 실행 기록">
             <colgroup><col><col span="6"></colgroup>
@@ -452,20 +456,22 @@
     <section class="board" data-view-panel="checks" aria-labelledby="checks-title" hidden>
       <div class="board-header">
         <h2 id="checks-title">배포 검증과 수집 검증을 나눠 확인합니다</h2>
-        <p class="hint">화면 검증: 11.28 · 수집 검증 근거: 11.22 · 실시간 가동 상태 미조회</p>
+        <p class="hint">최신 실제 검증: 11.28 · 11.22 근거는 과거 탭에 보존</p>
       </div>
       <nav class="check-list" aria-label="검증 단계 선택">
+        <a class="choice" href="#checks/latest" data-check="latest"><b>11.28 실제 검증</b><span class="metric">7/7 응답 · 6/6 Python</span></a>
         <a class="choice" href="#checks/stability" data-check="stability"><b>11.28 배포 검증</b><span class="metric">화면·연결·누락 표시</span></a>
         <a class="choice" href="#checks/live" data-check="live"><b>11.22 실제 검증</b><span class="metric">10/10 응답 재조회</span></a>
-        <a class="choice" href="#checks/hal" data-check="hal"><b>HAL 저장 검증</b><span class="metric">38스팬 · 104메시지</span></a>
+        <a class="choice" href="#checks/hal" data-check="hal"><b>11.22 HAL 근거</b><span class="metric">38스팬 · 104메시지</span></a>
         <a class="choice" href="#checks/ids" data-check="ids"><b>① ID 연결</b><span class="metric">287/287 호출</span></a>
         <a class="choice" href="#checks/feedback" data-check="feedback"><b>② 피드백 전달</b><span class="metric">26/26 후속 응답</span></a>
         <a class="choice" href="#checks/replay" data-check="replay"><b>③ 오프라인 복원</b><span class="metric">10/10 합성 검사</span></a>
       </nav>
+      <article class="analysis" data-check-panel="latest" aria-labelledby="latest-title" hidden><h3 id="latest-title">새 실행의 수집 연결 확인 · 오류 복구 분기는 미발생</h3><div id="latest-results"></div><div class="analysis-actions"><a href="./latest-verification.json">최신 검증 수치</a><a class="advance" href="/trace-dashboard.html?run=luna-live-pair-20261128-datawise&amp;view=coverage">대시보드에서 실제 로그 보기 →</a></div></article>
       <article class="analysis" data-check-panel="stability" aria-labelledby="stability-title" hidden>
         <div><h3 id="stability-title">안정적인 공유를 위한 확인 범위</h3><p class="aim">원본 목록·연결 키·상태 구분·역할별 경로를 고정합니다. 신규 API 호출은 수행하지 않습니다.</p></div>
         <div id="release-checks" role="status">배포 검증 영수증 확인 중…</div>
-        <details class="proof-detail"><summary>운영 안정성과는 어떻게 다른가요?</summary><p>이번 배포 검증은 정적 화면·링크·분류·누락 표시의 검증입니다. 11.22 수집·저장 영수증은 날짜를 보존했습니다. 현재 Relay·Phoenix·Weave·Docent의 생존 상태와 새 실행의 종단 수집은 별도 확인이 필요합니다. SDK·Weave hosted UI와 Docent 자동 판정도 미검증 상태를 유지합니다.</p></details>
+        <details class="proof-detail"><summary>운영 안정성과는 어떻게 다른가요?</summary><p>이 영수증은 정적 화면·링크·분류·누락 표시의 검증입니다. 실제 두 실행의 수집·저장·서비스 확인은 최신 실제 검증 탭에 별도 기록했습니다. 서비스 상태는 해당 확인 시점의 결과입니다. SDK·Weave hosted UI와 Docent 자동 판정은 미검증입니다.</p></details>
         <div class="analysis-actions"><a href="./release-verification.json">배포 검증 영수증</a><a class="advance" href="#checks/live">실제 수집 근거 확인 →</a></div>
       </article>
       <article class="analysis" data-check-panel="hal" aria-labelledby="hal-title" hidden>
@@ -553,7 +559,7 @@
       <p class="scope-lead">원본을 고정한 뒤 같은 실행 ID로 수집·저장·검사를 연결합니다. 새로 추가한 저장소가 독립 원본 로그를 늘리지는 않습니다.</p>
       <nav id="plan-steps" class="plan-steps" aria-label="트레이스 실행 계획 단계"></nav>
       <article class="plan-detail" aria-live="polite" aria-atomic="true"><div class="plan-detail-heading"><h3 id="plan-step-title"></h3><span id="plan-step-state" class="scope-state"></span></div><p id="plan-step-answer"></p><dl class="plan-facts"><div><dt>근거</dt><dd id="plan-step-evidence"></dd></div><div><dt>완료 기준</dt><dd id="plan-step-gate"></dd></div></dl><details class="proof-detail"><summary>구현 범위와 다음 행동</summary><p id="plan-step-detail"></p></details><div class="analysis-actions"><a id="plan-step-link"></a><a id="plan-next" class="advance"></a></div></article>
-      <p class="scope-footnote">현재 확인한 분모: OpenAI 11.22 두 실행 · Weave·Docent 세 저장실행. 전체 배치나 미래 실행의 완료율로 확대 해석하지 않습니다.</p>
+      <p class="scope-footnote">최신 확인: 11.28 두 실제 실행 · 원본 7호출·Python 6구간 · 종료 후 관측 투영. 이전 사례와 미래 실행을 같은 분모에 합치지 않습니다.</p>
     </section>
 
     <section class="board scope-board" data-view-panel="scope" aria-labelledby="scope-title" hidden>
@@ -571,10 +577,13 @@
   </main>
   <script src="./live-verification.js" defer></script>
   <script src="./matrix-update.js" defer></script>
+  <script src="./latest-data.js" defer></script>
+  <script src="./latest-capture.js" defer></script>
   <script src="./capture.js" defer></script>
   <script src="./scope-plan.js" defer></script>
   <script src="./research.js" defer></script>
   <script src="./handoff-data.js" defer></script>
   <script src="./handoff.js" defer></script>
+  <script src="./harnesses.js" defer></script>
 </body>
 </html>

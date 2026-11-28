@@ -1,10 +1,29 @@
 # 실행 트레이스 — 로그·역할별 활용·확장안
 
-2026년 11월 28일 정리 · 수집 근거는 11월 22일 검증 스냅샷 · ClinTox는 활용 예시입니다.
+2026년 11월 28일 실제 재검증 · Luna low · standard · Level 3 · 각 1회. 이전 기록은 별도 보존합니다.
 
 **목표는 같은 실행에서 문제 위치를 빠르게 찾고, 각 담당자가 자신의 산출물을 만들 수 있는 근거를 공유하는 것입니다.** 기존 도구·연구 기반 로그를 먼저 정리하고, 그 위에 구현한 연결·검사와 후속 관측 후보를 분리합니다.
 
 [전체 연결도](https://scienceagentbench-research.vercel.app/trace-connections/#methods) · [역할별 활용](https://scienceagentbench-research.vercel.app/trace-connections/#roles/trace) · [검증 상태](https://scienceagentbench-research.vercel.app/trace-connections/#checks/stability) · [우리 설계](https://scienceagentbench-research.vercel.app/trace-connections/#ideas/current)
+
+## 최신 실제 검증과 대표 하네스
+
+**Baseline 1호출·DatawiseAgent 6호출을 실제 실행했습니다.** 두 실행 모두 유효 제출을 만들었습니다. 저장 응답 7/7·Python 입출력 6/6·SSE 4,458건을 대조했습니다. Python 오류·제어 진단은 0건이므로 오류 복구 분기는 미발생입니다.
+
+| 이번 실제 검증 | Baseline | DatawiseAgent |
+| --- | --- | --- |
+| AUC / Macro-F1 | 0.8996 / 0.6306 | 0.8999 / 0.6806 |
+| 공식 요약 반환 응답 | 1/1 | 4/6 · 2건은 API 미반환 |
+| Python 입출력 | 1/1 | 5/5 |
+
+Relay 19구간·Phoenix 19/19·SDK 2트레이스 ACK·Weave 15/15·Docent 정제 38메시지 재조회를 확인했습니다. Phoenix·Docent·로컬 비공개 입출력 서버는 11.28 확인 시점에 HTTP 200이었습니다. SDK·Weave hosted UI와 Docent 자동 판정은 미검증입니다. native OpenAI tool call 0건과 하네스 Python 실행 6구간을 구분합니다.
+
+상단에는 DatawiseAgent·mini-SWE-agent v2·OpenHands SDK v1·Baseline을 같은 6개 관측 경계로 표현했습니다. 선택하면 대응 로그가 강조됩니다. 외부 두 하네스는 문헌 구조 대응이며 실행·수집 완료가 아닙니다.
+
+- **mini-SWE-agent:** SWE-bench 공식 bash-only 공통 하네스. query → action 실행 → 관측을 이력에 추가 → 반복·제출. [공식 평가 방식](https://www.swebench.com/verified.html) · [제어 흐름·trajectory](https://mini-swe-agent.com/latest/advanced/control_flow/)
+- **OpenHands SDK:** SWE-bench·GAIA 등 공식 평가 구현과 Action/Observation·ConversationState·EventStore 구조가 공개됨. [공식 벤치마크](https://github.com/OpenHands/benchmarks) · [SDK 논문 §4·§5.4](https://arxiv.org/html/2511.03690v2)
+
+[최신 검증 수치](https://scienceagentbench-research.vercel.app/trace-connections/latest-verification.json) · [새 실행 대시보드](https://scienceagentbench-research.vercel.app/trace-connections/#checks/latest)
 
 ## 1. 기존 기반으로 확보하는 로그
 
@@ -39,7 +58,7 @@ SoT 12 v0.2의 팀 검토안을 참고한 기능별 활용 예시입니다. 실�
 
 실행·시도·호출·평가를 구분하고 최종 정답·숨은 평가를 모델 피드백과 분리합니다. 오류가 첨부됐다는 관측과 실제 진단 활용·수정의 인과 효과는 다른 주장입니다.
 
-## 3. 확인된 저장 범위와 안정성
+## 3. 이전 저장 근거와 안정성
 
 | 경로 | 마지막 확인 | 남은 확인 |
 | --- | --- | --- |
