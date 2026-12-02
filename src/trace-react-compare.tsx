@@ -139,9 +139,9 @@ function meanValue(runs: Run[], value: (run: Run) => number | null | undefined) 
   return values.length ? values.reduce((sum, x) => sum + x, 0) / values.length : null;
 }
 
-export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
+export function ReActCompare({ runs, close, open, effortPairs, feedbackPairs, selectPair }: {
   runs: Run[]; close: () => void; open: (run: Run, event: string) => void;
-  effortPairs?: EffortPair[]; selectPair?: (run: Run) => void;
+  effortPairs?: EffortPair[]; feedbackPairs?: { label: string; runs: Run[] }[]; selectPair?: (run: Run) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -163,6 +163,13 @@ export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
       <p>{performance ? `검증 F1 목표 ${performance.target.toFixed(2)} · 최근 ${performance.window}회 개선량 < ${performance.minimumGain}이면 종료 · 최고 후보 보존`
         : "Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다."}</p></div>
       <div className="react-head-actions">
+        {performance && feedbackPairs && selectPair && <label className="react-effort-select">실험 조건<select aria-label="F1 피드백 조건"
+          value={runs[0]?.reactTrace?.pairId} onChange={event => {
+            const pair = feedbackPairs.find(item => item.runs[0]?.reactTrace?.pairId === event.target.value);
+            if (pair?.runs[0]) selectPair(pair.runs[0]);
+          }}>
+          {feedbackPairs.map(pair => <option key={pair.runs[0].reactTrace?.pairId} value={pair.runs[0].reactTrace?.pairId}>{pair.label}</option>)}
+        </select></label>}
         {effortPairs && selectPair && <>
           <label className="react-effort-select">추론 강도<select aria-label="ReAct 추론 강도" value={runs[0]?.condition.effort ?? "low"}
             onChange={event => { const pair = effortPairs.find(item => item.effort === event.target.value); if (pair?.runs[0]) selectPair(pair.runs[0]); }}>

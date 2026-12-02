@@ -974,6 +974,11 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     const member = snapshot.runs.find(item => item.id === id);
     return member ? [member] : [];
   }) }));
+  const feedbackPairs = snapshot.runs.filter(item => item.performanceLoop && item.reactTrace?.runIndex === 1).map(first => ({
+    label: `${first.condition.effort} · 최소 개선 ${first.performanceLoop!.minimumGain}`,
+    runs: snapshot.runs.filter(item => item.reactTrace?.pairId === first.reactTrace?.pairId)
+      .sort((a, b) => (a.reactTrace?.runIndex ?? 0) - (b.reactTrace?.runIndex ?? 0)),
+  }));
   const candidateRepeat = run.candidateSearch?.repeat;
   const effortSweep = run.candidateSearch?.effortSweep;
   const agentsComparison = snapshot.agentsApiComparisons?.find(item => item.tasks.some(task => task.arms.some(arm => arm.run === run.id)));
@@ -1144,6 +1149,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
       {(view === "recovery" || view === "requests") && <CostDetails runs={attempts} cohort={cohort}/>}
       {view === "react"
         ? <ReActCompare key={reactPairId} runs={reactRuns} effortPairs={run.performanceLoop ? undefined : reactEffortPairs} selectPair={openReactPair}
+            feedbackPairs={run.performanceLoop ? feedbackPairs : undefined}
             close={closeFullView} open={(target, event) => open(event, target)}/>
         : view === "recovery" && run.recoveryCase
         ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
