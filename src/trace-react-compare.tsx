@@ -62,7 +62,7 @@ function Handoff({ step, terminalMessage }: { step: Step; terminalMessage?: stri
         <Action action={included.action}/></div>}
       <details><summary>전달된 기록의 정확한 JSON</summary><pre>{next.transmittedStep}</pre></details>
     </details>
-    <details><summary>다음 요청 전문</summary><TraceMessage kind="input" title="다음 Luna 요청" part={{ text: next.body, chars: next.body.length, omittedAt: null }}/></details>
+    <details><summary>다음 요청 전문</summary><TraceMessage kind="input" title="다음 모델 요청" part={{ text: next.body, chars: next.body.length, omittedAt: null }}/></details>
     {next.performanceFeedback && <details className="react-feedback-sent"><summary>다음 계획으로 전달된 성능 평가</summary><pre>{next.performanceFeedback}</pre></details>}
   </div>;
 }
@@ -83,7 +83,7 @@ function PerformanceEvaluation({ run, step }: { run: Run; step: Step }) {
 
 function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
   return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
-    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">Luna · {run.condition.effort} · {run.condition.reasoning_mode} · L3</span></div>
+    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">{run.condition.model} · {run.condition.effort} · {run.condition.reasoning_mode} · L3</span></div>
       <dl><div><dt>{run.performanceLoop ? "최종 테스트 F1" : "테스트 F1"}</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
         <div><dt>테스트 AUC</dt><dd>{run.metrics?.rocAuc.toFixed(4) ?? "—"}</dd></div></dl>
       <button onClick={() => open(run, step?.sourceEvent ?? run.events[0].id)}>실행 로그<ChevronRight size={14}/></button>
@@ -121,8 +121,8 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
             : <p>요약이 반환되지 않았습니다. ReAct Thought는 위 응답 본문에 존재합니다.</p>}
         </details>
         <details><summary>현재 호출의 요청·응답 전문</summary>
-          <TraceMessage kind="input" title="Luna 요청" part={{ text: step.request, chars: step.request.length, omittedAt: null }}/>
-          <TraceMessage kind="output" title="Luna 응답" part={{ text: step.response, chars: step.response.length, omittedAt: null }}/>
+          <TraceMessage kind="input" title="모델 요청" part={{ text: step.request, chars: step.request.length, omittedAt: null }}/>
+          <TraceMessage kind="output" title="모델 응답" part={{ text: step.response, chars: step.response.length, omittedAt: null }}/>
         </details>
       </div>
     </div> : <div className="react-column-body"><p>{run.performanceLoop
@@ -158,7 +158,7 @@ export function ReActCompare({ runs, close, open, effortPairs, feedbackPairs, se
   }, [playing, index, length]);
   function select(next: number) { setPlaying(false); setIndex(Math.min(length - 1, Math.max(0, next))); }
   return <section className="react-compare center-pane" aria-label="ReAct 두 실행 나란히 비교">
-    <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.condition.effort} · 실제 2회 실행</span>
+    <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.condition.model} · {runs[0]?.condition.effort} · 실제 2회 실행</span>
       <h1>{performance ? "계획 → 실행 → F1 평가 → 재계획" : "생각을 출력하고, 실행 결과를 다음 요청으로"}</h1>
       <p>{performance ? `검증 F1 목표 ${performance.target.toFixed(2)} · 최근 ${performance.window}회 개선량 < ${performance.minimumGain}이면 종료 · 최고 후보 보존`
         : "Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다."}</p></div>

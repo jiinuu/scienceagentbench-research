@@ -10,6 +10,7 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const checks=[];const mark=name=>checks.push({name,passed:true});
 const pairId=process.env.TRACE_FEEDBACK_PAIR||'react-feedback-f1-20261202-01';
 const effort=process.env.TRACE_FEEDBACK_EFFORT||'max';
+const model=process.env.TRACE_FEEDBACK_MODEL||'gpt-6-luna';
 const minimumGain=Number(process.env.TRACE_FEEDBACK_MINIMUM_GAIN||'.005');
 
 (async()=>{
@@ -37,6 +38,7 @@ const minimumGain=Number(process.env.TRACE_FEEDBACK_MINIMUM_GAIN||'.005');
       const answer=JSON.parse(response.output.filter(item=>item.type==='message').flatMap(item=>item.content).filter(p=>p.type==='output_text').map(p=>p.text).join('\n'));
       assert.equal(step.thought,answer.thought);assert.deepEqual(step.action,answer.action);
       assert.equal(JSON.parse(step.request).reasoning.effort,effort);
+      assert.equal(JSON.parse(step.request).model,model);assert.equal(response.model,model);
       if(step.nextRequest){
         const feedback=JSON.parse(step.nextRequest.performanceFeedback);
         const next=JSON.parse(JSON.parse(step.nextRequest.body).input[1].content);
@@ -51,7 +53,7 @@ const minimumGain=Number(process.env.TRACE_FEEDBACK_MINIMUM_GAIN||'.005');
     assert.equal(run.f1,.643535);
   }
   assert.equal(handoffs,rounds.reduce((a,b)=>a+b,0)-2);
-  mark(`${rounds.reduce((a,b)=>a+b,0)} actual Thoughts, ${handoffs} measured F1 handoffs, ${effort}, minimum gain ${minimumGain}, exact best/window/stop decisions`);
+  mark(`${rounds.reduce((a,b)=>a+b,0)} actual Thoughts, ${handoffs} measured F1 handoffs, ${model}/${effort}, minimum gain ${minimumGain}, exact best/window/stop decisions`);
   if(process.env.TRACE_PREVIOUS_SNAPSHOT){
     const previous=read(process.env.TRACE_PREVIOUS_SNAPSHOT);
     for(const run of previous.runs)assert.deepEqual(raw.runs.find(r=>r.id===run.id),run);
@@ -63,6 +65,7 @@ const minimumGain=Number(process.env.TRACE_FEEDBACK_MINIMUM_GAIN||'.005');
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`${base}/trace-dashboard.html?run=${runs[0].id}&view=react`,{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'계획 → 실행 → F1 평가 → 재계획'}).waitFor();
+    assert((await page.locator('.react-kicker').innerText()).includes(model));
     assert.equal(await page.getByLabel('ReAct 추론 강도').count(),0);
     for(let i=0;i<length;i++){
       await page.getByRole('navigation',{name:'두 실행의 동기화 단계'}).getByRole('button',{name:new RegExp(`후보 ${i+1}$`)}).click();
@@ -83,15 +86,16 @@ const minimumGain=Number(process.env.TRACE_FEEDBACK_MINIMUM_GAIN||'.005');
     await page.screenshot({path:path.join(out,'performance-candidate-4.png')});
     const control=page.getByLabel('F1 피드백 조건');
     await control.selectOption(pairId);
-    const other=data.runs.find(r=>r.performanceLoop&&r.reactTrace.pairId!==pairId);
-    if(other){
+    const alternatives=data.runs.filter(r=>r.performanceLoop&&r.reactTrace.runIndex===1&&r.reactTrace.pairId!==pairId);
+    for(const other of alternatives){
       await control.selectOption(other.reactTrace.pairId);
       assert.equal(await page.getByLabel('F1 피드백 조건').inputValue(),other.reactTrace.pairId);
-      assert((await page.locator('.react-compare-head').innerText()).includes(`최소 개선 ${other.performanceLoop.minimumGain}`));
-      await page.getByLabel('F1 피드백 조건').selectOption(pairId);
-      assert.equal(await page.getByLabel('F1 피드백 조건').inputValue(),pairId);
-      mark('Low/0.001 and max/0.005 feedback studies remain separately selectable');
+      assert((await page.locator('.react-compare-head p').innerText()).includes(`< ${other.performanceLoop.minimumGain}`));
+      assert((await page.locator('.react-kicker').innerText()).includes(other.condition.model));
     }
+    await page.getByLabel('F1 피드백 조건').selectOption(pairId);
+    assert.equal(await page.getByLabel('F1 피드백 조건').inputValue(),pairId);
+    mark('Model, effort and progress settings remain explicit across all feedback studies');
     await page.getByRole('button',{name:'이전 강도별 실험',exact:true}).click();
     await page.getByLabel('ReAct 추론 강도').waitFor();
     await page.getByRole('button',{name:'F1 피드백 실험',exact:true}).click();
