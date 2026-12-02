@@ -59,7 +59,7 @@ function Handoff({ step }: { step: Step }) {
 
 function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
   return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
-    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">Luna · low · standard · L3</span></div>
+    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">Luna · {run.condition.effort} · {run.condition.reasoning_mode} · L3</span></div>
       <dl><div><dt>테스트 F1</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
         <div><dt>테스트 AUC</dt><dd>{run.metrics?.rocAuc.toFixed(4) ?? "—"}</dd></div></dl>
       <button onClick={() => open(run, step?.sourceEvent ?? run.events[0].id)}>실행 로그<ChevronRight size={14}/></button>
@@ -103,9 +103,19 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
   </article>;
 }
 
-export function ReActCompare({ runs, close, open }: { runs: Run[]; close: () => void; open: (run: Run, event: string) => void }) {
+type EffortPair = { effort: string; runs: Run[]; reusedExisting: boolean };
+function meanValue(runs: Run[], value: (run: Run) => number | null | undefined) {
+  const values = runs.map(value).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  return values.length ? values.reduce((sum, x) => sum + x, 0) / values.length : null;
+}
+
+export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
+  runs: Run[]; close: () => void; open: (run: Run, event: string) => void;
+  effortPairs?: EffortPair[]; selectPair?: (run: Run) => void;
+}) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [scoresOpen, setScoresOpen] = useState(() => new URLSearchParams(window.location.search).get("scores") === "1");
   const length = Math.max(...runs.map(run => run.reactTrace?.steps.length ?? 0), 1);
   useEffect(() => {
     if (!playing) return;
@@ -117,10 +127,38 @@ export function ReActCompare({ runs, close, open }: { runs: Run[]; close: () => 
   }, [playing, index, length]);
   function select(next: number) { setPlaying(false); setIndex(Math.min(length - 1, Math.max(0, next))); }
   return <section className="react-compare center-pane" aria-label="ReAct 두 실행 나란히 비교">
-    <header className="react-compare-head"><div><span className="react-kicker">ReAct · 실제 2회 실행</span>
+    <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.condition.effort} · 실제 2회 실행</span>
       <h1>생각을 출력하고, 실행 결과를 다음 요청으로</h1>
       <p>Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다.</p></div>
-      <button className="react-back" onClick={close}><ArrowLeft size={15}/>실행 목록</button></header>
+      <div className="react-head-actions">
+        {effortPairs && selectPair && <>
+          <label className="react-effort-select">추론 강도<select aria-label="ReAct 추론 강도" value={runs[0]?.condition.effort ?? "low"}
+            onChange={event => { const pair = effortPairs.find(item => item.effort === event.target.value); if (pair?.runs[0]) selectPair(pair.runs[0]); }}>
+            {effortPairs.map(pair => <option value={pair.effort} key={pair.effort}>{pair.effort}</option>)}
+          </select></label>
+          <details className="react-effort-scores" open={scoresOpen} onToggle={event => setScoresOpen(event.currentTarget.open)}>
+            <summary>5단계 점수 비교</summary><div className="react-score-panel">
+              <h2>추론 강도별 점수</h2><p>Luna · standard · L3 · 각 2회 · 성공 실행 평균</p>
+              <table><thead><tr><th>추론 강도</th><th>유효 제출</th><th>F1 평균</th><th>AUC 평균</th><th>AUC ≥ .77</th><th>평균 시간</th><th>기록</th></tr></thead>
+                <tbody>{effortPairs.map(pair => {
+                  const valid = pair.runs.filter(run => run.valid);
+                  return <tr key={pair.effort} className={pair.effort === runs[0]?.condition.effort ? "selected-effort" : ""}>
+                    <th>{pair.effort}{pair.reusedExisting && <small>기존</small>}</th><td>{valid.length}/{pair.runs.length}</td>
+                    <td>{meanValue(valid, run => run.f1)?.toFixed(4) ?? "—"}</td>
+                    <td>{meanValue(valid, run => run.metrics?.rocAuc)?.toFixed(4) ?? "—"}</td>
+                    <td>{valid.filter(run => (run.metrics?.rocAuc ?? 0) >= .77).length}/{pair.runs.length}</td>
+                    <td>{((meanValue(pair.runs, run => run.elapsedMs) ?? 0) / 1000).toFixed(1)}초</td>
+                    <td><button aria-label={`${pair.effort} 두 실행 기록`} onClick={() => {
+                      setScoresOpen(false); if (pair.runs[0]) selectPair(pair.runs[0]);
+                    }}><ChevronRight size={17}/></button></td>
+                  </tr>;
+                })}</tbody></table>
+              <p>low는 기존 2회 결과입니다. 2회 관측이므로 일반적인 성능 우위로 해석하지 않습니다.</p>
+            </div>
+          </details>
+        </>}
+        <button className="react-back" onClick={close}><ArrowLeft size={15}/>실행 목록</button>
+      </div></header>
     <nav className="react-stage-nav" aria-label="두 실행의 동기화 단계">
       {Array.from({ length }, (_, current) => <button key={current} aria-pressed={index === current} onClick={() => select(current)}>
         <span>{current + 1}</span>{stages[runs[0]?.reactTrace?.steps[current]?.stage ?? ""] ?? `단계 ${current + 1}`}

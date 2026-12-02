@@ -962,6 +962,12 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   const reactPairId = run.reactTrace?.pairId ?? snapshot.runs.find(item => item.reactTrace)?.reactTrace?.pairId;
   const reactRuns = snapshot.runs.filter(item => item.reactTrace?.pairId === reactPairId && item.reactTrace)
     .sort((a, b) => (a.reactTrace?.runIndex ?? 0) - (b.reactTrace?.runIndex ?? 0));
+  const reactStudy = snapshot.reactEffortStudies?.find(study => study.pairs.some(pair => pair.runIds.includes(run.id)))
+    ?? snapshot.reactEffortStudies?.[0];
+  const reactEffortPairs = reactStudy?.pairs.map(pair => ({ ...pair, runs: pair.runIds.flatMap(id => {
+    const member = snapshot.runs.find(item => item.id === id);
+    return member ? [member] : [];
+  }) }));
   const candidateRepeat = run.candidateSearch?.repeat;
   const effortSweep = run.candidateSearch?.effortSweep;
   const agentsComparison = snapshot.agentsApiComparisons?.find(item => item.tasks.some(task => task.arms.some(arm => arm.run === run.id)));
@@ -1084,15 +1090,16 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   }
   const closeFullView = () => open(selected?.id ?? firstEvent(run));
   const openRequests = () => showFullView("requests", run, selected?.id ?? firstEvent(run));
-  const openReact = () => {
-    const target = reactRuns[0];
+  const openReactPair = (target = reactRuns[0]) => {
     if (!target) return;
     choose(target, firstEvent(target));
     const url = new URL(window.location.href);
     url.searchParams.set("view", "react");
+    url.searchParams.delete("scores");
     window.history.replaceState(null, "", url);
     setView("react");
   };
+  const openReact = () => openReactPair();
   const feedback = run.feedback.find(path => path.origin === selected?.id || path.attachment === selected?.id);
   const dataGroup = snapshot.groups.find(item => item.id === run.group);
   const fileDate = new Date(snapshot.createdAt);
@@ -1126,7 +1133,8 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     <main className="shell">
       {(view === "recovery" || view === "requests") && <CostDetails runs={attempts} cohort={cohort}/>}
       {view === "react"
-        ? <ReActCompare runs={reactRuns} close={closeFullView} open={(target, event) => open(event, target)}/>
+        ? <ReActCompare key={reactPairId} runs={reactRuns} effortPairs={reactEffortPairs} selectPair={openReactPair}
+            close={closeFullView} open={(target, event) => open(event, target)}/>
         : view === "recovery" && run.recoveryCase
         ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
             close={closeFullView}/>

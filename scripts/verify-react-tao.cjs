@@ -16,7 +16,7 @@ const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
   const { snapshotSchema } = await import(pathToFileURL(path.join(root, 'src/trace-dashboard-data.ts')).href);
   const raw = read(path.join(root, 'public/data/trace-dashboard.sample.json'));
   const snapshot = snapshotSchema.parse(raw);
-  const runs = snapshot.runs.filter(run => run.reactTrace).sort((a,b) => a.reactTrace.runIndex-b.reactTrace.runIndex);
+  const runs = snapshot.runs.filter(run => run.reactTrace && run.condition.effort === 'low').sort((a,b) => a.reactTrace.runIndex-b.reactTrace.runIndex);
   assert.equal(runs.length, 2);
   assert.equal(runs.flatMap(run => run.reactTrace.steps).length, 8);
   let transfers = 0, providerCalls = 0;

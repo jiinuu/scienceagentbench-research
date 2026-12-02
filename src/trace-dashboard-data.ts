@@ -185,6 +185,10 @@ export const snapshotSchema = z.object({
   recommendedRun: z.string(), createdAt: z.string(), runs: z.array(traceRun).min(1),
   repeatComparisons: z.array(repeatComparison).optional(),
   agentsApiComparisons: z.array(agentsApiComparison).optional(),
+  reactEffortStudies: z.array(z.object({
+    id: z.string(), label: z.string(), repetitions: z.number().int().positive(), fixedCondition: z.string(),
+    pairs: z.array(z.object({ effort: z.string(), runIds: z.array(z.string()).min(1), reusedExisting: z.boolean() })),
+  })).optional(),
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Run = z.infer<typeof traceRun>;

@@ -1,5 +1,7 @@
 # Explicit ReAct comparison
 
+The preserved low pair is now also included in the [low-to-max effort sweep](REACT_EFFORT_SWEEP.md). Use the effort selector or score overview to inspect the additional pairs.
+
 Open `/trace-dashboard.html?run=react-tao-20261202-r01&view=react`.
 
 Two actual ClinTox runs use Luna low, standard, Level 3, the existing split, fixed Python operation space and evaluator. The effective limit is 8 model calls per run; the request output limit is 128,000 tokens. Each used 4 calls. The changed protocol explicitly returns `thought` and `action` in ordinary assistant output and includes all previous Thought/Action/actual Observation records in the next input's `trajectory`.

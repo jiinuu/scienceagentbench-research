@@ -4,6 +4,21 @@
 .react-compare-head h1 { margin-top: 5px; font-size: 22px; letter-spacing: -.035em; }
 .react-compare-head p { color: var(--secondary); margin-top: 7px; font-size: 12px; }
 .react-back, .react-navigation button, .react-column-head button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 36px; border: 0; color: var(--brand); background: transparent; padding: 0 10px; white-space: nowrap; }
+.react-head-actions { display: flex; gap: 18px; align-items: center; flex: none; }
+.react-effort-select { display: flex; align-items: center; gap: 9px; color: var(--secondary); font-size: 11px; }
+.react-effort-select select { min-height: 36px; min-width: 83px; padding: 0 8px; background: #1b2923; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink); }
+.react-effort-scores { position: relative; margin: 0 !important; }
+.react-effort-scores > summary { min-height: 36px; display: flex; align-items: center; color: var(--brand); white-space: nowrap; }
+.react-score-panel { position: absolute; top: 42px; right: 0; width: 650px; max-width: calc(100vw - 80px); padding: 19px 20px; border: 1px solid var(--line-strong); border-radius: 4px; background: #1b2923; box-shadow: 0 10px 30px #0005; z-index: 5; }
+.react-score-panel h2 { font-size: 16px; }
+.react-score-panel p { font-size: 11px; color: var(--secondary); margin-top: 7px; }
+.react-score-panel table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.react-score-panel th, .react-score-panel td { text-align: right; padding: 9px 7px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.react-score-panel th:first-child { text-align: left; font-weight: 600; }
+.react-score-panel thead th { font-family: var(--sans); font-size: 10px; color: var(--secondary); }
+.react-score-panel th small { display: block; font-family: var(--sans); font-weight: 400; color: var(--secondary); font-size: 9px; }
+.react-score-panel td button { border: 0; background: transparent; color: var(--brand); min-height: 25px; min-width: 25px; padding: 0; }
+.react-score-panel .selected-effort { background: #294032; }
 .react-stage-nav { display: flex; gap: 3px; flex: none; align-items: stretch; padding: 0 20px; border-block: 1px solid var(--line); }
 .react-stage-nav button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 49px; padding: 0 17px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--secondary); font-size: 13px; }
 .react-stage-nav button > span:first-child:not(:only-child) { font-family: var(--mono); font-size: 11px; }
