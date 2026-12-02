@@ -13,7 +13,12 @@ const operations: Record<string, string> = {
 };
 const facts: Record<string, string> = {
   eligible_rows: "사용 가능 행", feature_count: "특징 개수", finite: "유한 값 검사", training_rows: "학습 행",
-  targets_fit: "학습한 타깃", validation_auc: "검증셋 AUC", prediction_rows: "검증셋 예측 행", error: "오류",
+  targets_fit: "학습한 타깃", validation_auc: "검증셋 AUC", validation_macro_f1: "검증셋 F1", prediction_rows: "검증셋 예측 행", error: "오류",
+};
+const decisions: Record<string, string> = {
+  continue: "계획 갱신·탐색 계속", goal_met: "검증 목표 달성", stagnation: "개선 정체로 종료",
+  candidate_budget: "후보 상한으로 종료", resource_budget: "자원 상한으로 종료",
+  no_valid_candidate: "유효 후보 없이 종료", api_error: "API 오류로 종료",
 };
 
 function Action({ action }: { action: Step["action"] }) {
@@ -27,6 +32,7 @@ function Observations({ observations }: { observations: Step["observations"] }) 
   const reused = observations.filter(item => item.reused);
   return <>
     {fresh.map(item => <div key={item.eventId}>
+      {fresh.length > 1 && <p className="react-observation-stage">{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</p>}
       <dl className="react-facts">{Object.entries(item.details).map(([key, value]) => <div key={key}>
         <dt>{facts[key] ?? key}</dt><dd>{typeof value === "boolean" ? value ? "통과" : "실패" :
           typeof value === "number" && !Number.isInteger(value) ? value.toFixed(4) : String(value)}</dd>
@@ -39,31 +45,52 @@ function Observations({ observations }: { observations: Step["observations"] }) 
   </>;
 }
 
-function Handoff({ step }: { step: Step }) {
+function Handoff({ step, terminalMessage }: { step: Step; terminalMessage?: string }) {
   const next = step.nextRequest;
-  if (!next) return <div className="react-terminal"><Check size={16}/><span>마지막 단계 · 다음 모델 요청 없이 제출·테스트 채점으로 종료</span></div>;
+  if (!next) return <div className="react-terminal"><Check size={16}/><span>{terminalMessage ?? "마지막 단계 · 다음 모델 요청 없이 제출·테스트 채점으로 종료"}</span></div>;
   let included: { thought: string; action: Step["action"] } | undefined;
   try { included = JSON.parse(next.transmittedStep); } catch { /* Exact raw body remains available below. */ }
+  let performance: { last_score?: number; best_score?: number } | undefined;
+  try { if (next.performanceFeedback) performance = JSON.parse(next.performanceFeedback); } catch { /* Keep exact body available. */ }
   return <div className="react-handoff">
     <div className="react-handoff-proof"><Check size={16}/><strong>{next.verified ? "다음 요청에 전달 확인" : "전달 확인 필요"}</strong>
       <span className="mono">trajectory[{next.trajectoryIndex}]</span></div>
     <p className="subtext">이 단계의 Thought·Action·Observation → {next.callId.replace(/.*-c/, "호출 ")}</p>
+    {typeof performance?.last_score === "number" && <p className="react-feedback-value">검증 F1 {performance.last_score.toFixed(6)} · 최고 {performance.best_score?.toFixed(6)}를 다음 계획에 전달</p>}
     <details><summary>다음 요청에 포함된 이 단계 기록</summary>
       {included && <div className="react-included"><small>전송 본문에서 읽은 Thought</small><p>{included.thought}</p>
         <Action action={included.action}/></div>}
       <details><summary>전달된 기록의 정확한 JSON</summary><pre>{next.transmittedStep}</pre></details>
     </details>
     <details><summary>다음 요청 전문</summary><TraceMessage kind="input" title="다음 Luna 요청" part={{ text: next.body, chars: next.body.length, omittedAt: null }}/></details>
+    {next.performanceFeedback && <details className="react-feedback-sent"><summary>다음 계획으로 전달된 성능 평가</summary><pre>{next.performanceFeedback}</pre></details>}
   </div>;
+}
+
+function PerformanceEvaluation({ run, step }: { run: Run; step: Step }) {
+  const loop = run.performanceLoop;
+  const current = loop?.rounds.find(item => item.round === step.step);
+  if (!loop || !current) return null;
+  return <section className="react-performance-evaluation" aria-label={`후보 ${step.step} 성능 평가`}>
+    <h3>후보 {current.round} 평가 · 검증 Macro-F1 <span>목표 {loop.target.toFixed(2)}</span></h3>
+    <dl><div><dt>이번 후보</dt><dd>{current.score?.toFixed(6) ?? "무효"}</dd></div>
+      <div><dt>지금까지 최고</dt><dd>{current.bestScore?.toFixed(6) ?? "없음"}</dd></div>
+      <div><dt>최근 {loop.window}회 개선량</dt><dd>{current.windowGain?.toFixed(6) ?? "비교 대기"}</dd></div></dl>
+    <p><strong>{decisions[current.decision] ?? current.decision}</strong>
+      <span>{current.windowGain === null ? `후보 ${loop.window + 1}부터 정체 판정` : `최소 개선 기준 ${loop.minimumGain}`}</span></p>
+  </section>;
 }
 
 function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
   return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
     <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">Luna · {run.condition.effort} · {run.condition.reasoning_mode} · L3</span></div>
-      <dl><div><dt>테스트 F1</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
+      <dl><div><dt>{run.performanceLoop ? "최종 테스트 F1" : "테스트 F1"}</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
         <div><dt>테스트 AUC</dt><dd>{run.metrics?.rocAuc.toFixed(4) ?? "—"}</dd></div></dl>
       <button onClick={() => open(run, step?.sourceEvent ?? run.events[0].id)}>실행 로그<ChevronRight size={14}/></button>
     </header>
+    {run.performanceLoop && <div className="react-goal-status"><strong>검증 목표 {run.performanceLoop.goalMet ? "달성" : "미달"}</strong>
+      <span>{decisions[run.performanceLoop.stopReason] ?? run.performanceLoop.stopReason} · 최종 선택 후보 {run.performanceLoop.selectedRound}</span></div>}
+    {step && <PerformanceEvaluation run={run} step={step}/>}
     {step ? <div className="react-column-body" key={step.callId}>
       <section className="react-block"><h3><Brain size={17}/><span>Thought <small>모델이 직접 출력한 행동 설명</small></span></h3>
         <p className="react-thought">{step.thought}</p>
@@ -85,7 +112,8 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
         </details>
       </section>
       <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
-      <section className="react-block"><h3><ArrowRight size={17}/>다음 요청 <small>원문 대조</small></h3><Handoff step={step}/></section>
+      <section className="react-block"><h3><ArrowRight size={17}/>다음 요청 <small>원문 대조</small></h3><Handoff step={step}
+        terminalMessage={run.performanceLoop ? `${decisions[run.performanceLoop.stopReason]} · 최고 후보를 제출하고 최종 테스트 평가` : undefined}/></section>
       <div className="react-extras">
         <details className="react-provider-summary"><summary>별도 기록 · OpenAI 공식 추론 요약 ({step.officialSummary.length})</summary>
           <p className="subtext">위 ReAct Thought와 별개로 API reasoning 항목에서 반환된 요약입니다.</p>
@@ -97,7 +125,9 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
           <TraceMessage kind="output" title="Luna 응답" part={{ text: step.response, chars: step.response.length, omittedAt: null }}/>
         </details>
       </div>
-    </div> : <div className="react-column-body"><p>이 실행에는 대응하는 단계가 없습니다.</p></div>}
+    </div> : <div className="react-column-body"><p>{run.performanceLoop
+      ? `이 실행은 후보 ${run.performanceLoop.rounds.length}에서 ${decisions[run.performanceLoop.stopReason]}했습니다. 최고 후보 ${run.performanceLoop.selectedRound}를 보존했습니다.`
+      : "이 실행에는 대응하는 단계가 없습니다."}</p></div>}
     <footer className="react-column-foot"><span>{run.calls}호출 · {elapsed(run.elapsedMs)}</span>
       <span>ReAct Thought {run.reactTrace?.steps.length}개 · 공식 요약 {run.reactTrace?.steps.filter(item => item.officialSummary.length > 0).length}/{run.calls}호출</span></footer>
   </article>;
@@ -117,6 +147,7 @@ export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
   const [playing, setPlaying] = useState(false);
   const [scoresOpen, setScoresOpen] = useState(() => new URLSearchParams(window.location.search).get("scores") === "1");
   const length = Math.max(...runs.map(run => run.reactTrace?.steps.length ?? 0), 1);
+  const performance = runs[0]?.performanceLoop;
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
@@ -128,8 +159,9 @@ export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
   function select(next: number) { setPlaying(false); setIndex(Math.min(length - 1, Math.max(0, next))); }
   return <section className="react-compare center-pane" aria-label="ReAct 두 실행 나란히 비교">
     <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.condition.effort} · 실제 2회 실행</span>
-      <h1>생각을 출력하고, 실행 결과를 다음 요청으로</h1>
-      <p>Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다.</p></div>
+      <h1>{performance ? "계획 → 실행 → F1 평가 → 재계획" : "생각을 출력하고, 실행 결과를 다음 요청으로"}</h1>
+      <p>{performance ? `검증 F1 목표 ${performance.target.toFixed(2)} · 최근 ${performance.window}회 개선량 < ${performance.minimumGain}이면 종료 · 최고 후보 보존`
+        : "Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다."}</p></div>
       <div className="react-head-actions">
         {effortPairs && selectPair && <>
           <label className="react-effort-select">추론 강도<select aria-label="ReAct 추론 강도" value={runs[0]?.condition.effort ?? "low"}
@@ -161,7 +193,7 @@ export function ReActCompare({ runs, close, open, effortPairs, selectPair }: {
       </div></header>
     <nav className="react-stage-nav" aria-label="두 실행의 동기화 단계">
       {Array.from({ length }, (_, current) => <button key={current} aria-pressed={index === current} onClick={() => select(current)}>
-        <span>{current + 1}</span>{stages[runs[0]?.reactTrace?.steps[current]?.stage ?? ""] ?? `단계 ${current + 1}`}
+        <span>{current + 1}</span>{performance ? `후보 ${current + 1}` : stages[runs[0]?.reactTrace?.steps[current]?.stage ?? ""] ?? `단계 ${current + 1}`}
       </button>)}
       <button className="react-play" aria-pressed={playing} onClick={() => { if (index === length - 1) setIndex(0); setPlaying(!playing); }}>
         {playing ? <Pause size={16}/> : <Play size={16}/>}<span>{playing ? "재생 멈춤" : "두 실행 함께 재생"}</span></button>

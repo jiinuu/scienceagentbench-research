@@ -79,6 +79,12 @@ function Dot({ status }: { status: string }) {
   return <i className={"dot dot-" + status} aria-hidden="true" />;
 }
 
+function runOutcome(run: Run) {
+  if (!run.performanceLoop) return statusLabels[run.outcome];
+  if (!run.valid) return "유효 제출 실패";
+  return run.performanceLoop.testGoalMet ? "F1 목표 달성" : "유효 제출 · F1 목표 미달";
+}
+
 function listIcon(event: TraceEvent) {
   const role = eventGroup(event);
   if (event.status === "fail") return <CircleAlert size={16} />;
@@ -98,7 +104,7 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup, c
   const selectedExecution = executionIdentity(selected).id;
   const grouped = executions.filter(execution => group === "all" || execution.attempts[0].group === group);
   const runs = grouped.filter(execution => (!withIssues || execution.attempts.some(run => run.issues.length)) &&
-    [execution.name, ...execution.attempts.map(run => [run.name, harnessLabel(run), conditionLabel(run), statusLabels[run.outcome]].join(" "))].join(" ")
+    [execution.name, ...execution.attempts.map(run => [run.name, harnessLabel(run), conditionLabel(run), runOutcome(run)].join(" "))].join(" ")
       .toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => Number(b.attempts.some(run => run.id === snapshot.recommendedRun)) -
       Number(a.attempts.some(run => run.id === snapshot.recommendedRun)));
@@ -131,7 +137,7 @@ function RunList({ snapshot, executions, selected, selectRun, group, setGroup, c
           <span className="run-row-main"><strong>{harnessLabel(run)}{run.harnessVersion && run.condition.harness !== "agents_api" && ` v${run.harnessVersion}`}</strong><Dot status={run.outcome}/></span>
           <span className="run-row-id mono">{execution.name}</span>
           <span className="run-row-meta"><span>{execution.attempts.length > 1 ? execution.attempts.length + "회 시도" : conditionLabel(run) || "단독 검증"}</span>
-            <span>{statusLabels[run.outcome]}</span></span>
+            <span>{runOutcome(run)}</span></span>
           </button>
           {run.condition.harness === "agents_api" ? <span className="run-row-cost mono">{nativePrice ? `토큰 환산 $${nativePrice.usd.toFixed(4)} +α` : "비용 정보 미제공"}</span> :
             <button type="button" className="run-row-cost mono" onClick={() => showCost(execution.attempts)}
@@ -959,7 +965,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
-  const reactPairId = run.reactTrace?.pairId ?? snapshot.runs.find(item => item.reactTrace)?.reactTrace?.pairId;
+  const reactPairId = run.reactTrace?.pairId ?? snapshot.runs.find(item => item.reactTrace && !item.performanceLoop)?.reactTrace?.pairId;
   const reactRuns = snapshot.runs.filter(item => item.reactTrace?.pairId === reactPairId && item.reactTrace)
     .sort((a, b) => (a.reactTrace?.runIndex ?? 0) - (b.reactTrace?.runIndex ?? 0));
   const reactStudy = snapshot.reactEffortStudies?.find(study => study.pairs.some(pair => pair.runIds.includes(run.id)))
@@ -1112,12 +1118,16 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
         {view === "react" ? "ReAct 두 실행 비교" : view === "recovery" ? "복구 사례" : view === "requests" ? "요청 전문" : "실행 트레이스"}
       </span>
       <div className="top-right"><a className="nav-link" href={PLAN}><ArrowLeft size={15}/>트레이스 연결도</a>
+        {!run.performanceLoop && snapshot.runs.some(item => item.performanceLoop) && <button className="nav-link nav-button"
+          onClick={() => openReactPair(snapshot.runs.find(item => item.performanceLoop))}><Workflow size={16}/>F1 피드백 실험</button>}
+        {run.performanceLoop && reactEffortPairs && <button className="nav-link nav-button"
+          onClick={() => openReactPair(reactEffortPairs.find(pair => pair.effort === "max")?.runs[0])}><ArrowLeft size={15}/>이전 강도별 실험</button>}
         {reactRuns.length > 0 && view !== "react" && <button className="nav-link nav-button" onClick={openReact}>
           <GitCompareArrows size={16}/>ReAct 2회 비교</button>}
         {view === "recovery" && run.calls > 0 && <button type="button" className="nav-link nav-button" onClick={openRequests}>
           <Radio size={15}/>요청 전문
         </button>}
-        {view !== "recovery" && featuredRecovery && <button type="button" className="nav-link nav-button"
+        {view !== "recovery" && view !== "react" && featuredRecovery && <button type="button" className="nav-link nav-button"
           onClick={() => openRecovery(run.recoveryCase ? run : featuredRecovery)}><Workflow size={15}/>실제 복구 사례</button>}
         {reset && <button type="button" className="nav-link nav-button reset-records" onClick={reset}>기본 기록</button>}
         {shared ? <span className="subtext"><LockKeyhole size={14}/> 공유 기록 · 읽기 전용</span> :
@@ -1133,7 +1143,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     <main className="shell">
       {(view === "recovery" || view === "requests") && <CostDetails runs={attempts} cohort={cohort}/>}
       {view === "react"
-        ? <ReActCompare key={reactPairId} runs={reactRuns} effortPairs={reactEffortPairs} selectPair={openReactPair}
+        ? <ReActCompare key={reactPairId} runs={reactRuns} effortPairs={run.performanceLoop ? undefined : reactEffortPairs} selectPair={openReactPair}
             close={closeFullView} open={(target, event) => open(event, target)}/>
         : view === "recovery" && run.recoveryCase
         ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
@@ -1160,7 +1170,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
             <div className="run-heading"><h2>{comparisonTitle}</h2></div>
           </div> : <>
           <div className="run-title">
-            <div><div className="run-heading"><h2>{versionTitle || harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{statusLabels[run.outcome]}</span></div>
+            <div><div className="run-heading"><h2>{versionTitle || harnessLabel(run)}</h2><span className={"badge badge-" + run.outcome}><Dot status={run.outcome}/>{runOutcome(run)}</span></div>
               <p className="run-caption"><span className="mono">{execution.name}</span>{conditionLabel(run) && <span>{conditionLabel(run)}</span>}
                 {run.task ? <span>{run.task}</span> : dataGroup && <span>{dataGroup.label}</span>}</p>
               {run.task && <p className="run-caption">
