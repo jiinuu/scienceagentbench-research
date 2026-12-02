@@ -17,6 +17,7 @@ import { CaptureAudit } from "./trace-capture-audit";
 import { AgentsComparison } from "./agents-api-comparison";
 import { IOPanel } from "./trace-io-panel";
 import { TraceMessage } from "./trace-message";
+import { ReActCompare } from "./trace-react-compare";
 import { CostDetails, CostDialog } from "./trace-cost";
 import { callShare, costCohort, costFor, percentage, positionText } from "./trace-cost-data";
 import "./trace-dashboard.css";
@@ -71,7 +72,7 @@ const factLabels: Record<string, string> = {
 };
 type Method = (typeof methods)[number]["id"];
 type OpenEvidence = (id: string, sourceRun?: Run) => void;
-type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats" | "agents-comparison" | "effort-comparison";
+type View = "logs" | "sources" | "analysis" | "recovery" | "requests" | "harness" | "repeats" | "coverage" | "search-repeats" | "agents-comparison" | "effort-comparison" | "react";
 type PrivateSelection = { run: string; event?: string; view: View; showIO: boolean };
 
 function Dot({ status }: { status: string }) {
@@ -958,6 +959,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   });
   const run = snapshot.runs.find(item => item.id === runId || item.publicId === runId)
     ?? snapshot.runs.find(item => item.id === snapshot.recommendedRun) ?? snapshot.runs[0];
+  const reactPairId = run.reactTrace?.pairId ?? snapshot.runs.find(item => item.reactTrace)?.reactTrace?.pairId;
+  const reactRuns = snapshot.runs.filter(item => item.reactTrace?.pairId === reactPairId && item.reactTrace)
+    .sort((a, b) => (a.reactTrace?.runIndex ?? 0) - (b.reactTrace?.runIndex ?? 0));
   const candidateRepeat = run.candidateSearch?.repeat;
   const effortSweep = run.candidateSearch?.effortSweep;
   const agentsComparison = snapshot.agentsApiComparisons?.find(item => item.tasks.some(task => task.arms.some(arm => arm.run === run.id)));
@@ -999,6 +1003,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     if (route === "requests" && run.calls) return "requests";
     if (route === "coverage" && run.captureAudit) return "coverage";
     if (route === "harness" && run.harnessDetails) return "harness";
+    if (route === "react" && reactRuns.length) return "react";
     if (route === "repeats" && repeatComparison) return "repeats";
     if (route === "search-repeats" && candidateRepeat) return "search-repeats";
     if (route === "effort-comparison" && effortSweep) return "effort-comparison";
@@ -1079,6 +1084,15 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
   }
   const closeFullView = () => open(selected?.id ?? firstEvent(run));
   const openRequests = () => showFullView("requests", run, selected?.id ?? firstEvent(run));
+  const openReact = () => {
+    const target = reactRuns[0];
+    if (!target) return;
+    choose(target, firstEvent(target));
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", "react");
+    window.history.replaceState(null, "", url);
+    setView("react");
+  };
   const feedback = run.feedback.find(path => path.origin === selected?.id || path.attachment === selected?.id);
   const dataGroup = snapshot.groups.find(item => item.id === run.group);
   const fileDate = new Date(snapshot.createdAt);
@@ -1088,9 +1102,11 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     <header className="top-nav">
       <a href={PLAN} className="brand"><span><Activity size={19}/></span>{run.task ? "과학 에이전트 연구실" : "ClinTox 연구실"}</a>
       <span className="top-divider"/><span className="active-section">
-        {view === "recovery" ? "복구 사례" : view === "requests" ? "요청 전문" : "실행 트레이스"}
+        {view === "react" ? "ReAct 두 실행 비교" : view === "recovery" ? "복구 사례" : view === "requests" ? "요청 전문" : "실행 트레이스"}
       </span>
       <div className="top-right"><a className="nav-link" href={PLAN}><ArrowLeft size={15}/>트레이스 연결도</a>
+        {reactRuns.length > 0 && view !== "react" && <button className="nav-link nav-button" onClick={openReact}>
+          <GitCompareArrows size={16}/>ReAct 2회 비교</button>}
         {view === "recovery" && run.calls > 0 && <button type="button" className="nav-link nav-button" onClick={openRequests}>
           <Radio size={15}/>요청 전문
         </button>}
@@ -1109,7 +1125,9 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     </header>
     <main className="shell">
       {(view === "recovery" || view === "requests") && <CostDetails runs={attempts} cohort={cohort}/>}
-      {view === "recovery" && run.recoveryCase
+      {view === "react"
+        ? <ReActCompare runs={reactRuns} close={closeFullView} open={(target, event) => open(event, target)}/>
+        : view === "recovery" && run.recoveryCase
         ? <RecoveryFlow run={run} evidence={run.recoveryCase} local={!sample} initialFull={shared || Boolean(fileName || privateSelection)} open={open}
             close={closeFullView}/>
         : view === "requests"

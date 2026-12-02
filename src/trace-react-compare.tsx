@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, Brain, Check, ChevronRight, Code2, Pause, Play, Terminal } from "lucide-react";
+import { elapsed, type Run } from "./trace-dashboard-data";
+import { TraceMessage } from "./trace-message";
+import "./trace-react-compare.css";
+
+type Step = NonNullable<Run["reactTrace"]>["steps"][number];
+const stages: Record<string, string> = { prepare: "라벨 전처리", features: "분자 특징", train: "모델 학습", predict: "예측·검증" };
+const operations: Record<string, string> = {
+  require_complete: "라벨 완전성 검사", drop_incomplete: "라벨 결측 행 제외", combined: "Morgan 지문 + 분자 기술자",
+  morgan: "Morgan 지문", descriptors: "분자 기술자", logistic: "로지스틱 회귀",
+  extra_trees: "Extra Trees", random_forest: "Random Forest", probability: "양성 클래스 확률", rank: "예측값 순위",
+};
+const facts: Record<string, string> = {
+  eligible_rows: "사용 가능 행", feature_count: "특징 개수", finite: "유한 값 검사", training_rows: "학습 행",
+  targets_fit: "학습한 타깃", validation_auc: "검증셋 AUC", prediction_rows: "검증셋 예측 행", error: "오류",
+};
+
+function Action({ action }: { action: Step["action"] }) {
+  return <div className="react-action">{Object.entries(action).map(([key, value]) => <span key={key}>
+    <strong>{operations[value] ?? value}</strong><code>{key}: {value}</code>
+  </span>)}</div>;
+}
+
+function Observations({ observations }: { observations: Step["observations"] }) {
+  const fresh = observations.filter(item => !item.reused);
+  const reused = observations.filter(item => item.reused);
+  return <>
+    {fresh.map(item => <div key={item.eventId}>
+      <dl className="react-facts">{Object.entries(item.details).map(([key, value]) => <div key={key}>
+        <dt>{facts[key] ?? key}</dt><dd>{typeof value === "boolean" ? value ? "통과" : "실패" :
+          typeof value === "number" && !Number.isInteger(value) ? value.toFixed(4) : String(value)}</dd>
+      </div>)}</dl>
+      {!item.ok && <p role="status">실행 실패 · 원본 관측을 확인하세요.</p>}
+    </div>)}
+    {reused.length > 0 && <details className="react-reused"><summary>앞 단계 결과 {reused.length}개 재사용</summary>
+      {reused.map(item => <p key={item.eventId}>{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</p>)}
+    </details>}
+  </>;
+}
+
+function Handoff({ step }: { step: Step }) {
+  const next = step.nextRequest;
+  if (!next) return <div className="react-terminal"><Check size={16}/><span>마지막 단계 · 다음 모델 요청 없이 제출·테스트 채점으로 종료</span></div>;
+  let included: { thought: string; action: Step["action"] } | undefined;
+  try { included = JSON.parse(next.transmittedStep); } catch { /* Exact raw body remains available below. */ }
+  return <div className="react-handoff">
+    <div className="react-handoff-proof"><Check size={16}/><strong>{next.verified ? "다음 요청에 전달 확인" : "전달 확인 필요"}</strong>
+      <span className="mono">trajectory[{next.trajectoryIndex}]</span></div>
+    <p className="subtext">이 단계의 Thought·Action·Observation → {next.callId.replace(/.*-c/, "호출 ")}</p>
+    <details><summary>다음 요청에 포함된 이 단계 기록</summary>
+      {included && <div className="react-included"><small>전송 본문에서 읽은 Thought</small><p>{included.thought}</p>
+        <Action action={included.action}/></div>}
+      <details><summary>전달된 기록의 정확한 JSON</summary><pre>{next.transmittedStep}</pre></details>
+    </details>
+    <details><summary>다음 요청 전문</summary><TraceMessage kind="input" title="다음 Luna 요청" part={{ text: next.body, chars: next.body.length, omittedAt: null }}/></details>
+  </div>;
+}
+
+function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
+  return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
+    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">Luna · low · standard · L3</span></div>
+      <dl><div><dt>테스트 F1</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
+        <div><dt>테스트 AUC</dt><dd>{run.metrics?.rocAuc.toFixed(4) ?? "—"}</dd></div></dl>
+      <button onClick={() => open(run, step?.sourceEvent ?? run.events[0].id)}>실행 로그<ChevronRight size={14}/></button>
+    </header>
+    {step ? <div className="react-column-body" key={step.callId}>
+      <section className="react-block"><h3><Brain size={17}/><span>Thought <small>모델이 직접 출력한 행동 설명</small></span></h3>
+        <p className="react-thought">{step.thought}</p>
+        <span className="react-source mono">출처 · assistant.output_text.thought</span>
+      </section>
+      <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
+      <section className="react-block"><h3><Code2 size={17}/>Action <small>선택한 연산</small></h3><Action action={step.action}/></section>
+      <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
+      <section className="react-block"><h3><Terminal size={17}/>Observation <small>실제 실행에서 생성</small></h3>
+        <Observations observations={step.observations}/>
+        <details className="react-executions"><summary>실행 코드·stdout·stderr ({step.executions.length}구간)</summary>
+          <p className="subtext">모델이 선택한 연산을 기존 고정 Python 실행기가 수행했습니다.</p>
+          {step.executions.map(item => <details key={item.id}><summary>{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</summary>
+            <h4>실제 실행 코드</h4><pre>{item.code}</pre>
+            <h4>실행 결과</h4><pre>{item.result}</pre>
+            <h4>stdout</h4><pre>{item.stdout || "(빈 출력)"}</pre>
+            <h4>stderr</h4><pre>{item.stderr || "(빈 출력)"}</pre>
+          </details>)}
+        </details>
+      </section>
+      <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
+      <section className="react-block"><h3><ArrowRight size={17}/>다음 요청 <small>원문 대조</small></h3><Handoff step={step}/></section>
+      <div className="react-extras">
+        <details className="react-provider-summary"><summary>별도 기록 · OpenAI 공식 추론 요약 ({step.officialSummary.length})</summary>
+          <p className="subtext">위 ReAct Thought와 별개로 API reasoning 항목에서 반환된 요약입니다.</p>
+          {step.officialSummary.length ? step.officialSummary.map((text, index) => <p className="react-summary-text" key={index}>{text}</p>)
+            : <p>요약이 반환되지 않았습니다. ReAct Thought는 위 응답 본문에 존재합니다.</p>}
+        </details>
+        <details><summary>현재 호출의 요청·응답 전문</summary>
+          <TraceMessage kind="input" title="Luna 요청" part={{ text: step.request, chars: step.request.length, omittedAt: null }}/>
+          <TraceMessage kind="output" title="Luna 응답" part={{ text: step.response, chars: step.response.length, omittedAt: null }}/>
+        </details>
+      </div>
+    </div> : <div className="react-column-body"><p>이 실행에는 대응하는 단계가 없습니다.</p></div>}
+    <footer className="react-column-foot"><span>{run.calls}호출 · {elapsed(run.elapsedMs)}</span>
+      <span>ReAct Thought {run.reactTrace?.steps.length}개 · 공식 요약 {run.reactTrace?.steps.filter(item => item.officialSummary.length > 0).length}/{run.calls}호출</span></footer>
+  </article>;
+}
+
+export function ReActCompare({ runs, close, open }: { runs: Run[]; close: () => void; open: (run: Run, event: string) => void }) {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const length = Math.max(...runs.map(run => run.reactTrace?.steps.length ?? 0), 1);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (index >= length - 1) setPlaying(false);
+      else setIndex(index + 1);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [playing, index, length]);
+  function select(next: number) { setPlaying(false); setIndex(Math.min(length - 1, Math.max(0, next))); }
+  return <section className="react-compare center-pane" aria-label="ReAct 두 실행 나란히 비교">
+    <header className="react-compare-head"><div><span className="react-kicker">ReAct · 실제 2회 실행</span>
+      <h1>생각을 출력하고, 실행 결과를 다음 요청으로</h1>
+      <p>Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다.</p></div>
+      <button className="react-back" onClick={close}><ArrowLeft size={15}/>실행 목록</button></header>
+    <nav className="react-stage-nav" aria-label="두 실행의 동기화 단계">
+      {Array.from({ length }, (_, current) => <button key={current} aria-pressed={index === current} onClick={() => select(current)}>
+        <span>{current + 1}</span>{stages[runs[0]?.reactTrace?.steps[current]?.stage ?? ""] ?? `단계 ${current + 1}`}
+      </button>)}
+      <button className="react-play" aria-pressed={playing} onClick={() => { if (index === length - 1) setIndex(0); setPlaying(!playing); }}>
+        {playing ? <Pause size={16}/> : <Play size={16}/>}<span>{playing ? "재생 멈춤" : "두 실행 함께 재생"}</span></button>
+    </nav>
+    <div className="react-compare-grid">{runs.map(run => <Column key={run.id} run={run} step={run.reactTrace?.steps[index]} open={open}/>)}</div>
+    <footer className="react-navigation"><button disabled={index === 0} onClick={() => select(index - 1)}><ArrowLeft size={16}/>이전 단계</button>
+      <span role="status">{index + 1} / {length} · 같은 단계를 나란히 보고 있습니다.</span>
+      <button disabled={index === length - 1} onClick={() => select(index + 1)}>다음 단계<ArrowRight size={16}/></button></footer>
+  </section>;
+}

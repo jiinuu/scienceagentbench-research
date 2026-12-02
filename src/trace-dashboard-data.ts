@@ -79,6 +79,24 @@ const candidateSearch = z.object({
     improved: z.boolean(), failed: z.boolean(), proposalEvent: nullable, measurementEvent: nullable,
   })),
 });
+const reactObservation = z.object({
+  eventId: z.string(), stage: z.string(), operation: z.string(), ok: z.boolean(),
+  reused: z.boolean(), details: z.record(z.string(), scalar),
+});
+const reactStep = z.object({
+  step: z.number().int().positive(), callId: z.string(), responseId: z.string(), stage: z.string(),
+  sourceEvent: z.string(), thought: z.string(), thoughtSource: z.literal("assistant_output.thought"),
+  action: z.record(z.string(), z.string()), observations: z.array(reactObservation),
+  officialSummary: z.array(z.string()), request: z.string(), response: z.string(),
+  executions: z.array(z.object({
+    id: z.string(), stage: z.string(), operation: z.string(), code: z.string(),
+    stdout: z.string(), stderr: z.string(), result: z.string(),
+  })),
+  nextRequest: z.object({
+    callId: z.string(), trajectoryIndex: z.number().int().nonnegative(), verified: z.boolean(),
+    transmittedStep: z.string(), body: z.string(),
+  }).nullable(),
+});
 const traceRun = z.object({
   id: z.string(), name: z.string(), group: z.string(),
   captureAudit: z.object({
@@ -95,6 +113,9 @@ const traceRun = z.object({
   candidateSearch: candidateSearch.optional(),
   publicId: z.string().optional(),
   recoveryCase: recoveryCase.optional(),
+  reactTrace: z.object({
+    pairId: z.string(), runIndex: z.number().int().positive(), protocol: z.string(), steps: z.array(reactStep).min(1),
+  }).optional(),
   experiment: z.object({ id: z.string(), name: z.string(), attempt: z.number().int().positive() }).optional(),
   outcome: z.enum(["passed", "recovered", "failed", "pending"]),
   condition: z.object({ harness: nullable, input_level: nullable, effort: nullable, reasoning_mode: nullable, model: nullable }),
@@ -271,6 +292,7 @@ export function conditionLabel(run: Run) {
 
 export function harnessLabel(run: Run) {
   const name = run.condition.harness;
+  if (name === "react") return "ReAct";
   if (name === "agents_api") return "OpenAI Agents API";
   if (run.group === "queue" || run.name.endsWith("-queue")) return "스케줄러 검증";
   if (run.group === "transport") return "Luna API 전송 검증";

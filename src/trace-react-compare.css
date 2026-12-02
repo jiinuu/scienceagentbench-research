@@ -1,0 +1,60 @@
+.react-compare { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.react-compare-head { display: flex; flex: none; gap: 24px; align-items: center; justify-content: space-between; padding: 18px 24px 15px; }
+.react-kicker { color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.react-compare-head h1 { margin-top: 5px; font-size: 22px; letter-spacing: -.035em; }
+.react-compare-head p { color: var(--secondary); margin-top: 7px; font-size: 12px; }
+.react-back, .react-navigation button, .react-column-head button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 36px; border: 0; color: var(--brand); background: transparent; padding: 0 10px; white-space: nowrap; }
+.react-stage-nav { display: flex; gap: 3px; flex: none; align-items: stretch; padding: 0 20px; border-block: 1px solid var(--line); }
+.react-stage-nav button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 49px; padding: 0 17px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--secondary); font-size: 13px; }
+.react-stage-nav button > span:first-child:not(:only-child) { font-family: var(--mono); font-size: 11px; }
+.react-stage-nav button[aria-pressed="true"] { color: var(--brand); border-bottom-color: var(--brand); background: #21352b; }
+.react-stage-nav .react-play { margin-left: auto; gap: 8px; padding-inline: 10px; }
+.react-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; }
+.react-column { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.react-column + .react-column { border-left: 1px solid var(--line-strong); }
+.react-column-head { display: flex; align-items: center; gap: 25px; min-height: 75px; flex: none; padding: 13px 24px; border-bottom: 1px solid var(--line); background: #1b2923; }
+.react-column-head h2 { font-size: 16px; }
+.react-column-head .subtext { font-size: 10px; }
+.react-column-head dl { display: flex; gap: 25px; margin-left: auto; }
+.react-column-head dt { font-size: 10px; color: var(--secondary); }
+.react-column-head dd { font-size: 18px; font-family: var(--mono); }
+.react-column-head button { padding: 0; font-size: 11px; }
+.react-column-body { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #526b5d transparent; overscroll-behavior: contain; padding: 17px 25px 12px; }
+.react-block h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--brand); }
+.react-block h3 small { font-size: 11px; color: var(--secondary); font-weight: 400; margin-left: 5px; }
+.react-thought { margin-top: 9px; font-size: 14px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.react-source { display: block; margin-top: 6px; color: var(--secondary); font-size: 9px; }
+.react-connector { color: #5e7f6c; height: 25px; display: flex; align-items: center; margin-left: 0; }
+.react-action { margin-top: 7px; }
+.react-action > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.react-action strong { font-size: 13px; font-weight: 600; }
+.react-action code { color: var(--secondary); font-size: 10px; font-family: var(--mono); }
+.react-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 9px; }
+.react-facts > div { display: flex; align-items: baseline; gap: 9px; }
+.react-facts dt { font-size: 11px; color: var(--secondary); }
+.react-facts dd { font-size: 14px; font-family: var(--mono); }
+.react-compare details { font-size: 12px; margin-top: 8px; }
+.react-compare summary { cursor: pointer; color: var(--secondary); min-height: 26px; padding-block: 3px; }
+.react-compare summary:hover { color: var(--brand); }
+.react-compare pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; margin-block: 8px; background: #101a16; font: 11px/1.7 var(--mono); color: var(--ink); }
+.react-compare h4 { font-size: 12px; margin-top: 10px; }
+.react-reused { font-size: 10px !important; }
+.react-reused summary { min-height: 22px; }
+.react-reused p { font-size: 11px; color: var(--secondary); }
+.react-handoff { margin-top: 8px; }
+.react-handoff-proof { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 12px; }
+.react-handoff-proof .mono { color: var(--secondary); font-size: 10px; margin-left: auto; }
+.react-handoff > .subtext { font-size: 11px; margin-top: 5px; }
+.react-included { padding: 12px; background: #1d3026; margin-top: 8px; }
+.react-included small { color: var(--secondary); }
+.react-included p { margin-top: 6px; line-height: 1.8; }
+.react-terminal { display: flex; gap: 8px; align-items: center; font-size: 12px; margin-top: 8px; }
+.react-extras { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 5px; }
+.react-summary-text { white-space: pre-wrap; line-height: 1.7; padding-top: 8px; }
+.react-column-foot { display: flex; justify-content: space-between; gap: 15px; flex: none; padding: 8px 24px; font-size: 10px; color: var(--secondary); border-top: 1px solid var(--line); }
+.react-navigation { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px; flex: none; border-top: 1px solid var(--line-strong); }
+.react-navigation > span { font-size: 11px; color: var(--secondary); }
+.react-navigation button { min-height: 38px; }
+.react-navigation button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 1100px) { .react-column-head { gap: 12px; padding-inline: 16px; } .react-column-head dl { gap: 12px; } .react-column-body { padding-inline: 18px; } }
+@media (prefers-reduced-motion: reduce) { .react-compare * { transition: none !important; animation: none !important; } }
