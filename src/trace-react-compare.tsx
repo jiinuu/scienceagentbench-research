@@ -5,11 +5,11 @@ import { TraceMessage } from "./trace-message";
 import "./trace-react-compare.css";
 
 type Step = NonNullable<Run["reactTrace"]>["steps"][number];
-const stages: Record<string, string> = { prepare: "라벨 전처리", features: "분자 특징", train: "모델 학습", predict: "예측·검증" };
+const stages: Record<string, string> = { prepare: "라벨 전처리", features: "분자 특징", train: "모델 학습", predict: "예측·검증", code: "생성 코드", test: "최종 테스트" };
 const operations: Record<string, string> = {
   require_complete: "라벨 완전성 검사", drop_incomplete: "라벨 결측 행 제외", combined: "Morgan 지문 + 분자 기술자",
   morgan: "Morgan 지문", descriptors: "분자 기술자", logistic: "로지스틱 회귀",
-  extra_trees: "Extra Trees", random_forest: "Random Forest", probability: "양성 클래스 확률", rank: "예측값 순위",
+  extra_trees: "Extra Trees", random_forest: "Random Forest", probability: "양성 클래스 확률", rank: "예측값 순위", execute_python: "생성 Python 실행",
 };
 const facts: Record<string, string> = {
   eligible_rows: "사용 가능 행", feature_count: "특징 개수", finite: "유한 값 검사", training_rows: "학습 행",
@@ -22,6 +22,10 @@ const decisions: Record<string, string> = {
 };
 
 function Action({ action }: { action: Step["action"] }) {
+  if (typeof action.code === "string") return <div className="react-action react-code-action">
+    <strong>모델이 직접 작성한 Python · {action.code.split("\n").length}줄</strong>
+    <details><summary>작성 코드 전체 보기</summary><pre>{action.code}</pre></details>
+  </div>;
   return <div className="react-action">{Object.entries(action).map(([key, value]) => <span key={key}>
     <strong>{operations[value] ?? value}</strong><code>{key}: {value}</code>
   </span>)}</div>;
@@ -34,7 +38,7 @@ function Observations({ observations }: { observations: Step["observations"] }) 
     {fresh.map(item => <div key={item.eventId}>
       {fresh.length > 1 && <p className="react-observation-stage">{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</p>}
       <dl className="react-facts">{Object.entries(item.details).map(([key, value]) => <div key={key}>
-        <dt>{facts[key] ?? key}</dt><dd>{typeof value === "boolean" ? value ? "통과" : "실패" :
+        <dt>{facts[key] ?? key}</dt><dd>{value === null ? key === "error" ? "없음" : "미측정" : typeof value === "boolean" ? value ? "통과" : "실패" :
           typeof value === "number" && !Number.isInteger(value) ? value.toFixed(4) : String(value)}</dd>
       </div>)}</dl>
       {!item.ok && <p role="status">실행 실패 · 원본 관측을 확인하세요.</p>}
@@ -97,17 +101,18 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
         <span className="react-source mono">출처 · assistant.output_text.thought</span>
       </section>
       <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
-      <section className="react-block"><h3><Code2 size={17}/>Action <small>선택한 연산</small></h3><Action action={step.action}/></section>
+      <section className="react-block"><h3><Code2 size={17}/>Action <small>{run.reactTrace?.codePolicy ? "직접 작성한 코드" : "선택한 연산"}</small></h3><Action action={step.action}/></section>
       <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
       <section className="react-block"><h3><Terminal size={17}/>Observation <small>실제 실행에서 생성</small></h3>
         <Observations observations={step.observations}/>
         <details className="react-executions"><summary>실행 코드·stdout·stderr ({step.executions.length}구간)</summary>
-          <p className="subtext">모델이 선택한 연산을 기존 고정 Python 실행기가 수행했습니다.</p>
+          <p className="subtext">{run.reactTrace?.codePolicy ? "모델이 작성한 소스를 Python worker에서 실행했습니다. 아래 코드와 출력은 실제 실행 기록입니다." : "모델이 선택한 연산을 기존 고정 Python 실행기가 수행했습니다."}</p>
           {step.executions.map(item => <details key={item.id}><summary>{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</summary>
             <h4>실제 실행 코드</h4><pre>{item.code}</pre>
             <h4>실행 결과</h4><pre>{item.result}</pre>
             <h4>stdout</h4><pre>{item.stdout || "(빈 출력)"}</pre>
             <h4>stderr</h4><pre>{item.stderr || "(빈 출력)"}</pre>
+            {item.adapterCode && <details><summary>입출력 어댑터를 포함한 전체 실행 코드</summary><pre>{item.adapterCode}</pre></details>}
           </details>)}
         </details>
       </section>
@@ -115,6 +120,14 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
       <section className="react-block"><h3><ArrowRight size={17}/>다음 요청 <small>원문 대조</small></h3><Handoff step={step}
         terminalMessage={run.performanceLoop ? `${decisions[run.performanceLoop.stopReason]} · 최고 후보를 제출하고 최종 테스트 평가` : undefined}/></section>
       <div className="react-extras">
+        {run.reactTrace?.finalReplay && <details className="react-final-replay"><summary>최종 선택 후보 {run.reactTrace.finalReplay.selectedRound} · 테스트 재실행</summary>
+          <p className="subtext">탐색 종료 후 최고 검증 후보의 코드를 그대로 실행했습니다. 이 결과는 모델에 전달하지 않았습니다.</p>
+          <h4>선택한 실제 코드</h4><pre>{run.reactTrace.finalReplay.code}</pre>
+          <h4>최종 실행 결과</h4><pre>{run.reactTrace.finalReplay.result}</pre>
+          <h4>stdout</h4><pre>{run.reactTrace.finalReplay.stdout || "(빈 출력)"}</pre>
+          <h4>stderr</h4><pre>{run.reactTrace.finalReplay.stderr || "(빈 출력)"}</pre>
+          {run.reactTrace.finalReplay.adapterCode && <details><summary>입출력 어댑터를 포함한 전체 실행 코드</summary><pre>{run.reactTrace.finalReplay.adapterCode}</pre></details>}
+        </details>}
         <details className="react-provider-summary"><summary>별도 기록 · OpenAI 공식 추론 요약 ({step.officialSummary.length})</summary>
           <p className="subtext">위 ReAct Thought와 별개로 API reasoning 항목에서 반환된 요약입니다.</p>
           {step.officialSummary.length ? step.officialSummary.map((text, index) => <p className="react-summary-text" key={index}>{text}</p>)
@@ -158,7 +171,7 @@ export function ReActCompare({ runs, close, open, effortPairs, feedbackPairs, se
   }, [playing, index, length]);
   function select(next: number) { setPlaying(false); setIndex(Math.min(length - 1, Math.max(0, next))); }
   return <section className="react-compare center-pane" aria-label="ReAct 두 실행 나란히 비교">
-    <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.condition.model} · {runs[0]?.condition.effort} · 실제 2회 실행</span>
+    <header className="react-compare-head"><div><span className="react-kicker">ReAct · {runs[0]?.reactTrace?.codePolicy ? "Python 직접 작성" : "고정 연산 선택"} · {runs[0]?.condition.model} · {runs[0]?.condition.effort} · 실제 2회 실행</span>
       <h1>{performance ? "계획 → 실행 → F1 평가 → 재계획" : "생각을 출력하고, 실행 결과를 다음 요청으로"}</h1>
       <p>{performance ? `검증 F1 목표 ${performance.target.toFixed(2)} · 최근 ${performance.window}회 개선량 < ${performance.minimumGain}이면 종료 · 최고 후보 보존`
         : "Thought는 모델 응답 본문입니다. OpenAI 공식 추론 요약은 각 열 아래에서 별도로 확인합니다."}</p></div>

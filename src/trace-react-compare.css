@@ -53,6 +53,8 @@
 .react-feedback-value { margin-top: 6px; color: var(--brand); font-size: 11px; }
 .react-connector { color: #5e7f6c; height: 25px; display: flex; align-items: center; margin-left: 0; }
 .react-action { margin-top: 7px; }
+.react-code-action > strong { display: block; font-size: 12px; color: var(--brand); margin-bottom: 7px; }
+.react-code-action pre, .react-final-replay pre { max-width: 100%; overflow: auto; font-size: 11px; line-height: 1.7; white-space: pre; }
 .react-action > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
 .react-action strong { font-size: 13px; font-weight: 600; }
 .react-action code { color: var(--secondary); font-size: 10px; font-family: var(--mono); }

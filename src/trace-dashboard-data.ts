@@ -91,6 +91,7 @@ const reactStep = z.object({
   executions: z.array(z.object({
     id: z.string(), stage: z.string(), operation: z.string(), code: z.string(),
     stdout: z.string(), stderr: z.string(), result: z.string(),
+    adapterCode: z.string().optional(),
   })),
   nextRequest: z.object({
     callId: z.string(), trajectoryIndex: z.number().int().nonnegative(), verified: z.boolean(),
@@ -116,6 +117,9 @@ const traceRun = z.object({
   recoveryCase: recoveryCase.optional(),
   reactTrace: z.object({
     pairId: z.string(), runIndex: z.number().int().positive(), protocol: z.string(), steps: z.array(reactStep).min(1),
+    codePolicy: z.literal("model_generated").optional(),
+    finalReplay: z.object({selectedRound: z.number().int().positive(), id: z.string(), stage: z.string(),
+      operation: z.string(), code: z.string(), stdout: z.string(), stderr: z.string(), result: z.string(), adapterCode: z.string().optional()}).optional(),
   }).optional(),
   performanceLoop: z.object({
     metric: z.literal("validation_macro_f1"), target: z.number(), window: z.number(), minimumGain: z.number(), maxCandidates: z.number(),
@@ -213,7 +217,7 @@ export const stageLabels: Record<string, string> = {
   candidate_search: "다음 후보 탐색",
 };
 const eventLabels: Record<string, string> = {
-  performance_evaluation: "검증 F1 평가", performance_stop: "성능 기준 종료", react_thought: "ReAct Thought",
+  performance_evaluation: "검증 F1 평가", performance_stop: "성능 기준 종료", react_thought: "ReAct Thought", validation_result: "출력 검증 결과",
   agents_generation: "Agents API 모델 생성", agents_command: "호스팅 명령 실행", budget_verification: "예산 사후 검증",
   cache_policy_verification: "캐시·세션 격리 검증",
   trial_config: "실행 조건", queue_event: "작업 배정", request_input: "모델 요청",

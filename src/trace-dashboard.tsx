@@ -975,7 +975,7 @@ function Workbench({ snapshot, fileOpen, reset, fileName, privateSelection, conn
     return member ? [member] : [];
   }) }));
   const feedbackPairs = snapshot.runs.filter(item => item.performanceLoop && item.reactTrace?.runIndex === 1).map(first => ({
-    label: `${first.condition.model} · ${first.condition.effort} · 최소 개선 ${first.performanceLoop!.minimumGain}`,
+    label: `${first.reactTrace?.codePolicy ? "자유 코드" : "고정 연산"} · ${first.condition.model} · ${first.condition.effort} · 최소 개선 ${first.performanceLoop!.minimumGain}`,
     runs: snapshot.runs.filter(item => item.reactTrace?.pairId === first.reactTrace?.pairId)
       .sort((a, b) => (a.reactTrace?.runIndex ?? 0) - (b.reactTrace?.runIndex ?? 0)),
   }));
