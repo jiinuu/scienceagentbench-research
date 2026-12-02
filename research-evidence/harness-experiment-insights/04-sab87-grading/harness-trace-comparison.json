@@ -1,0 +1,522 @@
+{
+  "protocol": {
+    "source": "a81ee873a1bdcd46cec8a4e05e6048c2ca749591a9d7eb20e8b3859c0c0c5b3e",
+    "image": "sha256:43e7c70a1dc3717c51e9238cae02536ca42af930f49571a446205ad6b1ae5752",
+    "profile": {
+      "temperature_variable": "air_temperature",
+      "dimensions": "time,latitude,longitude",
+      "timestamps": 240,
+      "time_units": "hours since 1970-01-01 00:00:00",
+      "calendar": "360_day",
+      "temperature_units": "K",
+      "netcdf_reader": "1.7.2"
+    },
+    "grader_controls": [
+      1,
+      0
+    ]
+  },
+  "input_sha256": "5f728a78bfc2d2503e26ab6faab82c23313eefd56bfae244ccc04b9d41b71816",
+  "card_sha256": "c778c4fdfd6b1f5905b4abaaf0117b8f629ce336ad8a7bdfbaa2e4cbf1c93081",
+  "budget": {
+    "max_calls": 40,
+    "max_output_tokens": 8000,
+    "output_budget": 320000,
+    "cell_timeout": 180,
+    "wall_timeout": 1800
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "standard_usd_per_million": {
+    "input": 0.1,
+    "cached_input": 0.01,
+    "cache_write": 0.125,
+    "output": 0.5
+  },
+  "summary": {
+    "baseline": {
+      "passed": 2,
+      "runs": 2,
+      "total_model_calls": 2,
+      "mean_model_calls": 1,
+      "mean_seconds": 13.1085,
+      "mean_usd": 0.00058215,
+      "mean_all_input_tokens": 324,
+      "mean_all_cached_tokens": 0,
+      "mean_all_cache_writes": 0,
+      "mean_all_output_tokens": 1099.5,
+      "mean_all_reasoning_tokens": 464
+    },
+    "v430": {
+      "passed": 2,
+      "runs": 2,
+      "total_model_calls": 15,
+      "mean_model_calls": 7.5,
+      "mean_seconds": 56.335,
+      "mean_usd": 0.003356405,
+      "mean_all_input_tokens": 11812.5,
+      "mean_all_cached_tokens": 1318,
+      "mean_all_cache_writes": 8541,
+      "mean_all_output_tokens": 4160.5,
+      "mean_all_reasoning_tokens": 718.5
+    }
+  },
+  "runs": [
+    {
+      "id": "baseline-r01",
+      "harness": "baseline",
+      "repeat": 1,
+      "reward": 1,
+      "rows": 240,
+      "reason": "passed",
+      "maximum_error_K": 9.094947017729282e-13,
+      "seconds": 13.14,
+      "standalone_ms": 215,
+      "end_s": 13.135,
+      "standalone_event_s": 12.887,
+      "calls": [
+        {
+          "call": "call-01",
+          "stage": "generate",
+          "group": "generate",
+          "start_s": 0.325,
+          "end_s": 12.309,
+          "input_tokens": 324,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1129,
+          "reasoning_tokens": 454,
+          "usd": 0.0005968999999999999,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "generate": {
+          "calls": 1,
+          "input_tokens": 324,
+          "output_tokens": 1129,
+          "usd": 0.0005968999999999999,
+          "api_seconds": 11.984
+        }
+      },
+      "all_input_tokens": 324,
+      "all_cached_tokens": 0,
+      "all_cache_writes": 0,
+      "all_output_tokens": 1129,
+      "all_reasoning_tokens": 454,
+      "usd": 0.0005968999999999999,
+      "plan_scores": [],
+      "tools": 0,
+      "fixture_rounds": [],
+      "stop_reason": null,
+      "winner": null,
+      "winner_recipe": null,
+      "trace": "baseline-r01/baseline/logs/live-trace.jsonl"
+    },
+    {
+      "id": "v430-r01",
+      "harness": "v430",
+      "repeat": 1,
+      "reward": 1,
+      "rows": 240,
+      "reason": "passed",
+      "maximum_error_K": 5.115907697472721e-13,
+      "seconds": 53.822,
+      "standalone_ms": 214,
+      "end_s": 53.651,
+      "standalone_event_s": 53.289,
+      "calls": [
+        {
+          "call": "call-01",
+          "stage": "goal",
+          "group": "explore",
+          "start_s": 0.31,
+          "end_s": 7.034,
+          "input_tokens": 647,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 256,
+          "reasoning_tokens": 94,
+          "usd": 0.0001927,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-02",
+          "stage": "explore",
+          "group": "explore",
+          "start_s": 7.055,
+          "end_s": 9.804,
+          "input_tokens": 982,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 105,
+          "reasoning_tokens": 15,
+          "usd": 0.00015069999999999998,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-03",
+          "stage": "explore",
+          "group": "explore",
+          "start_s": 10.051,
+          "end_s": 16.168,
+          "input_tokens": 1139,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 1136,
+          "output_tokens": 402,
+          "reasoning_tokens": 65,
+          "usd": 0.0003433,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-04",
+          "stage": "plan",
+          "group": "plan",
+          "start_s": 16.211,
+          "end_s": 26.484,
+          "input_tokens": 2816,
+          "cached_input_tokens": 1318,
+          "cache_write_tokens": 1495,
+          "output_tokens": 1568,
+          "reasoning_tokens": 185,
+          "usd": 0.0009843550000000001,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-05",
+          "stage": "plan_review",
+          "group": "plan",
+          "start_s": 26.52,
+          "end_s": 30.893,
+          "input_tokens": 3709,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 3706,
+          "output_tokens": 336,
+          "reasoning_tokens": 0,
+          "usd": 0.0006315499999999999,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-06",
+          "stage": "action_decision",
+          "group": "candidates",
+          "start_s": 33.348,
+          "end_s": 37.061,
+          "input_tokens": 307,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 79,
+          "reasoning_tokens": 16,
+          "usd": 7.02e-05,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-07",
+          "stage": "candidate_search",
+          "group": "candidates",
+          "start_s": 37.09,
+          "end_s": 46.58,
+          "input_tokens": 1625,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 1622,
+          "output_tokens": 1325,
+          "reasoning_tokens": 228,
+          "usd": 0.00086555,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "explore": {
+          "calls": 3,
+          "input_tokens": 2768,
+          "output_tokens": 763,
+          "usd": 0.0006866999999999999,
+          "api_seconds": 15.59
+        },
+        "plan": {
+          "calls": 2,
+          "input_tokens": 6525,
+          "output_tokens": 1904,
+          "usd": 0.001615905,
+          "api_seconds": 14.646000000000004
+        },
+        "candidates": {
+          "calls": 2,
+          "input_tokens": 1932,
+          "output_tokens": 1404,
+          "usd": 0.00093575,
+          "api_seconds": 13.202999999999996
+        }
+      },
+      "all_input_tokens": 11225,
+      "all_cached_tokens": 1318,
+      "all_cache_writes": 7959,
+      "all_output_tokens": 4071,
+      "all_reasoning_tokens": 603,
+      "usd": 0.003238355,
+      "plan_scores": [
+        82
+      ],
+      "tools": 1,
+      "fixture_rounds": [
+        {
+          "recipe": "fit_implementation",
+          "a": 1.0,
+          "b": 0.0
+        },
+        {
+          "recipe": "initial_code",
+          "a": 1.0,
+          "b": 1.0
+        }
+      ],
+      "stop_reason": "candidate_trial_limit",
+      "winner": "a",
+      "winner_recipe": "initial_code",
+      "trace": "v430-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "baseline-r02",
+      "harness": "baseline",
+      "repeat": 2,
+      "reward": 1,
+      "rows": 240,
+      "reason": "passed",
+      "maximum_error_K": 5.684341886080801e-13,
+      "seconds": 13.077,
+      "standalone_ms": 215,
+      "end_s": 13.072,
+      "standalone_event_s": 12.825,
+      "calls": [
+        {
+          "call": "call-01",
+          "stage": "generate",
+          "group": "generate",
+          "start_s": 0.192,
+          "end_s": 12.295,
+          "input_tokens": 324,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1070,
+          "reasoning_tokens": 474,
+          "usd": 0.0005674,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "generate": {
+          "calls": 1,
+          "input_tokens": 324,
+          "output_tokens": 1070,
+          "usd": 0.0005674,
+          "api_seconds": 12.103
+        }
+      },
+      "all_input_tokens": 324,
+      "all_cached_tokens": 0,
+      "all_cache_writes": 0,
+      "all_output_tokens": 1070,
+      "all_reasoning_tokens": 474,
+      "usd": 0.0005674,
+      "plan_scores": [],
+      "tools": 0,
+      "fixture_rounds": [],
+      "stop_reason": null,
+      "winner": null,
+      "winner_recipe": null,
+      "trace": "baseline-r02/baseline/logs/live-trace.jsonl"
+    },
+    {
+      "id": "v430-r02",
+      "harness": "v430",
+      "repeat": 2,
+      "reward": 1,
+      "rows": 240,
+      "reason": "passed",
+      "maximum_error_K": 5.115907697472721e-13,
+      "seconds": 58.848,
+      "standalone_ms": 215,
+      "end_s": 58.727,
+      "standalone_event_s": 58.373,
+      "calls": [
+        {
+          "call": "call-01",
+          "stage": "goal",
+          "group": "explore",
+          "start_s": 0.311,
+          "end_s": 7.844,
+          "input_tokens": 647,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 243,
+          "reasoning_tokens": 73,
+          "usd": 0.0001862,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-02",
+          "stage": "explore",
+          "group": "explore",
+          "start_s": 7.869,
+          "end_s": 10.683,
+          "input_tokens": 990,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 102,
+          "reasoning_tokens": 15,
+          "usd": 0.00015,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-03",
+          "stage": "explore",
+          "group": "explore",
+          "start_s": 10.878,
+          "end_s": 15.711,
+          "input_tokens": 1147,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 1144,
+          "output_tokens": 399,
+          "reasoning_tokens": 123,
+          "usd": 0.00034280000000000004,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-04",
+          "stage": "explore",
+          "group": "explore",
+          "start_s": 15.736,
+          "end_s": 20.213,
+          "input_tokens": 1160,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 1157,
+          "output_tokens": 369,
+          "reasoning_tokens": 68,
+          "usd": 0.000329425,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-05",
+          "stage": "plan",
+          "group": "plan",
+          "start_s": 20.253,
+          "end_s": 32.941,
+          "input_tokens": 2780,
+          "cached_input_tokens": 1318,
+          "cache_write_tokens": 1459,
+          "output_tokens": 1700,
+          "reasoning_tokens": 238,
+          "usd": 0.001045855,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-06",
+          "stage": "plan_review",
+          "group": "plan",
+          "start_s": 32.98,
+          "end_s": 37.971,
+          "input_tokens": 3768,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 3765,
+          "output_tokens": 322,
+          "reasoning_tokens": 0,
+          "usd": 0.000631925,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-07",
+          "stage": "action_decision",
+          "group": "candidates",
+          "start_s": 40.037,
+          "end_s": 42.12,
+          "input_tokens": 307,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 61,
+          "reasoning_tokens": 0,
+          "usd": 6.12e-05,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        },
+        {
+          "call": "call-08",
+          "stage": "candidate_search",
+          "group": "candidates",
+          "start_s": 42.147,
+          "end_s": 50.936,
+          "input_tokens": 1601,
+          "cached_input_tokens": 0,
+          "cache_write_tokens": 1598,
+          "output_tokens": 1054,
+          "reasoning_tokens": 317,
+          "usd": 0.0007270499999999999,
+          "stored_response_retrieved": true,
+          "status": "completed"
+        }
+      ],
+      "stages": {
+        "explore": {
+          "calls": 4,
+          "input_tokens": 3944,
+          "output_tokens": 1113,
+          "usd": 0.001008425,
+          "api_seconds": 19.657000000000004
+        },
+        "plan": {
+          "calls": 2,
+          "input_tokens": 6548,
+          "output_tokens": 2022,
+          "usd": 0.00167778,
+          "api_seconds": 17.679000000000002
+        },
+        "candidates": {
+          "calls": 2,
+          "input_tokens": 1908,
+          "output_tokens": 1115,
+          "usd": 0.0007882499999999999,
+          "api_seconds": 10.872
+        }
+      },
+      "all_input_tokens": 12400,
+      "all_cached_tokens": 1318,
+      "all_cache_writes": 9123,
+      "all_output_tokens": 4250,
+      "all_reasoning_tokens": 834,
+      "usd": 0.003474455,
+      "plan_scores": [
+        82
+      ],
+      "tools": 1,
+      "fixture_rounds": [
+        {
+          "recipe": "initial_code",
+          "a": 1.0,
+          "b": 1.0
+        },
+        {
+          "recipe": "time_handling",
+          "a": 1.0,
+          "b": 1.0
+        }
+      ],
+      "stop_reason": "candidate_trial_limit",
+      "winner": "a",
+      "winner_recipe": "initial_code",
+      "trace": "v430-r02/datawise/logs/live-trace.jsonl"
+    }
+  ]
+}

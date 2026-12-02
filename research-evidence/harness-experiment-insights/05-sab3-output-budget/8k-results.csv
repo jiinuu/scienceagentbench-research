@@ -1,0 +1,9 @@
+﻿id,effort,repeat,status,valid,pass,development_rmse,final_rmse,stop_reason,exit_stage,exit_reason,round_count,review_count,calls,responses,input_tokens,output_tokens,reasoning_tokens,priced_responses,usd,seconds,trace
+t3-v440-r01,low,1,success,True,False,44.02446606000378,42.369306572094835,target_met,,,1,0,8,8,12104,3735,562,8,0.00319311,72.25,../sab3-v440-luna-low-20261128/t3-v440-r01/datawise/logs/live-trace.jsonl
+t3-v440-r02,low,2,success,True,False,43.60242939322749,40.769800382174736,target_met,,,1,0,8,8,12339,3811,626,8,0.0034071,67.172,../sab3-v440-luna-low-20261128/t3-v440-r02/datawise/logs/live-trace.jsonl
+t3-v440-medium-r01,medium,1,success,True,False,68.20940922862944,70.14577683082203,no_improvement_limit,,,3,2,12,12,29917,15079,5562,12,0.011237675,152.438,t3-v440-medium-r01/datawise/logs/live-trace.jsonl
+t3-v440-high-r01,high,1,failed,False,False,,,,plan,max_output_tokens,0,0,8,8,12429,11066,6118,8,0.0070458,98.954,t3-v440-high-r01/datawise/logs/live-trace.jsonl
+t3-v440-xhigh-r01,xhigh,1,failed,False,False,,,,plan,max_output_tokens,0,0,8,8,12351,12065,11178,8,0.0075359,112.844,t3-v440-xhigh-r01/datawise/logs/live-trace.jsonl
+t3-v440-medium-r02,medium,2,success,True,False,42.87658531213531,37.231592625152,target_met,,,1,0,8,8,12263,6594,2420,8,0.00464191,97.656,t3-v440-medium-r02/datawise/logs/live-trace.jsonl
+t3-v440-high-r02,high,2,success,True,False,42.76884808572831,38.47765076480914,target_met,,,1,0,8,8,12597,9957,5245,8,0.006364535,123.078,t3-v440-high-r02/datawise/logs/live-trace.jsonl
+t3-v440-xhigh-r02,xhigh,2,failed,False,False,,,,plan,max_output_tokens,0,0,8,8,12440,12891,12005,8,0.00781226,121.125,t3-v440-xhigh-r02/datawise/logs/live-trace.jsonl

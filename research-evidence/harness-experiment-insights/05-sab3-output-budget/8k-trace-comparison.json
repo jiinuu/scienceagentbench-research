@@ -1,0 +1,536 @@
+{
+  "task": 3,
+  "harness": "4.4.0",
+  "model": "gpt-6-luna",
+  "development_target": 45.0,
+  "final_target": 24.0,
+  "rows": [
+    {
+      "id": "t3-v440-r01",
+      "effort": "low",
+      "repeat": 1,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 42.369306572094835,
+      "development_rmse": 44.02446606000378,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 72.25,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12104,
+      "output_tokens": 3735,
+      "reasoning_tokens": 562,
+      "priced_responses": 8,
+      "usd": 0.00319311,
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 44.02446606000378,
+            "b": 44.59708155853903
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 44.02446606000378,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 44.59708155853903,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 44.02446606000378,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "../sab3-v440-luna-low-20261128/t3-v440-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-r02",
+      "effort": "low",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 40.769800382174736,
+      "development_rmse": 43.60242939322749,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 67.172,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12339,
+      "output_tokens": 3811,
+      "reasoning_tokens": 626,
+      "priced_responses": 8,
+      "usd": 0.0034071,
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 43.67274152796282,
+            "b": 43.60242939322749
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 43.67274152796282,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 43.60242939322749,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 43.60242939322749,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "../sab3-v440-luna-low-20261128/t3-v440-r02/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-medium-r01",
+      "effort": "medium",
+      "repeat": 1,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 70.14577683082203,
+      "development_rmse": 68.20940922862944,
+      "stop_reason": "no_improvement_limit",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 12,
+      "responses": 12,
+      "response_efforts_verified": 12,
+      "stored": 12,
+      "seconds": 152.438,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 3,
+        "outcome_review": 2
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 3,
+      "review_count": 2,
+      "input_tokens": 29917,
+      "output_tokens": 15079,
+      "reasoning_tokens": 5562,
+      "priced_responses": 12,
+      "usd": 0.011237675,
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 71.6711998227699,
+            "b": 68.20940922862944
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 71.6711998227699,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 68.20940922862944,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 68.20940922862944,
+          "improved": true,
+          "return_to": "plan",
+          "evidence_id": "b-development",
+          "reason": "Candidate B is valid but scores 68.21 RMSE, still 23.21 above target. Its composition descriptors are supplemented by statistics over numbers extracted from serialized structure text; those statistics may not represent meaningful physical structure. The output check passed, so output repair is not the priority. The cause is a testable hypothesis, not established by this measurement.",
+          "next_action": "Replace the serialized-text numeric summary with interpretable structural features parsed from each structure, such as volume or density and coordination descriptors. Keep the random forest, random_state=87, grouped split, metric, and output contract unchanged.",
+          "change": "Replaced the serialized-structure numeric-token summary with parsed structural descriptors: unit-cell volume and geometry, volume per site, density, and periodic nearest-neighbor distance and coordination statistics. Retained composition features, the random forest configuration and random_state=87, the deterministic formula-grouped holdout, and the required prediction output contract."
+        },
+        {
+          "index": 2,
+          "recipe": "revision_01",
+          "score": {
+            "a": 68.20940922862944,
+            "b": 71.70105240638296
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 68.20940922862944,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 71.70105240638296,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 68.20940922862944,
+          "improved": false,
+          "return_to": "plan",
+          "evidence_id": "b-development",
+          "reason": "The parsed-structure revision scores 71.70 RMSE, worse than the 68.21 baseline, so that feature change did not help. Both supplied programs appear to use a formula regex with a doubled backslash before the decimal point (`\\\\.?` in the displayed source). If that is the actual pattern, it will not correctly parse ordinary decimal stoichiometries, undermining the composition representation shared by both candidates. This is a testable hypothesis; the measurements alone do not establish it as the cause.",
+          "next_action": "Correct the formula amount pattern to match an optional literal decimal point (for example, `[0-9]*\\.?[0-9]*` in a raw Python regex), and add a small check that known formulas with integer and fractional stoichiometries produce the expected normalized element fractions. Keep the random forest, random_state=87, split, metric, and output contract unchanged.",
+          "change": "Fixed the formula stoichiometry regex to match an optional literal decimal point, and added hand-calculated parser checks for integer and fractional formulas. Retained the random forest, random_state=87, deterministic formula-grouped holdout, structural/composition feature approach, and required prediction CSV contract."
+        },
+        {
+          "index": 3,
+          "recipe": "revision_02",
+          "score": {
+            "a": 71.70105240638296,
+            "b": null
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 71.70105240638296,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": "AssertionError",
+                "score": null,
+                "rows": null
+              }
+            ]
+          },
+          "best": 68.20940922862944,
+          "improved": false,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-medium-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-high-r01",
+      "effort": "high",
+      "repeat": 1,
+      "status": "failed",
+      "valid": false,
+      "pass": false,
+      "final_rmse": null,
+      "development_rmse": null,
+      "stop_reason": null,
+      "exit_stage": "plan",
+      "exit_reason": "max_output_tokens",
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 98.954,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 0,
+      "review_count": 0,
+      "input_tokens": 12429,
+      "output_tokens": 11066,
+      "reasoning_tokens": 6118,
+      "priced_responses": 8,
+      "usd": 0.0070458,
+      "cap_events": [
+        {
+          "call": "call-08",
+          "stage": "plan",
+          "input": 3404,
+          "output": 8000,
+          "reasoning": 4142
+        }
+      ],
+      "rounds": [],
+      "trace": "t3-v440-high-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-xhigh-r01",
+      "effort": "xhigh",
+      "repeat": 1,
+      "status": "failed",
+      "valid": false,
+      "pass": false,
+      "final_rmse": null,
+      "development_rmse": null,
+      "stop_reason": null,
+      "exit_stage": "plan",
+      "exit_reason": "max_output_tokens",
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 112.844,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 0,
+      "review_count": 0,
+      "input_tokens": 12351,
+      "output_tokens": 12065,
+      "reasoning_tokens": 11178,
+      "priced_responses": 8,
+      "usd": 0.0075359,
+      "cap_events": [
+        {
+          "call": "call-08",
+          "stage": "plan",
+          "input": 3410,
+          "output": 8000,
+          "reasoning": 8000
+        }
+      ],
+      "rounds": [],
+      "trace": "t3-v440-xhigh-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-medium-r02",
+      "effort": "medium",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 37.231592625152,
+      "development_rmse": 42.87658531213531,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 97.656,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12263,
+      "output_tokens": 6594,
+      "reasoning_tokens": 2420,
+      "priced_responses": 8,
+      "usd": 0.00464191,
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 42.87658531213531,
+            "b": 46.18027055861193
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 42.87658531213531,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 46.18027055861193,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 42.87658531213531,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-medium-r02/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-high-r02",
+      "effort": "high",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 38.47765076480914,
+      "development_rmse": 42.76884808572831,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 123.078,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12597,
+      "output_tokens": 9957,
+      "reasoning_tokens": 5245,
+      "priced_responses": 8,
+      "usd": 0.006364535,
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 42.973997933696296,
+            "b": 42.76884808572831
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 42.973997933696296,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 42.76884808572831,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 42.76884808572831,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-high-r02/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-xhigh-r02",
+      "effort": "xhigh",
+      "repeat": 2,
+      "status": "failed",
+      "valid": false,
+      "pass": false,
+      "final_rmse": null,
+      "development_rmse": null,
+      "stop_reason": null,
+      "exit_stage": "plan",
+      "exit_reason": "max_output_tokens",
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 121.125,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 0,
+      "review_count": 0,
+      "input_tokens": 12440,
+      "output_tokens": 12891,
+      "reasoning_tokens": 12005,
+      "priced_responses": 8,
+      "usd": 0.00781226,
+      "cap_events": [
+        {
+          "call": "call-08",
+          "stage": "plan",
+          "input": 3391,
+          "output": 8000,
+          "reasoning": 8000
+        }
+      ],
+      "rounds": [],
+      "trace": "t3-v440-xhigh-r02/datawise/logs/live-trace.jsonl"
+    }
+  ]
+}

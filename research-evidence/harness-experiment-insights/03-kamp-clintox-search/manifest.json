@@ -1,0 +1,2600 @@
+{
+  "batch": "ta[가림]",
+  "state": "finished",
+  "protocol": {
+    "docker_image": "sha256:5368c71f93b94e71958760cff1c7f2678985783cdb0893d156d379e762c078ba",
+    "sha256": {
+      "kamp": {
+        "input_data/train.csv": "e9f7c99a4aa03c5b0195b73e0bbd10b053ac5aa3ba635b1a71186c64754d4c3c",
+        "input_data/validation.csv": "977112499185c511ad8f87e15bc95b89e2f9b6c2988274614605cd996ac90584",
+        "input_data/test_input.csv": "767159337bb8d49f494d7e2e47dca495ad94293dd2b0921766c94e7d68becb70",
+        "private/test_labels.csv": "1f11b82306397c1e39a19fdbad449575dc95f0a5a996ae15521ed23b7768fe29",
+        "dataset-profile.json": "6681ede02ed75bc762df561313a94d13279ecbaef6ada737aa9e1028f1873665"
+      },
+      "clintox": {
+        "input_data/train.csv": "c062e3a0638d1649d1c59c2da622885d5edeb366e66376f442788b0f2f42b498",
+        "input_data/validation.csv": "c6f3fa97454d01c7221260acbd4c082bde4d2e8ff626b2bb3a41030cc6494ec6",
+        "input_data/test_input.csv": "14ba16306c4ab319e3f5460eb1b0190b683b5567bd78cfc1fe02c69409c77102",
+        "private/test_labels.csv": "fbe23fb8b95023431edd2a1b05410167eeef3c7777e289000dd5fd98d629c053"
+      }
+    }
+  },
+  "started_at": "2026-11-22T07:03:39.500618+00:00",
+  "workers": 4,
+  "repeats_per_arm": 5,
+  "trials": [
+    {
+      "repeat": 1,
+      "task": "kamp",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:03:39.503958+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 9,
+        "input_tokens": 23813,
+        "output_tokens": 2721,
+        "elapsed_seconds": 55.278,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 9,
+        "summary_count": 0,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            86
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "inspect_python_toolkit": "observed",
+            "measure_public_shift": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "validation_ap_reference",
+            "profile_public_splits",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-113",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:04:44.263155+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 1,
+      "task": "kamp",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:03:39.503970+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 12,
+        "input_tokens": 33338,
+        "output_tokens": 4504,
+        "elapsed_seconds": 89.064,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 12,
+        "summary_count": 5,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            82
+          ],
+          "accepted": 1,
+          "rejected": 1
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "measure_public_shift": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "profile_public_splits",
+            "validation_ap_reference",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-131"
+            },
+            {
+              "round": 2,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113,
+                "hypothesis": "다른 트리 결합 방식으로 특성 상호작용을 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4014661852067958,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.3979527319399825,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-140",
+              "measurementEvent": "line-147"
+            },
+            {
+              "round": 3,
+              "recipe": "logistic",
+              "reason": {
+                "recipe": "forest",
+                "candidate": "keep_feature",
+                "score": 0.4014661852067958,
+                "hypothesis": "선형 모델로 단순화해 검증 점수가 유지되거나 개선되는지 확인합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4567139644117564,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.4605641924167845,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-156",
+              "measurementEvent": "line-163"
+            }
+          ],
+          "stop": "no_improvement_limit",
+          "stopEvent": "line-164",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:05:20.144923+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 1,
+      "task": "clintox",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:03:39.503973+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.717033,
+          "macro_f1": 0.620875
+        },
+        "calls": 12,
+        "input_tokens": 23724,
+        "output_tokens": 6571,
+        "elapsed_seconds": 91.367,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 12,
+        "summary_count": 5,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            75,
+            null,
+            80
+          ],
+          "accepted": 1,
+          "rejected": 3
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 4,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-150"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-151",
+          "evaluation": 0.717033,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:05:23.755201+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 1,
+      "task": "clintox",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:03:39.503975+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.883014,
+          "macro_f1": 0.641994
+        },
+        "calls": 9,
+        "input_tokens": 11765,
+        "output_tokens": 2760,
+        "elapsed_seconds": 85.276,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 9,
+        "summary_count": 3,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            82
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-81"
+            },
+            {
+              "round": 2,
+              "recipe": "hist_gradient_boosting",
+              "reason": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677,
+                "hypothesis": "부스팅이 설명 변수 간 비선형 관계를 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.839001,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.915114,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": "line-89",
+              "measurementEvent": "line-96"
+            },
+            {
+              "round": 3,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114,
+                "hypothesis": "여러 트리의 평균이 특성 조합을 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.797334,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.847943,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-104",
+              "measurementEvent": "line-111"
+            }
+          ],
+          "stop": "registered_candidates_exhausted",
+          "stopEvent": "line-112",
+          "evaluation": 0.883014,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:05:15.746528+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 2,
+      "task": "kamp",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:05:23.759326+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 9,
+        "input_tokens": 24396,
+        "output_tokens": 3174,
+        "elapsed_seconds": 61.877,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 9,
+        "summary_count": 3,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            90
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "measure_public_shift": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-113",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:06:35.600424+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 2,
+      "task": "kamp",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:05:23.759335+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 12,
+        "input_tokens": 30050,
+        "output_tokens": 3797,
+        "elapsed_seconds": 81.083,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 12,
+        "summary_count": 5,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            89
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "measure_public_shift": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 6,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-124"
+            },
+            {
+              "round": 2,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113,
+                "hypothesis": "다른 트리 결합 방식으로 특성 상호작용을 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4014661852067958,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.3979527319399825,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-132",
+              "measurementEvent": "line-139"
+            },
+            {
+              "round": 3,
+              "recipe": "logistic",
+              "reason": {
+                "recipe": "forest",
+                "candidate": "keep_feature",
+                "score": 0.4014661852067958,
+                "hypothesis": "선형 모델로 단순화해 검증 점수가 유지되거나 개선되는지 확인합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4567139644117564,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.4605641924167845,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-147",
+              "measurementEvent": "line-154"
+            }
+          ],
+          "stop": "no_improvement_limit",
+          "stopEvent": "line-155",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:06:58.253759+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 2,
+      "task": "clintox",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:05:23.759338+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.717033,
+          "macro_f1": 0.620875
+        },
+        "calls": 10,
+        "input_tokens": 18982,
+        "output_tokens": 4706,
+        "elapsed_seconds": 75.277,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 10,
+        "summary_count": 3,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            76,
+            83
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-126",
+          "evaluation": 0.717033,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:06:49.387764+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 2,
+      "task": "clintox",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:05:23.759340+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.883014,
+          "macro_f1": 0.641994
+        },
+        "calls": 12,
+        "input_tokens": 22171,
+        "output_tokens": 6012,
+        "elapsed_seconds": 117.514,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 12,
+        "summary_count": 5,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            70,
+            84
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            },
+            {
+              "round": 2,
+              "recipe": "hist_gradient_boosting",
+              "reason": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677,
+                "hypothesis": "부스팅이 설명 변수 간 비선형 관계를 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.839001,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.915114,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": "line-134",
+              "measurementEvent": "line-141"
+            },
+            {
+              "round": 3,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114,
+                "hypothesis": "여러 트리의 평균이 특성 조합을 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.797334,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.847943,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-150",
+              "measurementEvent": "line-157"
+            }
+          ],
+          "stop": "registered_candidates_exhausted",
+          "stopEvent": "line-158",
+          "evaluation": 0.883014,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:07:33.978545+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 3,
+      "task": "kamp",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:07:33.983075+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 11,
+        "input_tokens": 34613,
+        "output_tokens": 4690,
+        "elapsed_seconds": 80.655,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 11,
+        "summary_count": 4,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            null,
+            85
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "inspect_python_toolkit": "observed",
+            "measure_public_shift": "observed"
+          },
+          "approved_tools": [
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-148"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-149",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:09:06.446047+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 3,
+      "task": "kamp",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:07:33.983084+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 11,
+        "input_tokens": 28328,
+        "output_tokens": 3701,
+        "elapsed_seconds": 74.575,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 11,
+        "summary_count": 3,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            85
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "measure_public_shift": "observed",
+            "validation_ap_reference": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "profile_public_splits",
+            "validation_ap_reference",
+            "inspect_python_toolkit",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            },
+            {
+              "round": 2,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113,
+                "hypothesis": "다른 트리 결합 방식으로 특성 상호작용을 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4014661852067958,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.3979527319399825,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-120",
+              "measurementEvent": "line-127"
+            },
+            {
+              "round": 3,
+              "recipe": "logistic",
+              "reason": {
+                "recipe": "forest",
+                "candidate": "keep_feature",
+                "score": 0.4014661852067958,
+                "hypothesis": "선형 모델로 단순화해 검증 점수가 유지되거나 개선되는지 확인합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4567139644117564,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.4605641924167845,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-135",
+              "measurementEvent": "line-142"
+            }
+          ],
+          "stop": "no_improvement_limit",
+          "stopEvent": "line-143",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:08:59.169179+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 3,
+      "task": "clintox",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:07:33.983086+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.717033,
+          "macro_f1": 0.620875
+        },
+        "calls": 10,
+        "input_tokens": 19419,
+        "output_tokens": 5497,
+        "elapsed_seconds": 84.057,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 10,
+        "summary_count": 5,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            72,
+            81
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-126",
+          "evaluation": 0.717033,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:09:08.436532+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 3,
+      "task": "clintox",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:07:33.983087+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.883014,
+          "macro_f1": 0.641994
+        },
+        "calls": 11,
+        "input_tokens": 18369,
+        "output_tokens": 4564,
+        "elapsed_seconds": 106.053,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 11,
+        "summary_count": 4,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            73,
+            90
+          ],
+          "accepted": 1,
+          "rejected": 1
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-109"
+            },
+            {
+              "round": 2,
+              "recipe": "hist_gradient_boosting",
+              "reason": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677,
+                "hypothesis": "부스팅이 설명 변수 간 비선형 관계를 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.839001,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.915114,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": "line-118",
+              "measurementEvent": "line-125"
+            },
+            {
+              "round": 3,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114,
+                "hypothesis": "여러 트리의 평균이 특성 조합을 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.797334,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.847943,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-134",
+              "measurementEvent": "line-141"
+            }
+          ],
+          "stop": "registered_candidates_exhausted",
+          "stopEvent": "line-142",
+          "evaluation": 0.883014,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:09:31.563728+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 4,
+      "task": "kamp",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:09:31.568499+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 9,
+        "input_tokens": 24409,
+        "output_tokens": 2808,
+        "elapsed_seconds": 54.718,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 9,
+        "summary_count": 1,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            82
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "inspect_python_toolkit": "observed",
+            "measure_public_shift": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-113",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:10:37.629120+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 4,
+      "task": "kamp",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:09:31.568508+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "failed",
+        "valid": false,
+        "metrics": null,
+        "calls": 7,
+        "input_tokens": 16239,
+        "output_tokens": 3170,
+        "elapsed_seconds": 46.101,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 7,
+        "summary_count": 1,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [],
+          "accepted": 0,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "measure_public_shift": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": []
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": false,
+          "exploration_calls": 6,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [],
+          "stop": null,
+          "stopEvent": null,
+          "evaluation": null,
+          "verified": false
+        }
+      },
+      "exit_code": 0,
+      "termination": {
+        "stage": "explore",
+        "call": 7,
+        "reason": "exploration_budget"
+      },
+      "failure_reason": "Required goal or exploration evidence was incomplete",
+      "done_at": "2026-11-22T07:10:27.881632+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 4,
+      "task": "clintox",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:09:31.568510+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.717033,
+          "macro_f1": 0.620875
+        },
+        "calls": 10,
+        "input_tokens": 19137,
+        "output_tokens": 5003,
+        "elapsed_seconds": 74.801,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 10,
+        "summary_count": 4,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            76,
+            83
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-126",
+          "evaluation": 0.717033,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:10:56.594850+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 4,
+      "task": "clintox",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:09:31.568512+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.883014,
+          "macro_f1": 0.641994
+        },
+        "calls": 10,
+        "input_tokens": 14596,
+        "output_tokens": 3620,
+        "elapsed_seconds": 90.74,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 10,
+        "summary_count": 3,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            86
+          ],
+          "accepted": 1,
+          "rejected": 1
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-98"
+            },
+            {
+              "round": 2,
+              "recipe": "hist_gradient_boosting",
+              "reason": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677,
+                "hypothesis": "부스팅이 설명 변수 간 비선형 관계를 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.839001,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.915114,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": "line-107",
+              "measurementEvent": "line-114"
+            },
+            {
+              "round": 3,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114,
+                "hypothesis": "여러 트리의 평균이 특성 조합을 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.797334,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.847943,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-123",
+              "measurementEvent": "line-130"
+            }
+          ],
+          "stop": "registered_candidates_exhausted",
+          "stopEvent": "line-131",
+          "evaluation": 0.883014,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:11:12.142639+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 5,
+      "task": "kamp",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:11:12.147875+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 9,
+        "input_tokens": 24173,
+        "output_tokens": 2906,
+        "elapsed_seconds": 57.363,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 9,
+        "summary_count": 2,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            89
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "measure_public_shift": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-113",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:12:19.094966+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 5,
+      "task": "kamp",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:11:12.147898+00:00",
+      "result": {
+        "run_id": "kamp-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "averagePrecision": 0.2567029317289337,
+          "rocAuc": 0.4874126263610794
+        },
+        "calls": 11,
+        "input_tokens": 27890,
+        "output_tokens": 3954,
+        "elapsed_seconds": 76.677,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 11,
+        "summary_count": 1,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            80
+          ],
+          "accepted": 1,
+          "rejected": 0
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_public_splits": "observed",
+            "validation_ap_reference": "observed",
+            "inspect_python_toolkit": "observed",
+            "measure_public_shift": "observed"
+          },
+          "approved_tools": [
+            "measure_public_shift",
+            "profile_public_splits",
+            "validation_ap_reference",
+            "inspect_python_toolkit",
+            "python_cell",
+            "public_artifact_check"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 5,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "goal_evaluation": {
+          "validation_ap": 0.488828910667113,
+          "target_validation_ap": 0.4,
+          "target_submission_rows": 631,
+          "submission_rows": 631,
+          "goal_met": true
+        },
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "average_precision",
+          "target": 0.4,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "hist_gradient_boosting",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4605591850834024,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.488828910667113,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-112"
+            },
+            {
+              "round": 2,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113,
+                "hypothesis": "다른 트리 결합 방식으로 특성 상호작용을 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4014661852067958,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.3979527319399825,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-120",
+              "measurementEvent": "line-127"
+            },
+            {
+              "round": 3,
+              "recipe": "logistic",
+              "reason": {
+                "recipe": "forest",
+                "candidate": "keep_feature",
+                "score": 0.4014661852067958,
+                "hypothesis": "선형 모델로 단순화해 검증 점수가 유지되거나 개선되는지 확인합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "keep_feature",
+                  "score": 0.4567139644117564,
+                  "rows": 709
+                },
+                {
+                  "candidate": "drop_feature",
+                  "score": 0.4605641924167845,
+                  "rows": 709
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "drop_feature",
+                "score": 0.488828910667113
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-135",
+              "measurementEvent": "line-142"
+            }
+          ],
+          "stop": "no_improvement_limit",
+          "stopEvent": "line-143",
+          "evaluation": 0.2567029317289337,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:12:40.846484+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 5,
+      "task": "clintox",
+      "mode": "first",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:11:12.147900+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.717033,
+          "macro_f1": 0.620875
+        },
+        "calls": 10,
+        "input_tokens": 19210,
+        "output_tokens": 5553,
+        "elapsed_seconds": 85.464,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 10,
+        "summary_count": 2,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            74,
+            87
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.2.1-policy",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "first",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            }
+          ],
+          "stop": "first_verified_selection",
+          "stopEvent": "line-126",
+          "evaluation": 0.717033,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:12:49.738449+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    },
+    {
+      "repeat": 5,
+      "task": "clintox",
+      "mode": "search",
+      "pair": "ta[가림]",
+      "status": "finished",
+      "started_at": "2026-11-22T07:11:12.147902+00:00",
+      "result": {
+        "run_id": "clintox-ta[가림]",
+        "status": "success",
+        "valid": true,
+        "metrics": {
+          "macro_roc_auc": 0.883014,
+          "macro_f1": 0.641994
+        },
+        "calls": 12,
+        "input_tokens": 21592,
+        "output_tokens": 5716,
+        "elapsed_seconds": 115.091,
+        "repairs": 0,
+        "initial_failures": 0,
+        "stored_responses": 12,
+        "summary_count": 6,
+        "trace_problems": 0,
+        "plan_filter": {
+          "model": "gpt-6-luna",
+          "threshold": 80,
+          "scores": [
+            null,
+            76,
+            84
+          ],
+          "accepted": 1,
+          "rejected": 2
+        },
+        "tool_learning": {
+          "observations": {
+            "profile_validation_targets": "observed",
+            "inspect_python_toolkit": "observed"
+          },
+          "approved_tools": [
+            "profile_validation_targets",
+            "inspect_python_toolkit",
+            "python_cell"
+          ]
+        },
+        "preparation": {
+          "goal_frozen": true,
+          "memory_ready": true,
+          "exploration_calls": 3,
+          "exploration_budget": 6
+        },
+        "tool_audit_problems": 0,
+        "harness_version": "4.3.0",
+        "candidate_search": {
+          "pair": "ta[가림]",
+          "mode": "search",
+          "metric": "macro_roc_auc",
+          "target": 0.77,
+          "rounds": [
+            {
+              "round": 1,
+              "recipe": "logistic",
+              "reason": null,
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.755817,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.86677,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": null,
+              "measurementEvent": "line-125"
+            },
+            {
+              "round": 2,
+              "recipe": "hist_gradient_boosting",
+              "reason": {
+                "recipe": "logistic",
+                "candidate": "with_fingerprints",
+                "score": 0.86677,
+                "hypothesis": "부스팅이 설명 변수 간 비선형 관계를 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.839001,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.915114,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": true,
+              "failed": false,
+              "proposalEvent": "line-134",
+              "measurementEvent": "line-141"
+            },
+            {
+              "round": 3,
+              "recipe": "forest",
+              "reason": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114,
+                "hypothesis": "여러 트리의 평균이 특성 조합을 활용해 두 타깃의 순위 예측을 개선하는지 검증합니다."
+              },
+              "scores": [
+                {
+                  "candidate": "descriptors",
+                  "score": 0.797334,
+                  "rows": 148
+                },
+                {
+                  "candidate": "with_fingerprints",
+                  "score": 0.847943,
+                  "rows": 148
+                }
+              ],
+              "incumbent": {
+                "recipe": "hist_gradient_boosting",
+                "candidate": "with_fingerprints",
+                "score": 0.915114
+              },
+              "improved": false,
+              "failed": false,
+              "proposalEvent": "line-150",
+              "measurementEvent": "line-157"
+            }
+          ],
+          "stop": "registered_candidates_exhausted",
+          "stopEvent": "line-158",
+          "evaluation": 0.883014,
+          "verified": true
+        }
+      },
+      "exit_code": 0,
+      "termination": {},
+      "failure_reason": null,
+      "done_at": "2026-11-22T07:13:17.959822+00:00",
+      "arm": "ta[가림]/ta[가림]"
+    }
+  ],
+  "finished_at": "2026-11-22T07:13:17.966291+00:00"
+}

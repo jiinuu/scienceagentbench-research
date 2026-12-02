@@ -1,0 +1,111 @@
+{
+  "totals": {
+    "trials": 240,
+    "trace_passed": 240,
+    "events": 15440,
+    "requests": 1120,
+    "responses": 1120,
+    "request_errors": 0,
+    "reasoning_summaries": 454,
+    "feedback_requests": 880
+  },
+  "anomalies": {},
+  "stored_responses": [
+    {
+      "input_level": "level_3",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_3-standard-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_09e79efcba39a7c4006b003c2dfc8487d0bb81bc3bb7db2598",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "standard",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_1",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_1-standard-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_052d88d553b16a43006b003c2dc10087d0a9d31dc25e416c58",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "standard",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2a",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_2a-standard-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0b7d07380ce48281006b003c2dbfc487d0b385a7647cc48afa",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "standard",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2b",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_2b-standard-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0308ca705d38259d006b003c2dc44c87d0abfe21046c10f082",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "standard",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2b",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_2b-pro-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0ef6fe6808fc6ba4006b003c2dc40487d0bdb796a3c782cb62",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "pro",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2a",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_2a-pro-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0552474270be847f006b003c2dd40487d0948830704c1e4abf",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "pro",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_1",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_1-pro-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0cd1f36dc0150c90006b003c2dbe7487d0b63bf0bc968f3d7f",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "pro",
+      "summary_present": false
+    },
+    {
+      "input_level": "level_3",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_3-pro-f1_validation_rerank-r01-a1",
+      "verified": true,
+      "response_id": "resp_0f6425d31880e44e006b003c2dbaa887d09d5e37f696b92deb",
+      "stored": true,
+      "returned_model": "gpt-6-luna",
+      "returned_effort": "low",
+      "returned_mode": "pro",
+      "summary_present": true
+    }
+  ]
+}

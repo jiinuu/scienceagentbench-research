@@ -1,0 +1,125 @@
+{
+  "arm": "ipc_patch",
+  "state": "finished",
+  "calls": 1,
+  "usage": {
+    "input_tokens": 1906,
+    "input_tokens_details": {
+      "cache_write_tokens": 1903,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1903
+      }
+    },
+    "output_tokens": 212,
+    "output_tokens_details": {
+      "reasoning_tokens": 160
+    },
+    "total_tokens": 2118
+  },
+  "valid_submission": true,
+  "scores": {
+    "macro_roc_auc": 0.9175739302636152,
+    "fda_approved_auc": 0.913625304136253,
+    "ct_tox_auc": 0.9215225563909775,
+    "ct_tox_ap": 0.6844865841748801,
+    "fda_nonapproval_ap": 0.7009415131755558,
+    "macro_f1": 0.682394
+  },
+  "events": [
+    {
+      "event": "shared_failure",
+      "at": "2026-11-20T04:54:19Z",
+      "status": "verified"
+    },
+    {
+      "event": "model_request",
+      "at": "2026-11-20T04:54:26Z",
+      "status": "started",
+      "shared_input_sha256": "bb286e51f13f245dc02f0d94a6f2a6e47419b57c399ef4e9b9f03924c186fa79"
+    },
+    {
+      "event": "model_response",
+      "at": "2026-11-20T04:54:32Z",
+      "status": "completed",
+      "seconds": 5.877196550369263
+    },
+    {
+      "event": "candidate",
+      "at": "2026-11-20T04:54:32Z",
+      "status": "prepared",
+      "scope": "Ipc expression"
+    },
+    {
+      "event": "execution",
+      "at": "2026-11-20T04:55:27Z",
+      "status": "started"
+    },
+    {
+      "event": "execution",
+      "at": "2026-11-20T04:55:50Z",
+      "status": "passed",
+      "seconds": 23.177438974380493,
+      "returncode": 0
+    },
+    {
+      "event": "evaluation",
+      "at": "2026-11-20T04:55:50Z",
+      "status": "valid_submission",
+      "seconds": 0.046999999991385266
+    }
+  ],
+  "response": {
+    "api_mode": "responses",
+    "response_id": "resp_0ff1e0011c579317006affd285315887d09525c40084861038",
+    "request_id": "req_9e441ba3e8b14771b26de3460df27429",
+    "http_status_code": 200,
+    "status": "completed",
+    "created_at": 1795150469.0,
+    "model": "gpt-6-luna",
+    "output_item_count": 2,
+    "output_item_types": [
+      "reasoning",
+      "message"
+    ],
+    "output_text_chars": 155,
+    "incomplete_details": null
+  },
+  "service_tier": "default",
+  "generation_seconds": 5.877196550369263,
+  "program_sha256": "0a86a1eab25669bbd92ae31cc8783c2c0dac33b64222f7849b59abcf689a59bd",
+  "execution": {
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed": 23.177438974380493,
+    "environment_policy": "allowlist_without_secrets"
+  },
+  "schema": {
+    "required_columns": [
+      "smiles",
+      "FDA_APPROVED",
+      "CT_TOX"
+    ],
+    "accepted_smiles_columns": [
+      "smiles",
+      "SMILES"
+    ],
+    "pred_smiles_column": "smiles",
+    "required_columns_present": true,
+    "row_count_match": true,
+    "smiles_order_match": true,
+    "numeric_columns": {
+      "FDA_APPROVED": true,
+      "CT_TOX": true
+    },
+    "probability_range": {
+      "FDA_APPROVED": true,
+      "CT_TOX": true
+    },
+    "output_schema_pass": true,
+    "pred_rows": 149,
+    "gold_rows": 149
+  },
+  "evaluation_seconds": 0.046999999991385266
+}

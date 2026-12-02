@@ -1,0 +1,5 @@
+﻿id,harness,repeat,reward,rows,seconds,usd,all_input_tokens,all_cached_tokens,all_cache_writes,all_output_tokens,all_reasoning_tokens,trace
+baseline-r01,baseline,1,1,240,13.14,0.0005968999999999999,324,0,0,1129,454,baseline-r01/baseline/logs/live-trace.jsonl
+v430-r01,v430,1,1,240,53.822,0.003238355,11225,1318,7959,4071,603,v430-r01/datawise/logs/live-trace.jsonl
+baseline-r02,baseline,2,1,240,13.077,0.0005674,324,0,0,1070,474,baseline-r02/baseline/logs/live-trace.jsonl
+v430-r02,v430,2,1,240,58.848,0.003474455,12400,1318,9123,4250,834,v430-r02/datawise/logs/live-trace.jsonl

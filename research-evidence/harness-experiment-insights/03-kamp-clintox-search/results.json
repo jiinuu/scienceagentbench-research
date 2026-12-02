@@ -1,0 +1,322 @@
+{
+  "kamp": {
+    "valid": {
+      "first": 5,
+      "search": 4
+    },
+    "mean": {
+      "first": 0.2567029317289337,
+      "search": 0.2567029317289337
+    },
+    "pairs": 4,
+    "mean_delta": 0.0,
+    "wins": 0,
+    "ties": 4,
+    "losses": 0,
+    "candidate": {
+      "hist_gradient_boosting": {
+        "count": 4,
+        "mean": 0.488828910667113,
+        "variants": {
+          "keep_feature": 0.4605591850834024,
+          "drop_feature": 0.488828910667113
+        }
+      },
+      "forest": {
+        "count": 4,
+        "mean": 0.4014661852067958,
+        "variants": {
+          "keep_feature": 0.4014661852067958,
+          "drop_feature": 0.3979527319399825
+        }
+      },
+      "logistic": {
+        "count": 4,
+        "mean": 0.4605641924167845,
+        "variants": {
+          "keep_feature": 0.4567139644117564,
+          "drop_feature": 0.4605641924167845
+        }
+      }
+    },
+    "orders": [
+      {
+        "recipes": [
+          "hist_gradient_boosting",
+          "forest",
+          "logistic"
+        ],
+        "count": 4
+      }
+    ],
+    "diagnostics": {
+      "first": {},
+      "search": {}
+    },
+    "stops": {
+      "no_improvement_limit": 4
+    },
+    "failures": {
+      "exploration_budget": 1
+    },
+    "arms": {
+      "first": [
+        {
+          "score": 0.2567029317289337,
+          "calls": 9,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 1,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 9,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 2,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 11,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 3,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 9,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 4,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 9,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 5,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        }
+      ],
+      "search": [
+        {
+          "score": 0.2567029317289337,
+          "calls": 12,
+          "stop": "no_improvement_limit",
+          "mode": "search",
+          "repeat": 1,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 12,
+          "stop": "no_improvement_limit",
+          "mode": "search",
+          "repeat": 2,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 11,
+          "stop": "no_improvement_limit",
+          "mode": "search",
+          "repeat": 3,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": null,
+          "calls": 7,
+          "stop": null,
+          "mode": "search",
+          "repeat": 4,
+          "run": "kamp-ta[가림]",
+          "failure": "exploration_budget"
+        },
+        {
+          "score": 0.2567029317289337,
+          "calls": 11,
+          "stop": "no_improvement_limit",
+          "mode": "search",
+          "repeat": 5,
+          "run": "kamp-ta[가림]",
+          "failure": null
+        }
+      ]
+    }
+  },
+  "clintox": {
+    "valid": {
+      "first": 5,
+      "search": 5
+    },
+    "mean": {
+      "first": 0.717033,
+      "search": 0.883014
+    },
+    "pairs": 5,
+    "mean_delta": 0.16598099999999993,
+    "wins": 5,
+    "ties": 0,
+    "losses": 0,
+    "candidate": {
+      "logistic": {
+        "count": 5,
+        "mean": 0.86677,
+        "variants": {
+          "descriptors": 0.755817,
+          "with_fingerprints": 0.86677
+        }
+      },
+      "hist_gradient_boosting": {
+        "count": 5,
+        "mean": 0.915114,
+        "variants": {
+          "descriptors": 0.839001,
+          "with_fingerprints": 0.915114
+        }
+      },
+      "forest": {
+        "count": 5,
+        "mean": 0.847943,
+        "variants": {
+          "descriptors": 0.797334,
+          "with_fingerprints": 0.847943
+        }
+      }
+    },
+    "orders": [
+      {
+        "recipes": [
+          "logistic",
+          "hist_gradient_boosting",
+          "forest"
+        ],
+        "count": 5
+      }
+    ],
+    "diagnostics": {
+      "first": {
+        "Macro F1": 0.620875,
+        "FDA_APPROVED ROC-AUC": 0.71837,
+        "CT_TOX ROC-AUC": 0.715695
+      },
+      "search": {
+        "Macro F1": 0.641994,
+        "FDA_APPROVED ROC-AUC": 0.857664,
+        "CT_TOX ROC-AUC": 0.908365
+      }
+    },
+    "stops": {
+      "registered_candidates_exhausted": 5
+    },
+    "failures": {},
+    "arms": {
+      "first": [
+        {
+          "score": 0.717033,
+          "calls": 12,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 1,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.717033,
+          "calls": 10,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 2,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.717033,
+          "calls": 10,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 3,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.717033,
+          "calls": 10,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 4,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.717033,
+          "calls": 10,
+          "stop": "first_verified_selection",
+          "mode": "first",
+          "repeat": 5,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        }
+      ],
+      "search": [
+        {
+          "score": 0.883014,
+          "calls": 9,
+          "stop": "registered_candidates_exhausted",
+          "mode": "search",
+          "repeat": 1,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.883014,
+          "calls": 12,
+          "stop": "registered_candidates_exhausted",
+          "mode": "search",
+          "repeat": 2,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.883014,
+          "calls": 11,
+          "stop": "registered_candidates_exhausted",
+          "mode": "search",
+          "repeat": 3,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.883014,
+          "calls": 10,
+          "stop": "registered_candidates_exhausted",
+          "mode": "search",
+          "repeat": 4,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        },
+        {
+          "score": 0.883014,
+          "calls": 12,
+          "stop": "registered_candidates_exhausted",
+          "mode": "search",
+          "repeat": 5,
+          "run": "clintox-ta[가림]",
+          "failure": null
+        }
+      ]
+    }
+  }
+}

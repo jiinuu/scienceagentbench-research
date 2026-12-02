@@ -1,0 +1,124 @@
+{
+  "triggered": true,
+  "eligibility": "required",
+  "requirement": {
+    "action_id": "input_shift_feature_ablation",
+    "evidence_probe": "measure_public_shift",
+    "facts": {
+      "/feature": "Coolant_Pressure",
+      "/ks_statistic": 0.9943582510578279,
+      "/validation_median": 2.74,
+      "/evaluation_input_median": 2.62
+    },
+    "operation": "KS >= 0.25. Compare keeping vs dropping the observed feature with the same recipe, training rows and held-out development rows. Apply the better validation result.",
+    "validation": "kamp_frozen_validation",
+    "metric": "average_precision",
+    "direction": "maximize",
+    "candidates": [
+      "keep_feature",
+      "drop_feature"
+    ],
+    "recipes": [
+      "logistic",
+      "hist_gradient_boosting"
+    ],
+    "tie_break": "keep_feature"
+  },
+  "comparison": {
+    "action_id": "input_shift_feature_ablation",
+    "recipe": "hist_gradient_boosting",
+    "validation": "kamp_frozen_validation",
+    "metric": "average_precision",
+    "direction": "maximize",
+    "tie_break": "keep_feature",
+    "measurements": {
+      "keep_feature": {
+        "score": 0.4605591850834024,
+        "validation_rows": 709,
+        "effective_features": [
+          "Velocity_1",
+          "Velocity_2",
+          "Velocity_3",
+          "High_Velocity",
+          "Cylinder_Pressure",
+          "Rapid_Rise_Time",
+          "Clamping_Force",
+          "Cycle_Time",
+          "Pressure_Rise_Time",
+          "Casting_Pressure",
+          "Spray_Time",
+          "Spray_1_Time",
+          "Spray_2_Time",
+          "Melting_Furnace_Temp",
+          "Air_Pressure",
+          "Coolant_Temp",
+          "Coolant_Pressure",
+          "Factory_Temp",
+          "Factory_Humidity"
+        ],
+        "predictions_sha256": "4d64533e9e91a53c453e5101b97435b27a7d132e7cb32a89c23641f23648462d"
+      },
+      "drop_feature": {
+        "score": 0.488828910667113,
+        "validation_rows": 709,
+        "effective_features": [
+          "Velocity_1",
+          "Velocity_2",
+          "Velocity_3",
+          "High_Velocity",
+          "Cylinder_Pressure",
+          "Rapid_Rise_Time",
+          "Clamping_Force",
+          "Cycle_Time",
+          "Pressure_Rise_Time",
+          "Casting_Pressure",
+          "Spray_Time",
+          "Spray_1_Time",
+          "Spray_2_Time",
+          "Melting_Furnace_Temp",
+          "Air_Pressure",
+          "Coolant_Temp",
+          "Factory_Temp",
+          "Factory_Humidity"
+        ],
+        "predictions_sha256": "72284666b200946755c2257151fcdc68b4b5f24f4a547e26695a56b28b25c998"
+      }
+    },
+    "comparison_id": "ab808306be1ddd73"
+  },
+  "decision": {
+    "comparison_id": "ab808306be1ddd73",
+    "recipe": "hist_gradient_boosting",
+    "candidate": "drop_feature",
+    "score": 0.488828910667113
+  },
+  "application": {
+    "comparison_id": "ab808306be1ddd73",
+    "recipe": "hist_gradient_boosting",
+    "candidate": "drop_feature",
+    "score": 0.488828910667113,
+    "effective_features": [
+      "Velocity_1",
+      "Velocity_2",
+      "Velocity_3",
+      "High_Velocity",
+      "Cylinder_Pressure",
+      "Rapid_Rise_Time",
+      "Clamping_Force",
+      "Cycle_Time",
+      "Pressure_Rise_Time",
+      "Casting_Pressure",
+      "Spray_Time",
+      "Spray_1_Time",
+      "Spray_2_Time",
+      "Melting_Furnace_Temp",
+      "Air_Pressure",
+      "Coolant_Temp",
+      "Factory_Temp",
+      "Factory_Humidity"
+    ],
+    "validation_predictions_sha256": "72284666b200946755c2257151fcdc68b4b5f24f4a547e26695a56b28b25c998",
+    "submission_sha256": "72357f1db483c0ec7409461864c788fcffca0a43ea71bbe24eb387c1a1b6c502"
+  },
+  "final_verified": true
+}

@@ -1,0 +1,465 @@
+{
+  "task": 3,
+  "harness": "4.4.0",
+  "model": "gpt-6-luna",
+  "development_target": 45.0,
+  "final_target": 24.0,
+  "rows": [
+    {
+      "id": "t3-v440-medium-r01",
+      "effort": "medium",
+      "repeat": 1,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 34.08396814790434,
+      "development_rmse": 42.16577225927389,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 94.203,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12239,
+      "output_tokens": 6530,
+      "reasoning_tokens": 2807,
+      "priced_responses": 8,
+      "usd": 0.004607335,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3358,
+        "output": 4013,
+        "reasoning": 1240
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 42.16577225927389,
+            "b": 42.425559866370094
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 42.16577225927389,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 42.425559866370094,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 42.16577225927389,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-medium-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-high-r01",
+      "effort": "high",
+      "repeat": 1,
+      "status": "success",
+      "valid": true,
+      "pass": true,
+      "final_rmse": 21.937962553999718,
+      "development_rmse": 39.85973073220187,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 156.5,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12377,
+      "output_tokens": 11615,
+      "reasoning_tokens": 6287,
+      "priced_responses": 8,
+      "usd": 0.007166235,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3292,
+        "output": 8598,
+        "reasoning": 4209
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 39.85973073220187,
+            "b": 40.19873171663061
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 39.85973073220187,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 40.19873171663061,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 39.85973073220187,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-high-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-xhigh-r01",
+      "effort": "xhigh",
+      "repeat": 1,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 29.171767054086455,
+      "development_rmse": 40.79463900990887,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 9,
+      "responses": 9,
+      "response_efforts_verified": 9,
+      "stored": 9,
+      "seconds": 249.344,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 2
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 21057,
+      "output_tokens": 25947,
+      "reasoning_tokens": 15058,
+      "priced_responses": 9,
+      "usd": 0.015269545,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3418,
+        "output": 13796,
+        "reasoning": 8721
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 41.07109216700646,
+            "b": 40.79463900990887
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 41.07109216700646,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 40.79463900990887,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 40.79463900990887,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-xhigh-r01/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-medium-r02",
+      "effort": "medium",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": true,
+      "final_rmse": 22.46042529929098,
+      "development_rmse": 40.53381454947928,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 142.781,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12462,
+      "output_tokens": 6144,
+      "reasoning_tokens": 2497,
+      "priced_responses": 8,
+      "usd": 0.00444121,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3341,
+        "output": 4356,
+        "reasoning": 1598
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 44.27300197864702,
+            "b": 40.53381454947928
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 44.27300197864702,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 40.53381454947928,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 40.53381454947928,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-medium-r02/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-high-r02",
+      "effort": "high",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": true,
+      "final_rmse": 22.604950121214866,
+      "development_rmse": 40.42747359624042,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 8,
+      "responses": 8,
+      "response_efforts_verified": 8,
+      "stored": 8,
+      "seconds": 188.75,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 1
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 12230,
+      "output_tokens": 12455,
+      "reasoning_tokens": 7108,
+      "priced_responses": 8,
+      "usd": 0.007567985,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3175,
+        "output": 9386,
+        "reasoning": 5063
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 42.845965127723105,
+            "b": 40.42747359624042
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 42.845965127723105,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 40.42747359624042,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 40.42747359624042,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-high-r02/datawise/logs/live-trace.jsonl"
+    },
+    {
+      "id": "t3-v440-xhigh-r02",
+      "effort": "xhigh",
+      "repeat": 2,
+      "status": "success",
+      "valid": true,
+      "pass": false,
+      "final_rmse": 34.43238440738855,
+      "development_rmse": 42.0148265248791,
+      "stop_reason": "target_met",
+      "exit_stage": null,
+      "exit_reason": null,
+      "calls": 9,
+      "responses": 9,
+      "response_efforts_verified": 9,
+      "stored": 9,
+      "seconds": 212.438,
+      "audit_problems": [],
+      "phases": {
+        "goal": 1,
+        "explore": 6,
+        "plan": 2
+      },
+      "duplicate_probe_rejections": 4,
+      "round_count": 1,
+      "review_count": 0,
+      "input_tokens": 20926,
+      "output_tokens": 22652,
+      "reasoning_tokens": 11945,
+      "priced_responses": 9,
+      "usd": 0.01360552,
+      "per_response_cap": 32000,
+      "initial_plan": {
+        "call": "call-08",
+        "cap": 32000,
+        "status": "completed",
+        "input": 3454,
+        "output": 10309,
+        "reasoning": 5458
+      },
+      "cap_events": [],
+      "rounds": [
+        {
+          "index": 1,
+          "recipe": "initial_code",
+          "score": {
+            "a": 42.0148265248791,
+            "b": 42.0148265248791
+          },
+          "cases": {
+            "a": [
+              {
+                "reason": null,
+                "score": 42.0148265248791,
+                "rows": 190
+              }
+            ],
+            "b": [
+              {
+                "reason": null,
+                "score": 42.0148265248791,
+                "rows": 190
+              }
+            ]
+          },
+          "best": 42.0148265248791,
+          "improved": true,
+          "return_to": null,
+          "evidence_id": null,
+          "reason": null,
+          "next_action": null,
+          "change": null
+        }
+      ],
+      "trace": "t3-v440-xhigh-r02/datawise/logs/live-trace.jsonl"
+    }
+  ]
+}

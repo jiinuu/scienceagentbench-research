@@ -1,0 +1,163 @@
+{
+  "state": "finished",
+  "task": 3,
+  "harness": "4.4.0",
+  "model": "gpt-6-luna",
+  "mode": "standard",
+  "budget": {
+    "max_calls": 40,
+    "max_output_tokens": 32000,
+    "output_budget": 320000,
+    "cell_timeout": 180,
+    "wall_timeout": 1800
+  },
+  "development_target": 45.0,
+  "final_pass_rmse": 24.0,
+  "max_concurrency": 3,
+  "started_at": "2026-11-28T03:25:26.140829+00:00",
+  "control_8k_manifest": "outputs/runs/sab3-v440-efforts-20261128/manifest.json",
+  "control_8k_manifest_sha256": "b616bb1c5d1621db850643d8c83e034d21e6fd74049f94cc84503f8472247009",
+  "control_manifest": "outputs/runs/sab3-v440-luna-low-20261128/manifest.json",
+  "control_manifest_sha256": "88f8097ac89ae2dfc52783c6ed8c088947e25b225f99bac154735994d9070eb2",
+  "card_sha256": "87d4b250dfc586fc65c85a77888259f03fb37c0e2557ba4b75ac1eca2b24cf5f",
+  "public_sha256": {
+    "crystalline_compound/compound_elastic_properties_test.csv": "b76f00da96d5d5bf9c76bf8711a4e769d38d9c7bfefffd51ca9d4cfcea692122",
+    "crystalline_compound/compound_elastic_properties_train.csv": "77d166d98e04ec923347b784455338f8e0b1b52b3a76e5f1757726eb445bb0ed"
+  },
+  "development_fixtures": {
+    "dev/0/crystalline_compound/compound_elastic_properties_test.csv": "2646c6216f6ff4a1b0ab8ca48ca84638d70e03c3fa27150448711f00af888bc7",
+    "dev/0/crystalline_compound/compound_elastic_properties_train.csv": "dfdd7c2cdec16765775b1dcb06695d16af4352e4987fb726a5efa936ca6b75be"
+  },
+  "runtime_image": "sha256:db2eafacbae45b141ec2f4dc5f0d5ca156a8d0620caba712e9510d50901775f4",
+  "source_sha256": {
+    "tools/run_sab_methods.py": "43f5fbd4d8f0f9c1beb461e365379fb6d43b779788f975299af29f8e74439719",
+    "tools/sab_methods_tasks.py": "30356969015ff7e2d223c53f2bcff532573f4d1f2b27e830e1fd38af1e0954a8",
+    "test_agent/datawise_revision.py": "51f85ab56d1d2f75856ef5f692a0c7252c1355173862d18c10185adfcf8ad57c",
+    "test_agent/datawise_evidence.py": "6f639831d376e8af1bc4239abdcffac6872ca7e42da7e31e38c93ea895f0b6df",
+    "test_agent/run_clintox_datawise.py": "6469279fca56a0f3f27bec7684d3036b7c13dfcc7765a6a9754d6a57dfc41b2c",
+    "qa_runner/runtime.py": "6739dfc1b85ba486a6a522fd0d3ea90dd8dcde2715ad8e03040429eb3c843582"
+  },
+  "trials": [
+    {
+      "id": "t3-v440-medium-r01",
+      "repeat": 1,
+      "effort": "medium",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:25:26.141871+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "actual_effort": "medium",
+      "benchmark_evaluation": {
+        "score": 34.08396814790434,
+        "reward": 0,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:27:06.018087+00:00"
+    },
+    {
+      "id": "t3-v440-high-r01",
+      "repeat": 1,
+      "effort": "high",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:25:26.142395+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "actual_effort": "high",
+      "benchmark_evaluation": {
+        "score": 21.937962553999718,
+        "reward": 1,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:28:08.208274+00:00"
+    },
+    {
+      "id": "t3-v440-xhigh-r01",
+      "repeat": 1,
+      "effort": "xhigh",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:25:26.142395+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 9,
+      "actual_effort": "xhigh",
+      "benchmark_evaluation": {
+        "score": 29.171767054086455,
+        "reward": 0,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:29:41.641200+00:00"
+    },
+    {
+      "id": "t3-v440-medium-r02",
+      "repeat": 2,
+      "effort": "medium",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:27:06.018087+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "actual_effort": "medium",
+      "benchmark_evaluation": {
+        "score": 22.46042529929098,
+        "reward": 1,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:29:34.647474+00:00"
+    },
+    {
+      "id": "t3-v440-high-r02",
+      "repeat": 2,
+      "effort": "high",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:28:08.208274+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "actual_effort": "high",
+      "benchmark_evaluation": {
+        "score": 22.604950121214866,
+        "reward": 1,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:31:22.557625+00:00"
+    },
+    {
+      "id": "t3-v440-xhigh-r02",
+      "repeat": 2,
+      "effort": "xhigh",
+      "state": "recorded",
+      "started_at": "2026-11-28T03:29:34.647474+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 9,
+      "actual_effort": "xhigh",
+      "benchmark_evaluation": {
+        "score": 34.43238440738855,
+        "reward": 0,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met",
+      "finished_at": "2026-11-28T03:33:13.325883+00:00"
+    }
+  ],
+  "finished_at": "2026-11-28T03:33:13.327957+00:00"
+}

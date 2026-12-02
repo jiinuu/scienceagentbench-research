@@ -1,0 +1,87 @@
+{
+  "totals": {
+    "trials": 1040,
+    "trace_passed": 1040,
+    "events": 51556,
+    "requests": 4232,
+    "responses": 4229,
+    "request_errors": 3,
+    "reasoning_summaries": 1532,
+    "feedback_requests": 2795
+  },
+  "anomalies": {},
+  "stored_responses": [
+    {
+      "input_level": "level_3",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_3-standard-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_0f1e4bca483bec88006b00336f9a3087d09f46c7e22862ac67",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2b",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_2b-standard-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_0f6162aa9eef442c006b00336fcddc87d09176da0650c2d070",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_1",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_1-standard-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_0e0e2e6758960b61006b00336fcd9487d083d10d711e3dceb4",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_3",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_3-pro-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_04237f1f95c853d1006b00336fd26c87d0b6c5905dc1275565",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2a",
+      "reasoning_mode": "standard",
+      "attempt_id": "level_2a-standard-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_024d1d81fc5e748c006b00336fd39c87d0a1a66861c4ba9cc7",
+      "stored": true,
+      "summary_present": true
+    },
+    {
+      "input_level": "level_1",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_1-pro-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_0a2a6201e19d761e006b00336fd03c87d0bfb70f20fceec0a3",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2a",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_2a-pro-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_0c64b762e0fe61d2006b00336fd1f087d0b2b50a4514a4868f",
+      "stored": true,
+      "summary_present": false
+    },
+    {
+      "input_level": "level_2b",
+      "reasoning_mode": "pro",
+      "attempt_id": "level_2b-pro-pot-r01-a1",
+      "verified": true,
+      "response_id": "resp_02ef978af54a7eb4006b00336fd1d887d0a123c9f292d5ce7b",
+      "stored": true,
+      "summary_present": false
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "state": "finished",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "mode": "standard",
+  "budget": {
+    "max_calls": 40,
+    "max_output_tokens": 8000,
+    "output_budget": 320000,
+    "cell_timeout": 180,
+    "wall_timeout": 1800
+  },
+  "task": 3,
+  "harness": "4.4.0",
+  "development_target": 45.0,
+  "final_pass_rmse": 24.0,
+  "card": "Frozen task card. No added solution hints or historical results provided to Luna.",
+  "started_at": "2026-11-28T01:57:14.462384+00:00",
+  "trials": [
+    {
+      "id": "t3-v440-r01",
+      "repeat": 1,
+      "state": "recorded",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "benchmark_evaluation": {
+        "score": 42.369306572094835,
+        "reward": 0,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met"
+    },
+    {
+      "id": "t3-v440-r02",
+      "repeat": 2,
+      "state": "recorded",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 8,
+      "benchmark_evaluation": {
+        "score": 40.769800382174736,
+        "reward": 0,
+        "rows": 232,
+        "valid_execution": true
+      },
+      "termination": null,
+      "outcome_stop": "target_met"
+    }
+  ],
+  "card_sha256": "87d4b250dfc586fc65c85a77888259f03fb37c0e2557ba4b75ac1eca2b24cf5f",
+  "public_sha256": {
+    "crystalline_compound/compound_elastic_properties_test.csv": "b76f00da96d5d5bf9c76bf8711a4e769d38d9c7bfefffd51ca9d4cfcea692122",
+    "crystalline_compound/compound_elastic_properties_train.csv": "77d166d98e04ec923347b784455338f8e0b1b52b3a76e5f1757726eb445bb0ed"
+  },
+  "development_fixtures": {
+    "dev/0/crystalline_compound/compound_elastic_properties_test.csv": "2646c6216f6ff4a1b0ab8ca48ca84638d70e03c3fa27150448711f00af888bc7",
+    "dev/0/crystalline_compound/compound_elastic_properties_train.csv": "dfdd7c2cdec16765775b1dcb06695d16af4352e4987fb726a5efa936ca6b75be"
+  },
+  "runtime_image": "sha256:db2eafacbae45b141ec2f4dc5f0d5ca156a8d0620caba712e9510d50901775f4",
+  "historical_image": "sha256:47e95ffff797028d04c54d428fe58fcfbadbfcce2e798eb64e01b01c5613269b",
+  "runtime_versions": {
+    "python": "3.12.8",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.6.1",
+    "matminer": "0.9.3",
+    "pymatgen": "2026.10.24"
+  },
+  "source_sha256": {
+    "tools/run_sab_methods.py": "94e56a136a3c54e3b3dc45f9dc5ced5ebc37febf6dc8e9b12db35f9d086f9af2",
+    "tools/sab_methods_tasks.py": "30356969015ff7e2d223c53f2bcff532573f4d1f2b27e830e1fd38af1e0954a8",
+    "test_agent/datawise_revision.py": "51f85ab56d1d2f75856ef5f692a0c7252c1355173862d18c10185adfcf8ad57c",
+    "test_agent/datawise_evidence.py": "6f639831d376e8af1bc4239abdcffac6872ca7e42da7e31e38c93ea895f0b6df",
+    "test_agent/run_clintox_datawise.py": "6469279fca56a0f3f27bec7684d3036b7c13dfcc7765a6a9754d6a57dfc41b2c",
+    "qa_runner/runtime.py": "6739dfc1b85ba486a6a522fd0d3ea90dd8dcde2715ad8e03040429eb3c843582"
+  },
+  "rebuild_control": {
+    "historical_rmse": 22.252266966715805,
+    "replayed_rmse": 22.252266966715805,
+    "difference": 0.0
+  },
+  "finished_at": "2026-11-28T01:58:37.371227+00:00"
+}

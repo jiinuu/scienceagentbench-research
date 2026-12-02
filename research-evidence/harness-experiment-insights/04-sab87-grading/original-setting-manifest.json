@@ -1,0 +1,203 @@
+{
+  "task": 87,
+  "model": "gpt-6-luna",
+  "mode": "standard",
+  "harness_version": "4.3.0-SAB87",
+  "workers": 4,
+  "repeats_per_effort": 2,
+  "state": "finished",
+  "pid": 571,
+  "started_at": "2026-11-25T15:17:51.235847+00:00",
+  "trials": [
+    {
+      "id": "low-r01",
+      "effort": "low",
+      "repeat": 1,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:17:51.235873+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 13,
+      "elapsed_seconds": 93.722,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:19:37.261886+00:00"
+    },
+    {
+      "id": "medium-r01",
+      "effort": "medium",
+      "repeat": 1,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:17:51.236086+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 11,
+      "elapsed_seconds": 102.239,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:19:45.011093+00:00"
+    },
+    {
+      "id": "high-r01",
+      "effort": "high",
+      "repeat": 1,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:17:51.236301+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 14,
+      "elapsed_seconds": 228.228,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:21:52.600402+00:00"
+    },
+    {
+      "id": "xhigh-r01",
+      "effort": "xhigh",
+      "repeat": 1,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:17:51.236481+00:00",
+      "exit_code": 0,
+      "status": "failed",
+      "calls": 13,
+      "elapsed_seconds": 350.079,
+      "benchmark_evaluation": null,
+      "termination": {
+        "stage": "action_compare",
+        "call": 13,
+        "reason": "both_candidates_failed_public_fixtures"
+      },
+      "finished_at": "2026-11-25T15:23:53.649683+00:00"
+    },
+    {
+      "id": "max-r01",
+      "effort": "max",
+      "repeat": 1,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:19:37.262035+00:00",
+      "exit_code": 0,
+      "status": "failed",
+      "calls": 8,
+      "elapsed_seconds": 201.595,
+      "benchmark_evaluation": null,
+      "termination": {
+        "stage": "plan",
+        "call": 8,
+        "status": "incomplete",
+        "reason": "max_output_tokens"
+      },
+      "finished_at": "2026-11-25T15:23:11.361718+00:00"
+    },
+    {
+      "id": "max-r02",
+      "effort": "max",
+      "repeat": 2,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:19:45.011226+00:00",
+      "exit_code": 0,
+      "status": "failed",
+      "calls": 8,
+      "elapsed_seconds": 173.764,
+      "benchmark_evaluation": null,
+      "termination": {
+        "stage": "plan",
+        "call": 8,
+        "status": "incomplete",
+        "reason": "max_output_tokens"
+      },
+      "finished_at": "2026-11-25T15:22:50.348154+00:00"
+    },
+    {
+      "id": "xhigh-r02",
+      "effort": "xhigh",
+      "repeat": 2,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:21:52.600603+00:00",
+      "exit_code": 0,
+      "status": "failed",
+      "calls": 8,
+      "elapsed_seconds": 114.54,
+      "benchmark_evaluation": null,
+      "termination": {
+        "stage": "plan",
+        "call": 8,
+        "status": "incomplete",
+        "reason": "max_output_tokens"
+      },
+      "finished_at": "2026-11-25T15:23:58.797157+00:00"
+    },
+    {
+      "id": "high-r02",
+      "effort": "high",
+      "repeat": 2,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:22:50.348261+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 13,
+      "elapsed_seconds": 216.17,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:26:39.973833+00:00"
+    },
+    {
+      "id": "medium-r02",
+      "effort": "medium",
+      "repeat": 2,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:23:11.361833+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 9,
+      "elapsed_seconds": 116.422,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:25:19.689555+00:00"
+    },
+    {
+      "id": "low-r02",
+      "effort": "low",
+      "repeat": 2,
+      "state": "recorded",
+      "started_at": "2026-11-25T15:23:53.649854+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "calls": 13,
+      "elapsed_seconds": 93.142,
+      "benchmark_evaluation": {
+        "reward": 0,
+        "valid_execution": true,
+        "rows": 240,
+        "grader": "Harbor SAB #87 frozen distribution"
+      },
+      "termination": null,
+      "finished_at": "2026-11-25T15:25:40.405876+00:00"
+    }
+  ],
+  "finished_at": "2026-11-25T15:26:39.977790+00:00"
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "experiment": "01-clintox-completion",
+    "files": 3316,
+    "byte_identical": 1385,
+    "archive_bytes": 3702530,
+    "types": {
+      "baseline.manifest.json": 1,
+      "comparison.json": 1,
+      "comparison.md": 3,
+      "evaluation.json": 564,
+      "events.jsonl": 320,
+      "final-verification.json": 1,
+      "final.ko.md": 1,
+      "final_execution.json": 242,
+      "g6-luna-20261104T144301Z.manifest.json": 1,
+      "manifest.json": 370,
+      "matrix_config.json": 2,
+      "protocol.json": 1,
+      "record.json": 2,
+      "result.json": 640,
+      "results.csv": 1,
+      "stderr.log": 151,
+      "summary.json": 688,
+      "trajectory.json": 327
+    }
+  },
+  {
+    "experiment": "02-clintox-candidate-rules",
+    "files": 3847,
+    "byte_identical": 2564,
+    "archive_bytes": 9930833,
+    "types": {
+      "comparison.md": 2,
+      "evaluation.json": 1277,
+      "events.jsonl": 1280,
+      "f1-analysis.md": 1,
+      "feedback-log-verification.json": 1,
+      "manifest.json": 2,
+      "parent-comparison.md": 1,
+      "provider-condition-verification.json": 1,
+      "summary.json": 1280,
+      "trace-audit.json": 2
+    }
+  },
+  {
+    "experiment": "03-kamp-clintox-search",
+    "files": 180,
+    "byte_identical": 75,
+    "archive_bytes": 533440,
+    "types": {
+      "analysis.json": 1,
+      "comparison.md": 2,
+      "evaluation.json": 10,
+      "evidence-action.json": 21,
+      "final_execution.json": 20,
+      "live-trace.jsonl": 21,
+      "manifest.json": 1,
+      "result.json": 21,
+      "settings.json": 21,
+      "summary.json": 21,
+      "trace-audit.json": 21,
+      "trajectory.json": 20
+    }
+  },
+  {
+    "experiment": "04-sab87-grading",
+    "files": 97,
+    "byte_identical": 56,
+    "archive_bytes": 290436,
+    "types": {
+      "audit.md": 1,
+      "candidate-fixture-replay.json": 1,
+      "comparison.md": 3,
+      "final_execution.json": 10,
+      "fixture-controls.json": 1,
+      "live-trace.jsonl": 16,
+      "manifest.json": 3,
+      "regrade.json": 1,
+      "result.json": 16,
+      "results.csv": 3,
+      "settings.json": 16,
+      "summary.json": 14,
+      "trace-comparison.json": 1,
+      "trajectory.json": 11
+    }
+  },
+  {
+    "experiment": "05-sab3-output-budget",
+    "files": 88,
+    "byte_identical": 47,
+    "archive_bytes": 249899,
+    "types": {
+      "comparison.md": 3,
+      "final_execution.json": 11,
+      "live-trace.jsonl": 14,
+      "manifest.json": 3,
+      "result.json": 14,
+      "results.csv": 2,
+      "settings.json": 14,
+      "summary.json": 14,
+      "trace-comparison.json": 2,
+      "trajectory.json": 11
+    }
+  }
+]

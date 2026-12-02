@@ -4,5 +4,15 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/", "destination": "/research.html" }]
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/research.html"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "codex/harness-experiment-evidence": false
+    }
+  }
 }

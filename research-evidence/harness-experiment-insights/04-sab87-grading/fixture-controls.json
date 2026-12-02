@@ -1,0 +1,68 @@
+{
+  "legacy": {
+    "first_grid_cases": [
+      {
+        "case": 0,
+        "passed": true,
+        "reason": null
+      },
+      {
+        "case": 1,
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "spatial_mean_cases": [
+      {
+        "case": 0,
+        "passed": true,
+        "reason": null
+      },
+      {
+        "case": 1,
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "first_grid_pass_rate": 1,
+    "spatial_mean_pass_rate": 1,
+    "first_grid_vs_mean_mae_K": [
+      0,
+      0
+    ],
+    "all_incorrect_candidates_failure": null
+  },
+  "clarified": {
+    "first_grid_cases": [
+      {
+        "case": 0,
+        "passed": true,
+        "reason": null
+      },
+      {
+        "case": 1,
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "spatial_mean_cases": [
+      {
+        "case": 0,
+        "passed": false,
+        "reason": "first_grid_fit_values_differ"
+      },
+      {
+        "case": 1,
+        "passed": false,
+        "reason": "first_grid_fit_values_differ"
+      }
+    ],
+    "first_grid_pass_rate": 1,
+    "spatial_mean_pass_rate": 0,
+    "first_grid_vs_mean_mae_K": [
+      13.07999999999996,
+      13.079999999999968
+    ],
+    "all_incorrect_candidates_failure": "clarified_fixtures_failed: csv_header_must_be_Year_Fitted_Temperature, first_grid_fit_values_differ"
+  }
+}
