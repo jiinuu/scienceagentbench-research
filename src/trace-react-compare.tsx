@@ -92,6 +92,7 @@ function PerformanceEvaluation({ run, step }: { run: Run; step: Step }) {
 }
 
 function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
+  const finalTimeout = !run.valid && run.events.some(event => event.stage === "test" && event.details.error_type === "TimeoutError");
   return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
     <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">{run.condition.model} · {run.condition.effort} · {run.condition.reasoning_mode} · {run.condition.input_level?.replace('level_', 'L')}</span></div>
       <dl><div><dt>{run.performanceLoop ? "최종 테스트 F1" : "테스트 F1"}</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
@@ -100,6 +101,9 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
     </header>
     {run.performanceLoop && <div className="react-goal-status"><strong>검증 목표 {run.performanceLoop.goalMet ? "달성" : "미달"}</strong>
       <span>{decisions[run.performanceLoop.stopReason] ?? run.performanceLoop.stopReason} · 최종 선택 후보 {run.performanceLoop.selectedRound}</span></div>}
+    {!run.valid && run.reactTrace?.finalReplay && <p className="react-goal-status" role="status">
+      {finalTimeout ? "최종 테스트 실행 시간 초과 · test 점수를 생성하지 못했습니다." : "최종 테스트 결과 미생성 · 아래 테스트 재실행 기록을 확인하세요."}
+    </p>}
     {step && <PerformanceEvaluation run={run} step={step}/>}
     {step ? <div className="react-column-body" key={step.callId}>
       <section className="react-block"><h3><Brain size={17}/><span>Thought <small>모델이 직접 출력한 행동 설명</small></span></h3>
@@ -125,7 +129,7 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
       </section>
       <div className="react-connector" aria-hidden="true"><ArrowDown size={17}/></div>
       <section className="react-block"><h3><ArrowRight size={17}/>다음 요청 <small>원문 대조</small></h3><Handoff step={step}
-        terminalMessage={run.performanceLoop ? `${decisions[run.performanceLoop.stopReason]} · 최고 후보를 제출하고 최종 테스트 평가` : undefined}/></section>
+        terminalMessage={run.performanceLoop ? `${decisions[run.performanceLoop.stopReason]} · ${run.valid ? "최고 후보를 제출하고 최종 테스트 평가" : "최종 테스트 결과 미생성 · 재실행 기록 확인"}` : undefined}/></section>
       <div className="react-extras">
         {run.reactTrace?.finalReplay && <details className="react-final-replay"><summary>최종 선택 후보 {run.reactTrace.finalReplay.selectedRound} · 테스트 재실행</summary>
           <p className="subtext">탐색 종료 후 최고 검증 후보의 코드를 그대로 실행했습니다. 이 결과는 모델에 전달하지 않았습니다.</p>

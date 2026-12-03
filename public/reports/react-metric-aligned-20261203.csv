@@ -1,0 +1,9 @@
+input_level,repetition,calls,best_validation_f1,test_f1,test_auc,stop_reason,seconds,failure
+level_1,1,8,0.805814,0.76227,0.872702,stagnation,841.11,null
+level_2a,1,5,0.765816,0.817432,0.813204,stagnation,724.453,null
+level_2b,1,8,0.779472,0.780702,0.784739,stagnation,695.984,null
+level_3,1,4,0.788668,,,stagnation,615.594,"{""type"": ""FinalExecutionFailure"", ""error_type"": ""TimeoutError""}"
+level_1,2,7,0.748589,0.768109,0.879967,stagnation,576.281,null
+level_2a,2,7,0.762164,0.730702,0.844908,stagnation,678.828,null
+level_2b,2,9,0.762164,0.720702,0.857389,stagnation,1019.468,null
+level_3,2,4,0.757048,0.754883,0.768431,stagnation,640.078,null

@@ -19,7 +19,8 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
   assert.equal(run.condition.input_level,inputLevel);
   const loop=run.performanceLoop;assert.equal(loop.target,.9);assert.equal(loop.minimumGain,.001);
   const failedCandidates=run.reactTrace.steps.filter(s=>s.observations.some(o=>!o.ok));
-  assert.equal(run.issues.length,failedCandidates.length);
+  const finalFailure=Boolean(run.reactTrace.finalReplay && JSON.parse(run.reactTrace.finalReplay.result).ok===false);
+  assert.equal(run.issues.length,failedCandidates.length+Number(finalFailure));
   if(failedCandidates.length&&run.valid)assert.equal(run.outcome,'recovered');
   const scores=[];
   for(const [i,step] of run.reactTrace.steps.entries()){
@@ -84,6 +85,7 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
   for(const [j,run] of runs.entries()){
    const panel=page.locator('.react-column').nth(j).locator('.react-final-replay');await panel.locator(':scope > summary').click();
    assert.equal(await panel.locator('pre').first().textContent(),run.reactTrace.finalReplay.code);
+   if(!run.valid)assert((await page.locator('.react-column').nth(j).innerText()).includes('test 점수를 생성하지 못했습니다.'));
   }
   mark('Final test replay is the selected best program and is shown separately from candidate execution');
   const original=data.runs.find(r=>r.performanceLoop&&!r.reactTrace?.codePolicy);
