@@ -31,6 +31,12 @@ function Action({ action }: { action: Step["action"] }) {
   </span>)}</div>;
 }
 
+function stdoutFallback(status?: string) {
+  if (status === "not_returned_on_timeout") return "(시간 초과로 종료되어 부분 stdout을 회수하지 못했습니다.)";
+  if (status === "not_returned_on_worker_failure") return "(worker가 응답을 반환하지 않아 부분 stdout을 회수하지 못했습니다.)";
+  return "(빈 출력)";
+}
+
 function Observations({ observations }: { observations: Step["observations"] }) {
   const fresh = observations.filter(item => !item.reused);
   const reused = observations.filter(item => item.reused);
@@ -38,7 +44,7 @@ function Observations({ observations }: { observations: Step["observations"] }) 
     {fresh.map(item => <div key={item.eventId}>
       {fresh.length > 1 && <p className="react-observation-stage">{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</p>}
       <dl className="react-facts">{Object.entries(item.details).map(([key, value]) => <div key={key}>
-        <dt>{facts[key] ?? key}</dt><dd>{value === null ? key === "error" ? "없음" : "미측정" : typeof value === "boolean" ? value ? "통과" : "실패" :
+        <dt>{facts[key] ?? key}</dt><dd>{value === null ? key === "error" ? item.ok ? "없음" : "종류 미반환 (실행 실패)" : "미측정" : typeof value === "boolean" ? value ? "통과" : "실패" :
           typeof value === "number" && !Number.isInteger(value) ? value.toFixed(4) : String(value)}</dd>
       </div>)}</dl>
       {!item.ok && <p role="status">실행 실패 · 원본 관측을 확인하세요.</p>}
@@ -81,13 +87,13 @@ function PerformanceEvaluation({ run, step }: { run: Run; step: Step }) {
       <div><dt>지금까지 최고</dt><dd>{current.bestScore?.toFixed(6) ?? "없음"}</dd></div>
       <div><dt>최근 {loop.window}회 개선량</dt><dd>{current.windowGain?.toFixed(6) ?? "비교 대기"}</dd></div></dl>
     <p><strong>{decisions[current.decision] ?? current.decision}</strong>
-      <span>{current.windowGain === null ? `후보 ${loop.window + 1}부터 정체 판정` : `최소 개선 기준 ${loop.minimumGain}`}</span></p>
+      <span>{current.windowGain === null ? `비교 기준 대기 · 최소 후보 ${loop.window + 1}개` : `최소 개선 기준 ${loop.minimumGain}`}</span></p>
   </section>;
 }
 
 function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (run: Run, event: string) => void }) {
   return <article className="react-column" aria-label={`ReAct 실행 ${run.reactTrace?.runIndex}`}>
-    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">{run.condition.model} · {run.condition.effort} · {run.condition.reasoning_mode} · L3</span></div>
+    <header className="react-column-head"><div><h2>실행 {run.reactTrace?.runIndex}</h2><span className="subtext">{run.condition.model} · {run.condition.effort} · {run.condition.reasoning_mode} · {run.condition.input_level?.replace('level_', 'L')}</span></div>
       <dl><div><dt>{run.performanceLoop ? "최종 테스트 F1" : "테스트 F1"}</dt><dd>{run.f1?.toFixed(4) ?? "—"}</dd></div>
         <div><dt>테스트 AUC</dt><dd>{run.metrics?.rocAuc.toFixed(4) ?? "—"}</dd></div></dl>
       <button onClick={() => open(run, step?.sourceEvent ?? run.events[0].id)}>실행 로그<ChevronRight size={14}/></button>
@@ -110,9 +116,10 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
           {step.executions.map(item => <details key={item.id}><summary>{stages[item.stage] ?? item.stage} · {operations[item.operation] ?? item.operation}</summary>
             <h4>실제 실행 코드</h4><pre>{item.code}</pre>
             <h4>실행 결과</h4><pre>{item.result}</pre>
-            <h4>stdout</h4><pre>{item.stdout || "(빈 출력)"}</pre>
-            <h4>stderr</h4><pre>{item.stderr || "(빈 출력)"}</pre>
+            <h4>stdout</h4><pre>{item.stdout || stdoutFallback(item.stdoutStatus)}</pre>
+            <h4>{item.stdoutStatus && item.stdoutStatus !== "captured" ? "실행기 진단" : "stderr"}</h4><pre>{item.stderr || "(빈 출력)"}</pre>
             {item.adapterCode && <details><summary>입출력 어댑터를 포함한 전체 실행 코드</summary><pre>{item.adapterCode}</pre></details>}
+            {item.workerStderr && <details><summary>worker 프로세스 stderr · 네이티브 경고 포함</summary><pre>{item.workerStderr}</pre></details>}
           </details>)}
         </details>
       </section>
@@ -124,9 +131,10 @@ function Column({ run, step, open }: { run: Run; step: Step | undefined; open: (
           <p className="subtext">탐색 종료 후 최고 검증 후보의 코드를 그대로 실행했습니다. 이 결과는 모델에 전달하지 않았습니다.</p>
           <h4>선택한 실제 코드</h4><pre>{run.reactTrace.finalReplay.code}</pre>
           <h4>최종 실행 결과</h4><pre>{run.reactTrace.finalReplay.result}</pre>
-          <h4>stdout</h4><pre>{run.reactTrace.finalReplay.stdout || "(빈 출력)"}</pre>
+          <h4>stdout</h4><pre>{run.reactTrace.finalReplay.stdout || stdoutFallback(run.reactTrace.finalReplay.stdoutStatus)}</pre>
           <h4>stderr</h4><pre>{run.reactTrace.finalReplay.stderr || "(빈 출력)"}</pre>
           {run.reactTrace.finalReplay.adapterCode && <details><summary>입출력 어댑터를 포함한 전체 실행 코드</summary><pre>{run.reactTrace.finalReplay.adapterCode}</pre></details>}
+          {run.reactTrace.finalReplay.workerStderr && <details><summary>worker 프로세스 stderr · 네이티브 경고 포함</summary><pre>{run.reactTrace.finalReplay.workerStderr}</pre></details>}
         </details>}
         <details className="react-provider-summary"><summary>별도 기록 · OpenAI 공식 추론 요약 ({step.officialSummary.length})</summary>
           <p className="subtext">위 ReAct Thought와 별개로 API reasoning 항목에서 반환된 요약입니다.</p>

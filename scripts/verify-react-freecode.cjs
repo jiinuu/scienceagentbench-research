@@ -4,6 +4,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.TRACE_PLAYWRIGHT_PATH||'playwright');
 const root=path.resolve(__dirname,'..'),base=process.env.TRACE_BASE_URL||'http://127.0.0.1:4189';
 const pair=process.env.TRACE_FEEDBACK_PAIR||'react-freecode-luna-low-20261203-01';
+const inputLevel=process.env.TRACE_INPUT_LEVEL||'level_3';
 const out=process.env.TRACE_QA_DIR||path.join(root,'.trace-qa');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 (async()=>{
@@ -15,10 +16,19 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
  for(const run of runs){
   assert.equal(run.reactTrace.codePolicy,'model_generated');
   assert.equal(run.condition.model,'gpt-6-luna');assert.equal(run.condition.effort,'low');
+  assert.equal(run.condition.input_level,inputLevel);
   const loop=run.performanceLoop;assert.equal(loop.target,.9);assert.equal(loop.minimumGain,.001);
+  const failedCandidates=run.reactTrace.steps.filter(s=>s.observations.some(o=>!o.ok));
+  assert.equal(run.issues.length,failedCandidates.length);
+  if(failedCandidates.length&&run.valid)assert.equal(run.outcome,'recovered');
   const scores=[];
   for(const [i,step] of run.reactTrace.steps.entries()){
    calls++;const request=JSON.parse(step.request),response=JSON.parse(step.response);
+   const card=JSON.parse(request.input[1].content).task;assert.equal(card.input_level,inputLevel);
+   if(inputLevel==='level_1'){
+    assert.deepEqual(card.visible_fields,['input_files','output_requirements']);
+    for(const field of ['task_instruction','target_column_descriptions','domain_knowledge'])assert.equal(field in card,false);
+   }
    assert(!JSON.stringify(request.text.format.schema).includes('enum'));
    const answer=JSON.parse(response.output.filter(x=>x.type==='message').flatMap(x=>x.content).filter(x=>x.type==='output_text').map(x=>x.text).join('\n'));
    assert.equal(step.action.code,answer.action.code);assert.equal(step.thought,answer.thought);
@@ -47,6 +57,7 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
   await page.goto(`${base}/trace-dashboard.html?run=${runs[0].id}&view=react`,{waitUntil:'networkidle'});
   await page.getByRole('heading',{name:'계획 → 실행 → F1 평가 → 재계획'}).waitFor();
   assert((await page.locator('.react-kicker').innerText()).includes('Python 직접 작성'));
+  assert((await page.locator('.react-column-head .subtext').first().innerText()).includes(inputLevel.replace('level_','L')));
   const length=Math.max(...runs.map(x=>x.calls));
   for(let i=0;i<length;i++){
    await page.getByRole('navigation',{name:'두 실행의 동기화 단계'}).getByRole('button',{name:new RegExp(`후보 ${i+1}$`)}).click();
@@ -60,7 +71,9 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
     const summary=col.locator('.react-executions');await summary.locator(':scope > summary').click();
     const codeSection=summary.locator('details').first();await codeSection.locator(':scope > summary').click();
     const blocks=await codeSection.locator('pre').allTextContents();
-    assert.equal(blocks[0],step.action.code);assert.equal(blocks[2],step.executions[0].stdout||'(빈 출력)');
+    assert.equal(blocks[0],step.action.code);assert.equal(blocks[2],step.executions[0].stdout||
+      (step.executions[0].stdoutStatus==='not_returned_on_timeout'?'(시간 초과로 종료되어 부분 stdout을 회수하지 못했습니다.)':
+       step.executions[0].stdoutStatus==='not_returned_on_worker_failure'?'(worker가 응답을 반환하지 않아 부분 stdout을 회수하지 못했습니다.)':'(빈 출력)'));
     assert.equal(blocks[3],step.executions[0].stderr||'(빈 출력)');
     await summary.locator(':scope > summary').click();
    }

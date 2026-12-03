@@ -92,6 +92,8 @@ const reactStep = z.object({
     id: z.string(), stage: z.string(), operation: z.string(), code: z.string(),
     stdout: z.string(), stderr: z.string(), result: z.string(),
     adapterCode: z.string().optional(),
+    stdoutStatus: z.enum(["captured", "not_returned_on_timeout", "not_returned_on_worker_failure"]).optional(),
+    workerStderr: z.string().optional(),
   })),
   nextRequest: z.object({
     callId: z.string(), trajectoryIndex: z.number().int().nonnegative(), verified: z.boolean(),
@@ -119,7 +121,8 @@ const traceRun = z.object({
     pairId: z.string(), runIndex: z.number().int().positive(), protocol: z.string(), steps: z.array(reactStep).min(1),
     codePolicy: z.literal("model_generated").optional(),
     finalReplay: z.object({selectedRound: z.number().int().positive(), id: z.string(), stage: z.string(),
-      operation: z.string(), code: z.string(), stdout: z.string(), stderr: z.string(), result: z.string(), adapterCode: z.string().optional()}).optional(),
+      operation: z.string(), code: z.string(), stdout: z.string(), stderr: z.string(), result: z.string(), adapterCode: z.string().optional(),
+      stdoutStatus: z.enum(["captured", "not_returned_on_timeout", "not_returned_on_worker_failure"]).optional(), workerStderr: z.string().optional()}).optional(),
   }).optional(),
   performanceLoop: z.object({
     metric: z.literal("validation_macro_f1"), target: z.number(), window: z.number(), minimumGain: z.number(), maxCandidates: z.number(),
