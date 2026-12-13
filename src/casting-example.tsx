@@ -36,6 +36,9 @@ const measures = [
       804.4, 822.1, 845.7, 873.9, 875.7, 1421.8] },
 ];
 
+// These are dashboard selectors only. The team dashboard authenticates every read.
+const teamRun = "v3-2bd828b4-778e-411e-92f4-2cb3c8426f47";
+const logEvents = ["event-00004","event-00007","event-00010","event-00013","d1d9c00103974a8a86db6d98cb154c37"];
 const steps = [
   { title: "파일 목록 확인", result: "목록 반환",
     detail: "러너가 입력 폴더의 파일 목록을 확인했습니다. 목록에는 데이터 설명서가 있었습니다.",
@@ -115,7 +118,13 @@ export function CastingExample() {
         </nav>
         <article>
           <div aria-live="polite" aria-atomic="true">
-            <h2>호출 {call} · {step.title}</h2>
+            <div className="ct-call-heading">
+              <h2>호출 {call} · {step.title}</h2>
+              <a href={`/team-trace.html?run=${teamRun}&view=logs&event=${logEvents[call - 1]}&io=1`}
+                aria-label={`호출 ${call} 원본 로그 보기 · 팀 비밀번호 필요`}>
+                <LockKeyhole size={15} aria-hidden="true" /> 원본 로그 보기
+              </a>
+            </div>
             <p>{step.detail}</p>
             <p className="ct-next"><ArrowRight size={17} aria-hidden="true" /><strong>다음 요청</strong>{step.next}</p>
           </div>
@@ -127,7 +136,7 @@ export function CastingExample() {
           <Receipts times={m.arrivals} total={m.modelMs}/>
         </article>
       </div>
-      <footer><LockKeyhole size={15} aria-hidden="true" />실제 실험의 일부를 요약했습니다. 코드와 원본 로그는 공개하지 않습니다.</footer>
+      <footer><LockKeyhole size={15} aria-hidden="true" />실제 실험의 일부를 요약했습니다. 코드와 원본 로그는 팀 비밀번호를 입력한 뒤 볼 수 있습니다.</footer>
     </main>
   </div>;
 }

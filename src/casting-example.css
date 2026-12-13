@@ -30,7 +30,10 @@
 .ct-grid small { display: flex; gap: 4px; font-size: 13px; font-weight: 500; align-items: center; color: var(--brand); margin-top: 4px; }
 .ct-grid .ct-fail { color: var(--negative); }
 .ct-grid article { min-width: 0; padding-top: 20px; }
-.ct-grid article h2 { font-size: 21px; margin-bottom: 8px; }
+.ct-call-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin: -8px 0 5px; }
+.ct-grid article h2 { font-size: 21px; }
+.ct-call-heading a { color: var(--brand); font-size: 14px; font-weight: 650; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.ct-call-heading a:hover { color: var(--ink); }
 .ct-grid .ct-next { display: flex; align-items: baseline; gap: 7px; margin-top: 7px; color: var(--brand-strong); }
 .ct-next svg { align-self: flex-start; margin-top: 3px; }
 .ct-next strong { flex: none; }
