@@ -1,0 +1,81 @@
+.ct-page {
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--ink);
+  word-break: keep-all;
+  font: 15px/1.55 var(--sans);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ct-page header { border-bottom: 1px solid var(--line); background: var(--surface); }
+.ct-page header > div, .ct-page main { width: min(1072px, 92%); margin: auto; }
+.ct-page header > div { min-height: 54px; display: flex; gap: 10px; align-items: center; color: var(--brand); font-weight: 700; }
+.ct-page header span { color: #87958b; }
+.ct-page time { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--secondary); }
+.ct-page h1 { font-size: clamp(23px, 2.4vw, 29px); margin: 30px 0 8px; letter-spacing: -.04em; }
+.ct-page .ct-intro { font-size: 16px; color: var(--secondary); margin-bottom: 26px; }
+.ct-grid { display: grid; grid-template-columns: 25% 1fr; gap: 4%; border-top: 2px solid var(--ink); }
+.ct-grid nav { padding: 21px 22px 0 0; border-right: 1px solid var(--line); }
+.ct-grid nav h2 { font-size: 15px; margin: 2px 0 18px; }
+.ct-grid nav button {
+  display: flex; align-items: center; gap: 13px; width: 100%; min-height: 80px;
+  padding: 10px 12px; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  font-weight: 650; text-align: left;
+}
+.ct-grid nav button:hover { background: #f5f8f5; }
+.ct-grid nav button[aria-pressed=true] { background: var(--active); color: var(--brand-strong); box-shadow: inset 3px 0 var(--brand); }
+.ct-grid nav button b { font: 600 14px var(--mono); color: var(--muted); }
+.ct-grid nav button > svg { margin-left: auto; visibility: hidden; }
+.ct-grid nav button[aria-pressed=true] > svg { visibility: visible; }
+.ct-grid small { display: flex; gap: 4px; font-size: 13px; font-weight: 500; align-items: center; color: var(--brand); margin-top: 4px; }
+.ct-grid .ct-fail { color: var(--negative); }
+.ct-grid article { min-width: 0; padding-top: 20px; }
+.ct-grid article h2 { font-size: 21px; margin-bottom: 8px; }
+.ct-grid .ct-next { display: flex; align-items: baseline; gap: 7px; margin-top: 7px; color: var(--brand-strong); }
+.ct-next svg { align-self: flex-start; margin-top: 3px; }
+.ct-next strong { flex: none; }
+.ct-grid dl { display: grid; grid-template-columns: repeat(4,1fr); background: #f3f6f3; padding: 13px 0; margin: 21px 0; }
+.ct-grid dl div { padding-left: 18px; }
+.ct-grid dl div + div { border-left: 1px solid var(--line-strong); }
+.ct-grid dt, .ct-receipts p { font-size: 13px; color: var(--secondary); }
+.ct-grid dd { font-size: 19px; font-weight: 650; }
+.ct-receipts h3 { font-size: 17px; margin-bottom: 5px; }
+.ct-receipts h3 span { color: var(--brand); padding-left: 6px; font-size: 14px; font-weight: 600; }
+.ct-receipts table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+.ct-receipts th, .ct-receipts td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.ct-receipts th { color: var(--muted); font-size: 13px; font-weight: 550; }
+.ct-receipts tr > :last-child { text-align: right; width: 182px; }
+.ct-receipts td:first-child { width: 70px; color: var(--secondary); }
+.ct-receipts td:nth-child(2) { width: 145px; font-weight: 550; }
+.ct-rail { height: 2px; background: var(--line); position: relative; margin: 0 6px; }
+.ct-rail i { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -2.5px); background: var(--brand); }
+.ct-page footer { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding: 20px 0 24px; }
+@media (max-width: 900px) {
+  .ct-grid { grid-template-columns: 1fr; gap: 0; }
+  .ct-grid nav { padding: 12px 0 0; border: none; display: grid; grid-template-columns: repeat(5,1fr); }
+  .ct-grid nav h2 { grid-column: 1/-1; margin: 0 0 5px; }
+  .ct-grid nav button { display: block; padding: 5px; text-align: center; min-height: 64px; font-size: 14px; }
+  .ct-grid nav button[aria-pressed=true] { box-shadow: inset 0 -3px var(--brand); }
+  .ct-grid nav button > svg { display: none; }
+  .ct-grid small { justify-content: center; }
+}
+@media (max-width: 650px) {
+  .ct-page header > div { gap: 6px; font-size: 13px; }
+  .ct-page h1 { margin-top: 20px; }
+  .ct-page .ct-intro { font-size: 14px; margin-bottom: 14px; }
+  .ct-grid nav button { font-size: 12px; padding: 6px 2px; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; }
+  .ct-grid nav small { display: none; }
+  .ct-grid nav button:has(.ct-fail) b::after { content: " 오류"; color: var(--negative); font: 600 12px var(--sans); }
+  .ct-grid article h2 { font-size: 18px; }
+  .ct-grid .ct-next { display: block; }
+  .ct-next strong { margin: 0 6px; }
+  .ct-grid dl { margin: 16px 0; }
+  .ct-grid dl div { padding: 0; text-align: center; }
+  .ct-grid dt { font-size: 12px; }
+  .ct-grid dd { font-size: 14px; }
+  .ct-receipts table { font-size: 13px; }
+  .ct-receipts tr > :nth-child(3) { display: none; }
+  .ct-receipts tr > :last-child { width: auto; }
+  .ct-receipts td:first-child { width: 48px; }
+  .ct-receipts td:nth-child(2) { width: auto; }
+}

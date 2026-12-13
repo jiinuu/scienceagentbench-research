@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { CastingExample } from "./casting-example";
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Braces, Check, ChevronDown,
   CircleAlert, CircleCheck, Database, GitCompareArrows, Layers3,
@@ -1337,4 +1338,5 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById("root")!).render(<App/>);
+const showCastingExample = new URLSearchParams(location.search).get("example") === "casting";
+createRoot(document.getElementById("root")!).render(showCastingExample ? <CastingExample/> : <App/>);
