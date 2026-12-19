@@ -6,6 +6,8 @@
       "frames": 162,
       "codeCell": true,
       "reasonPanel": true,
+      "labelledArrows": 10,
+      "labelsOverlappingCards": 0,
       "width": 1440,
       "height": 900
     },
@@ -14,6 +16,8 @@
       "frames": 6,
       "codeCell": true,
       "reasonPanel": true,
+      "labelledArrows": 10,
+      "labelsOverlappingCards": 0,
       "width": 1440,
       "height": 900
     },
@@ -22,6 +26,8 @@
       "frames": 244,
       "codeCell": true,
       "reasonPanel": true,
+      "labelledArrows": 12,
+      "labelsOverlappingCards": 0,
       "width": 1440,
       "height": 900
     },
@@ -30,6 +36,8 @@
       "frames": 46,
       "codeCell": true,
       "reasonPanel": true,
+      "labelledArrows": 9,
+      "labelsOverlappingCards": 0,
       "width": 1440,
       "height": 900
     },
@@ -46,13 +54,15 @@
   "errors": [],
   "authorizationTest": false,
   "unit_tests": {
-    "passed": 99,
-    "failed": 0
+    "passed": 15,
+    "failed": 0,
+    "scope": "atlas data + relationship routing"
   },
   "entry_typecheck": "passed",
   "new_experiments": 0,
+  "map_version": 2,
   "limitations": [
-    "Offline preserved-record replay; server password authorization not exercised",
+    "Preserved real records, API intercepted only for offline replay; live authorization is verified separately after deployment",
     "Unknown timings, container boundaries and missing bodies are not invented",
     "Architecture is observation-based when no declaration is supplied"
   ]

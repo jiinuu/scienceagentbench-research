@@ -1,10 +1,11 @@
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {ArrowLeft,ArrowRight,Box,BrainCircuit,Check,ChevronDown,Cloud,Database,ExternalLink,FileCode2,FileText,FolderTree,GitBranch,Layers,LockKeyhole,Maximize2,Pause,Play,RotateCcw,Search,Server,Terminal,TriangleAlert,X} from "lucide-react";
 import {elapsed,type Run,type TraceEvent} from "./trace-dashboard-data";
 import {usageFor,usageOf} from "./trace-run-metrics";
 import {costFor,costText} from "./trace-cost-data";
 import {AtlasPlinths} from "./task-map-atlas-scene";
 import {atlasNodes,atlasTimeline,cellFor,frameTime,harnessName,harnessPhases,reasoningFor,type AtlasCell,type AtlasFrame,type AtlasNode,type AtlasRole} from "./task-map-atlas-data";
+import {atlasRelations,diagramRoute,type NodeBox,type DiagramRoute} from "./task-map-atlas-routing";
 import "./task-map-atlas.css";
 
 const icons:Record<AtlasRole,typeof Box>={task:FolderTree,runner:GitBranch,model:Cloud,work:Box,grade:LockKeyhole,submission:FileText,replay:RotateCcw,memory:BrainCircuit,logs:Database};
@@ -27,33 +28,44 @@ function Cell({cell,open}:{cell:AtlasCell|null;open:()=>void}){
     <div className="atlas-cell-result" role="tabpanel"><Snippet value={cell?.done?cell[channel as "stdout"|"stderr"|"output"]:null} empty={cell?"이 시점에는 결과 기록이 없습니다.":"실제 실행 사건을 선택하면 표시됩니다."}/></div>
   </div>;
 }
-function Connections({board,frame,nodes,selection,playing,edges}:{board:React.RefObject<HTMLDivElement|null>;frame:AtlasFrame|undefined;nodes:AtlasNode[];selection:string;playing:boolean;edges?:{source:string;target:string}[]}){
-  const [points,setPoints]=useState<Record<string,[number,number]>>({});
+function Connections({board,frame,nodes,selection,edges}:{board:React.RefObject<HTMLDivElement|null>;frame:AtlasFrame|undefined;nodes:AtlasNode[];selection:string;edges?:{source:string;target:string;label?:string}[]}){
+  const [layout,setLayout]=useState<{boxes:Record<string,NodeBox>;width:number;height:number}>({boxes:{},width:0,height:0});
   const [moving,setMoving]=useState(false);
-  const key=frame?.event.id;
-  useLayoutEffect(()=>{
+  const key=frame?.event.id,marker=useId().replace(/:/g,"");
+  useEffect(()=>{
     const root=board.current;if(!root)return;
     const locate=()=>{
-      const r=root.getBoundingClientRect(),p:Record<string,[number,number]>={};
-      root.querySelectorAll<HTMLElement>("[data-atlas-node],[data-atlas-child]").forEach(el=>{const t=el.getBoundingClientRect();p[el.dataset.atlasNode??el.dataset.atlasChild!]=[(t.left-r.left+t.width/2)/r.width*100,(t.top-r.top+t.height/2)/r.height*100];});setPoints(p);
+      const r=root.getBoundingClientRect(),boxes:Record<string,NodeBox>={};
+      root.querySelectorAll<HTMLElement>("[data-atlas-node],[data-atlas-child]").forEach(el=>{const t=el.getBoundingClientRect();boxes[el.dataset.atlasNode??el.dataset.atlasChild!]={left:t.left-r.left,top:t.top-r.top,width:t.width,height:t.height};});
+      setLayout({boxes,width:r.width,height:r.height});
     };
     const observer=new ResizeObserver(locate);observer.observe(root);root.querySelectorAll<HTMLElement>("[data-atlas-node]").forEach(el=>observer.observe(el));locate();return ()=>observer.disconnect();
   },[board,selection,nodes.map(x=>x.id).join("|")]);
   useEffect(()=>{
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){setMoving(false);return;}
-    setMoving(true);const timer=setTimeout(()=>setMoving(false),1100);return ()=>clearTimeout(timer);
+    setMoving(true);const timer=setTimeout(()=>setMoving(false),1250);return ()=>clearTimeout(timer);
   },[key]);
-  const path=(a:string,b:string)=>{const x=points[a],y=points[b];return x&&y&&a!==b?`M${x[0]},${x[1]} C${x[0]},${x[1]+9} ${y[0]},${y[1]-9} ${y[0]},${y[1]}`:"";};
-  const known=new Set(nodes.map(x=>x.id));
-  const routes:Array<[string,string]>=edges?.map(e=>[e.source,e.target])??[["task","runner"],["runner","model"],["runner","work"],["work","submission"],["submission","replay"],["replay","grade"],["work","logs"]];
-  const active=frame?path(frame.from,frame.to):"";
-  const target=frame?points[frame.to]:null;
-  return <><svg className="atlas-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <defs><marker id="atlas-arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4" fill="none" stroke="#3464e5" strokeWidth=".8"/></marker></defs>
-    {routes.filter(([a,b])=>known.has(a)&&known.has(b)).map(([a,b])=><path key={a+b} d={path(a,b)} className="atlas-structure-link"/>)}
-    {moving&&active&&<path d={active} className="atlas-active-route" markerEnd="url(#atlas-arrow)"/>}
-    </svg>{target&&frame&&!moving&&<div className="atlas-courier" style={{left:target[0]+"%",top:target[1]+"%"}} aria-hidden="true"><Server size={14}/><span>{frame.role==="model"?"Luna":frame.role==="grade"?"평가기":"Runner"}</span></div>}
-    {moving&&active&&<svg className="atlas-avatar-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g key={key}><animateMotion dur="1s" path={active} fill="freeze"/><ellipse cy="1.3" rx="1.2" ry=".3" fill="#3e5d9633"/><circle cy="-1.05" r=".55" fill="#5d8df8" stroke="#fff" strokeWidth=".12"/><rect x="-.65" y="-.45" width="1.3" height="1.3" rx=".3" fill="#3562e7"/><path d="M-.4 .75L-.55 1.3M.4 .75L.55 1.3" stroke="#264d9f" strokeWidth=".27"/><rect x=".65" y="-.5" width=".9" height="1.1" rx=".1" fill="white" stroke="#7a9be1" strokeWidth=".12"/><path d="M.85-.2h.5M.85 0h.5M.85 .2h.3" stroke="#9db2d7" strokeWidth=".08"/></g></svg>}</>;
+  const routes=useMemo(()=>{const placed:DiagramRoute[]=[];for(const edge of atlasRelations(nodes,edges)){const route=diagramRoute(edge,layout.boxes,layout.width,layout.height,placed.map(r=>r.labelBox));if(route)placed.push(route);}return placed;},[nodes,edges,layout]);
+  const active=useMemo(()=>frame&&frame.from!==frame.to?(routes.find(r=>r.source===frame.from&&r.target===frame.to)??diagramRoute({source:frame.from,target:frame.to,label:frame.label},layout.boxes,layout.width,layout.height)):null,[frame,routes,layout]);
+  const actor=frame?.from==="model"?"Luna":frame?.from==="work"?"Python":frame?.from==="grade"?"평가기":frame?.from==="replay"?"Replay":"Runner";
+  if(!layout.width)return null;
+  return <><svg className="atlas-connections" viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label="태스크·Runner·모델·작업 환경·평가·수집 로그의 전달 관계">
+    <defs>{["base","active"].map(name=><marker key={name} id={marker+name} markerWidth="8" markerHeight="8" refX="7" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke={name==="active"?"#3562e7":"#8193ad"} strokeWidth="1.5" strokeLinejoin="round"/></marker>)}</defs>
+    {routes.map(route=>{const selected=active?.source===route.source&&active.target===route.target,uncertain=nodes.some(n=>(n.id===route.source||n.id===route.target)&&!n.recorded);return <g key={route.source+":"+route.target} className={"atlas-relation"+(selected?" is-active":"")} data-source={route.source} data-target={route.target} data-uncertain={uncertain}>
+      <title>{`${nodes.find(n=>n.id===route.source)?.label} → ${nodes.find(n=>n.id===route.target)?.label} · ${route.label}${uncertain?" · 동작 확인 필요":""}`}</title>
+      <path d={route.path} className={"atlas-structure-link"+(route.kind==="record"?" is-record":"")} markerEnd={`url(#${marker}${selected?"active":"base"})`}/>
+      <text className={"atlas-edge-label"+(route.vertical?" is-vertical":"")} x={route.labelAt[0]} y={route.labelAt[1]} textAnchor={route.labelAnchor} dominantBaseline="central">{route.label}</text>
+    </g>;})}
+    {active&&!routes.includes(active)&&<path d={active.path} className="atlas-observed-link" markerEnd={`url(#${marker}active)`}/>}
+    {moving&&active&&<path key={key} d={active.path} className="atlas-active-route"/>}
+    </svg>
+    {moving&&active&&<svg className="atlas-avatar-layer" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true" data-actor={actor}><g key={key}>
+      <animateMotion dur="1.15s" path={active.path} calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".35 0 .2 1" fill="freeze"/>
+      <ellipse cy="7.5" rx="5" ry="1.4" fill="#224c8e26"/><circle cy="-5" r="2.7" fill="#3562e7" stroke="white" strokeWidth="1"/><rect x="-3" y="-1.5" width="6" height="7" rx="2" fill="#3562e7"/>
+      <path d="M-1.7 4.5l-1 3M1.7 4.5l1 3" stroke="#284c96" strokeWidth="1.3"/>
+      <rect x="4" y="-2.5" width="6" height="8" rx="1" fill="white" stroke="#3562e7"/><path d="M5.5 0h3M5.5 2h2" stroke="#8ea9dc"/>
+      <text x="0" y="-13" textAnchor="middle" className="atlas-actor-label">{actor}</text>
+    </g></svg>}</>;
 }
 function Node({node,selected,current,onClick,children}:{node:AtlasNode;selected:boolean;current:boolean;onClick:()=>void;children?:ReactNode}){
   const Icon=icons[node.role];
@@ -108,7 +120,7 @@ export function TaskMapDialog({run,runs,selectRun,close}:{run:Run;runs?:Run[];se
   const executionEvents=seen.filter(f=>f.event.kind==="python_execution");
   const phaseActive=frame?.role==="model"?1:frame?.role==="work"?2:frame?.event.kind==="attachment"?3:0;
   const showSource=()=>{const p=new URL(location.href);p.searchParams.set("event",frame?.event.id??"");p.searchParams.set("map","1");p.searchParams.set("mapEvent",frame?.event.id??"");history.replaceState(null,"",p);navigator.clipboard?.writeText(p.href).catch(()=>{});};
-  return <dialog ref={dialog} className="atlas-dialog" onCancel={close} aria-label="실험 3D 실행 지도" data-atlas-version="1">
+  return <dialog ref={dialog} className="atlas-dialog" onCancel={close} aria-label="실험 3D 실행 지도" data-atlas-version="2">
     <header className="atlas-top"><div className="atlas-brand"><Layers size={21}/><strong>실행 지도</strong><span>기록 재생</span></div>
       <div className="atlas-run-select"><label htmlFor="atlas-run">실험</label><select id="atlas-run" value={run.id} onChange={e=>{const next=runs?.find(r=>r.id===e.target.value);if(next)selectRun?.(next);}}>{(runs?.length?runs:[run]).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
       <span className="atlas-runtime">{run.taskMap?.workspace??"환경 미기록"} · {harnessName(run)}</span>
@@ -117,9 +129,9 @@ export function TaskMapDialog({run,runs,selectRun,close}:{run:Run;runs?:Run[];se
       <div className="atlas-context-controls"><button onClick={()=>pick("structure","structure")}><Layers size={14}/>구조·근거</button><button onClick={()=>jump("error")}><TriangleAlert size={14}/>다음 오류</button>{run.live?.state==="running"&&<button aria-pressed={follow} onClick={()=>{setFollow(v=>!v);setPlaying(false);}}>최신 기록 따라가기</button>}</div></div>
     <div className={"atlas-main"+(panel?" has-panel":"")}>
       <div ref={board} className="atlas-board" data-harness={harnessName(run)}>
-        <div className="atlas-host-boundary"><span><Server size={12}/>실험 실행 호스트</span></div>
+        <div className="atlas-host-boundary"><span><Server size={12}/>입력 · 실행 · 기록</span></div>
         <AtlasPlinths root={board} revision={nodes.map(x=>x.id+":"+x.label).join("|")+(panel??"")}/>
-        <Connections board={board} frame={frame} nodes={nodes} selection={panel??""} playing={playing} edges={run.taskMap?.architecture?.edges}/>
+        <Connections board={board} frame={frame} nodes={nodes} selection={panel??""} edges={run.taskMap?.architecture?.edges}/>
         <div className="atlas-grid">
           {nodes.filter(node=>node.id===node.role).map(node=><Node key={node.id} node={node} selected={selected===node.id&&!!panel} current={frame?.role===node.role} onClick={()=>pick(node.id,panelFor(node))}>
             {node.role==="task"&&<div className="atlas-folder-list">{run.taskMap?.files.filter(f=>f.role!=="verifier").slice(0,4).map(f=><span key={f.path}><FileText size={12}/><code>{f.path.split("/").at(-1)}</code></span>)}{!run.taskMap?.files.length&&<small>태스크 자료 미등록</small>}</div>}
@@ -134,7 +146,7 @@ export function TaskMapDialog({run,runs,selectRun,close}:{run:Run;runs?:Run[];se
             {nodes.some(x=>x.id!==x.role&&(x.parent===node.id||x.role===node.role))&&<div className="atlas-child-nodes">{nodes.filter(x=>x.id!==x.role&&(x.parent===node.id||x.role===node.role)).map(x=><button key={x.id} data-atlas-child={x.id} onClick={()=>pick(x.id,"structure")} title={x.detail}>{x.label}</button>)}</div>}
           </Node>)}
         </div>
-        <div className="atlas-legend"><span><i/>현재 경로</span><span>회색 선 · 구성 관계</span><span>점선 · 동작 미확인</span><button onClick={()=>pick("structure","structure")}>{run.taskMap?.architecture?"등록된 구조 명세":"로그·메타데이터 기반 구조"}</button></div>
+        <div className="atlas-legend"><span><i/>현재 전달</span><span>화살표 · 전달 방향</span><span>작은 인물 · 전달 중인 주체</span><span>점선 · 기록 수집·미확인 관계</span><button onClick={()=>pick("structure","structure")}>{run.taskMap?.architecture?"등록된 구조 명세":"로그·메타데이터 기반 구조"}</button></div>
       </div>
       {panel&&<aside className="atlas-inspector" aria-label="선택한 구성요소 상세"><header><b>{panel==="reason"?"모델의 공개 추론 기록":panel==="code"?"실행 코드·입출력":panel==="files"?"태스크 파일":panel==="logs"?"실제 사건":panel==="evaluation"?"평가 환경":"입력·구조 근거"}</b><button onClick={()=>setPanel(null)} aria-label="상세 접기"><X size={17}/></button></header><div className="atlas-inspector-body">
         {panel==="reason"&&<ModelReason run={run} event={reasonEvent}/>}
