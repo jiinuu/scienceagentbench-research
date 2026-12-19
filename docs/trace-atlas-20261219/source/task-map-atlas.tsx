@@ -1,0 +1,152 @@
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import {ArrowLeft,ArrowRight,Box,BrainCircuit,Check,ChevronDown,Cloud,Database,ExternalLink,FileCode2,FileText,FolderTree,GitBranch,Layers,LockKeyhole,Maximize2,Pause,Play,RotateCcw,Search,Server,Terminal,TriangleAlert,X} from "lucide-react";
+import {elapsed,type Run,type TraceEvent} from "./trace-dashboard-data";
+import {usageFor,usageOf} from "./trace-run-metrics";
+import {costFor,costText} from "./trace-cost-data";
+import {AtlasPlinths} from "./task-map-atlas-scene";
+import {atlasNodes,atlasTimeline,cellFor,frameTime,harnessName,harnessPhases,reasoningFor,type AtlasCell,type AtlasFrame,type AtlasNode,type AtlasRole} from "./task-map-atlas-data";
+import "./task-map-atlas.css";
+
+const icons:Record<AtlasRole,typeof Box>={task:FolderTree,runner:GitBranch,model:Cloud,work:Box,grade:LockKeyhole,submission:FileText,replay:RotateCcw,memory:BrainCircuit,logs:Database};
+const names:Record<AtlasRole,string>={task:"태스크",runner:"Runner",model:"모델 API",work:"작업 환경",submission:"제출물",replay:"Replay",grade:"평가 환경",memory:"기억·검색",logs:"수집 로그"};
+const safe=(s:string)=>s.replace(/\b(?:sk-(?:proj-)?[\w-]{20,}|gh[pousr]_[\w]{20,})\b/g,"[인증정보 가림]").replace(/(Bearer\s+)[\w.\-]{20,}/g,"$1[가림]");
+type Panel="reason"|"input"|"code"|"files"|"logs"|"structure"|"evaluation"|null;
+const n=(value:number|null|undefined)=>value==null?"미기록":value.toLocaleString("ko-KR");
+const major=(e:TraceEvent)=>e.primary||e.status==="fail"||["request_input","model_response","python_start","python_execution","submission","evaluation","instruction_delivery","attachment"].includes(e.kind)||["workspace_start","workspace_exit"].includes(String(e.details.operation));
+function Snippet({value,empty="본문 미기록"}:{value:string|null|undefined;empty?:string}){return value===null||value===undefined?<p className="atlas-empty">{empty}</p>:<pre>{value.length?safe(value):"출력 없음 · 0자"}</pre>;}
+function CodeLines({code}:{code:string}){return code?<pre className="atlas-code-lines"><code>{safe(code).split("\n").map((line,i)=><span key={i}><i aria-hidden="true">{i+1}</i><span>{line||" "}</span></span>)}</code></pre>:<p className="atlas-empty">이 실행의 코드 본문이 연결되지 않았습니다.</p>;}
+function Cell({cell,open}:{cell:AtlasCell|null;open:()=>void}){
+  const [channel,setChannel]=useState("stdout");
+  useEffect(()=>setChannel(cell?.stderr?"stderr":"stdout"),[cell?.event.id,cell?.stderr]);
+  return <div className="atlas-cell" data-running={cell?!cell.done:false} aria-label="작업 환경의 Python 코드 셀">
+    <div className="atlas-cell-toolbar"><Terminal size={14}/><strong>{cell?.command??"Python 코드 셀"}</strong>
+      <span>{cell?(cell.done?"결과 기록":"실행 시작 기록"):"실행 대기"}</span><button onClick={open} aria-label="실행 코드 전체 펼치기"><Maximize2 size={14}/></button></div>
+    {cell&&<small className="atlas-cell-origin">{cell.event.call??"호출 ID 미기록"} · {cell.partial?"코드 발췌":"실제 실행 코드"}</small>}
+    <div className="atlas-cell-code"><CodeLines code={cell?.code??""}/></div>
+    <div className="atlas-output-tabs" role="tablist" aria-label="실행 결과 종류">{["stdout","stderr","output"].map(key=><button key={key} role="tab" aria-selected={channel===key} onClick={()=>setChannel(key)}>{key==="output"?"반환 결과":key}{key==="stderr"&&cell?.stderr?<TriangleAlert size={11}/>:null}</button>)}<span>{cell?.done?`종료 코드 ${cell.exitCode??"미기록"}`:"결과 수신 대기"}</span></div>
+    <div className="atlas-cell-result" role="tabpanel"><Snippet value={cell?.done?cell[channel as "stdout"|"stderr"|"output"]:null} empty={cell?"이 시점에는 결과 기록이 없습니다.":"실제 실행 사건을 선택하면 표시됩니다."}/></div>
+  </div>;
+}
+function Connections({board,frame,nodes,selection,playing,edges}:{board:React.RefObject<HTMLDivElement|null>;frame:AtlasFrame|undefined;nodes:AtlasNode[];selection:string;playing:boolean;edges?:{source:string;target:string}[]}){
+  const [points,setPoints]=useState<Record<string,[number,number]>>({});
+  const [moving,setMoving]=useState(false);
+  const key=frame?.event.id;
+  useLayoutEffect(()=>{
+    const root=board.current;if(!root)return;
+    const locate=()=>{
+      const r=root.getBoundingClientRect(),p:Record<string,[number,number]>={};
+      root.querySelectorAll<HTMLElement>("[data-atlas-node],[data-atlas-child]").forEach(el=>{const t=el.getBoundingClientRect();p[el.dataset.atlasNode??el.dataset.atlasChild!]=[(t.left-r.left+t.width/2)/r.width*100,(t.top-r.top+t.height/2)/r.height*100];});setPoints(p);
+    };
+    const observer=new ResizeObserver(locate);observer.observe(root);root.querySelectorAll<HTMLElement>("[data-atlas-node]").forEach(el=>observer.observe(el));locate();return ()=>observer.disconnect();
+  },[board,selection,nodes.map(x=>x.id).join("|")]);
+  useEffect(()=>{
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){setMoving(false);return;}
+    setMoving(true);const timer=setTimeout(()=>setMoving(false),1100);return ()=>clearTimeout(timer);
+  },[key]);
+  const path=(a:string,b:string)=>{const x=points[a],y=points[b];return x&&y&&a!==b?`M${x[0]},${x[1]} C${x[0]},${x[1]+9} ${y[0]},${y[1]-9} ${y[0]},${y[1]}`:"";};
+  const known=new Set(nodes.map(x=>x.id));
+  const routes:Array<[string,string]>=edges?.map(e=>[e.source,e.target])??[["task","runner"],["runner","model"],["runner","work"],["work","submission"],["submission","replay"],["replay","grade"],["work","logs"]];
+  const active=frame?path(frame.from,frame.to):"";
+  const target=frame?points[frame.to]:null;
+  return <><svg className="atlas-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><marker id="atlas-arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4" fill="none" stroke="#3464e5" strokeWidth=".8"/></marker></defs>
+    {routes.filter(([a,b])=>known.has(a)&&known.has(b)).map(([a,b])=><path key={a+b} d={path(a,b)} className="atlas-structure-link"/>)}
+    {moving&&active&&<path d={active} className="atlas-active-route" markerEnd="url(#atlas-arrow)"/>}
+    </svg>{target&&frame&&!moving&&<div className="atlas-courier" style={{left:target[0]+"%",top:target[1]+"%"}} aria-hidden="true"><Server size={14}/><span>{frame.role==="model"?"Luna":frame.role==="grade"?"평가기":"Runner"}</span></div>}
+    {moving&&active&&<svg className="atlas-avatar-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g key={key}><animateMotion dur="1s" path={active} fill="freeze"/><ellipse cy="1.3" rx="1.2" ry=".3" fill="#3e5d9633"/><circle cy="-1.05" r=".55" fill="#5d8df8" stroke="#fff" strokeWidth=".12"/><rect x="-.65" y="-.45" width="1.3" height="1.3" rx=".3" fill="#3562e7"/><path d="M-.4 .75L-.55 1.3M.4 .75L.55 1.3" stroke="#264d9f" strokeWidth=".27"/><rect x=".65" y="-.5" width=".9" height="1.1" rx=".1" fill="white" stroke="#7a9be1" strokeWidth=".12"/><path d="M.85-.2h.5M.85 0h.5M.85 .2h.3" stroke="#9db2d7" strokeWidth=".08"/></g></svg>}</>;
+}
+function Node({node,selected,current,onClick,children}:{node:AtlasNode;selected:boolean;current:boolean;onClick:()=>void;children?:ReactNode}){
+  const Icon=icons[node.role];
+  return <section className={`atlas-node atlas-node-${node.role}${selected?" is-selected":""}${current?" is-current":""}`} data-atlas-node={node.id} data-recorded={node.recorded}>
+    <button className="atlas-node-head" onClick={onClick} aria-label={node.label+" 내부 펼치기"} aria-expanded={selected}><Icon size={19}/><span><strong>{node.label}</strong><small>{node.detail}</small></span><ChevronDown size={14}/></button>{children}</section>;
+}
+function ModelReason({run,event}:{run:Run;event:TraceEvent|undefined}){
+  const reason=reasoningFor(run,event);
+  const response=run.events.filter(e=>e.kind==="model_response"&&!!event?.call&&e.call===event.call&&((e.offsetMs!==null&&event.offsetMs!==null)?e.offsetMs<=event.offsetMs:run.events.indexOf(e)<=run.events.indexOf(event))).sort((a,b)=>Number(!!b.cost)-Number(!!a.cost)||Object.keys(b.details).length-Object.keys(a.details).length)[0];
+  const usage=response?usageOf(response):null;
+  return <><div className="atlas-detail-heading"><BrainCircuit size={18}/><div><h3>Reasoning · 공식 추론 요약</h3><p>Responses API의 reasoning.summary</p></div></div>
+    {reason.official.length?reason.official.map((s,i)=><article key={i} className="atlas-reason-fragment"><small>요약 {i+1}</small><p>{safe(s)}</p></article>):<p className="atlas-empty">{reason.status==="not_returned"?"API가 요약 본문을 반환하지 않았습니다.":reason.status==="count_only"?"요약 개수는 있으나 본문이 이 기록에 연결되지 않았습니다.":"이 시점에 확인할 수 있는 공식 요약이 없습니다."}</p>}
+    <p className="atlas-detail-note">출력 중 추론 토큰 {n(reason.tokens)} · 내부 CoT 원문은 API 공개 범위가 아닙니다.</p>
+    {usage&&<dl className="atlas-call-metrics"><div><dt>입력</dt><dd>{n(usage.input)}</dd></div><div><dt>입력 중 캐시</dt><dd>{n(usage.cached)}</dd></div><div><dt>출력</dt><dd>{n(usage.output)}</dd></div><div><dt>출력 중 추론</dt><dd>{n(usage.reasoning)}</dd></div><div><dt>호출 소요</dt><dd>{elapsed(response?.durationMs??null)}</dd></div><div><dt>호출 비용</dt><dd>{costText(costFor([run],response?.call))}</dd></div></dl>}
+    {!!reason.agent.length&&<section className="atlas-agent-reason"><h3>에이전트 행동 설명</h3><p className="atlas-detail-note">ReAct Thought / 응답 reason · 모델이 출력한 설명</p>{reason.agent.map((s,i)=><p key={i}>{safe(s)}</p>)}</section>}
+    {reason.source&&<small className="atlas-source">{reason.source}</small>}</>;
+}
+function Request({run,event}:{run:Run;event:TraceEvent|undefined}){
+  const turn=event?.call?run.taskMap?.selfDebugTurns?.find(t=>t.call===event.call):null;
+  const direct=event?.body?.parts.input?.text??event?.body?.parts.instructions?.text;
+  const inputPart=event?.body?.parts.input??event?.body?.parts.instructions;
+  const partial=inputPart?.omittedAt!=null;
+  const raw=direct??(turn?JSON.stringify(turn.request):undefined);
+  let messages:Array<{role?:string;content?:unknown;type?:string;output?:unknown}>|null=null;
+  if(raw)try{const p=JSON.parse(raw);messages=Array.isArray(p)?p:Array.isArray(p.input)?p.input:Array.isArray(p.messages)?p.messages:null;}catch{/* original text */}
+  const content=(m:NonNullable<typeof messages>[number])=>typeof m.content==="string"?m.content:Array.isArray(m.content)?m.content.map(p=>typeof p?.text==="string"?p.text:JSON.stringify(p)).join("\n"):typeof m.output==="string"?m.output:JSON.stringify(m.content??m,null,2);
+  const label=(m:NonNullable<typeof messages>[number])=>m.role==="system"||m.role==="developer"?"기본 지시":m.role==="user"?"지시·코드·피드백":m.role==="assistant"?"이전 모델 응답":m.type==="function_call_output"?"도구 실행 결과":m.type==="function_call"?"도구 호출":m.role??m.type??"입력";
+  return <><h3>이 호출에 저장된 입력</h3>{partial&&<p className="atlas-detail-note">입력 발췌 · 원문 {n(inputPart?.chars)}자 중 일부만 보존됐습니다.</p>}{!direct&&turn&&<p className="atlas-detail-note">보존된 요청 메시지 배열입니다. API 전송 전체 설정과는 구분합니다.</p>}{messages?<div className="atlas-messages">{messages.map((m,i)=><details key={i} open={i===0}><summary>{i+1} · {label(m)}</summary><Snippet value={content(m)}/></details>)}</div>:<Snippet value={raw} empty="이 호출의 요청 본문은 이 시점에 연결되지 않았습니다."/>}<details><summary>{partial?"보존된 입력 발췌":direct?"전송한 메시지 전체 · 원본 JSON":"보존된 메시지 배열 · JSON"}</summary><Snippet value={raw}/></details></>;
+}
+export function TaskMapDialog({run,runs,selectRun,close}:{run:Run;runs?:Run[];selectRun?:(r:Run)=>void;close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null),board=useRef<HTMLDivElement>(null);
+  const frames=useMemo(()=>atlasTimeline(run),[run]),nodes=useMemo(()=>atlasNodes(run),[run]);
+  const [cursor,setCursor]=useState(()=>{const target=new URL(location.href).searchParams.get("mapEvent");return Math.max(0,frames.findIndex(f=>f.event.id===target));});
+  const [playing,setPlaying]=useState(false),[delay,setDelay]=useState(1400),[panel,setPanel]=useState<Panel>(null),[selected,setSelected]=useState(""),[follow,setFollow]=useState(false),[all,setAll]=useState(false);
+  const count=frames.length,last=Math.max(0,count-1),index=Math.min(cursor,last),frame=frames[index];
+  const cell=useMemo(()=>{const work=frames.slice(0,index+1).filter(f=>f.role==="work");return cellFor(run,work,work.length-1);},[run,frames,index]),phases=harnessPhases(run);
+  const seen=frames.slice(0,index+1),completed=new Set(seen.map(f=>f.role));
+  const reasonEvent=frame?.event.call?frame.event:[...seen].reverse().find(f=>f.event.kind==="model_response")?.event;
+  const cost=costFor([{...run,events:seen.map(f=>f.event),calls:new Set(seen.filter(f=>f.event.kind==="request_input").map(f=>f.event.call)).size}]);
+  const usage=usageFor({...run,events:seen.map(f=>f.event),calls:Math.max(0,new Set(seen.filter(f=>f.event.kind==="model_response").map(f=>f.event.call)).size)});
+  useEffect(()=>{
+    const el=dialog.current!,previous=document.activeElement;el.showModal();const saved=document.body.style.overflow;document.body.style.overflow="hidden";
+    return ()=>{el.close();document.body.style.overflow=saved;if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();};
+  },[]);
+  useEffect(()=>{if(follow)setCursor(last);},[follow,last]);
+  useEffect(()=>{if(!playing)return;if(index>=last){setPlaying(false);return;}const next=frames.findIndex((f,i)=>i>index&&(all||major(f.event)));const id=setTimeout(()=>setCursor(next>=0?next:last),delay);return ()=>clearTimeout(id);},[playing,index,last,delay,all]);
+  const move=(value:number)=>{setPlaying(false);setFollow(false);setCursor(Math.max(0,Math.min(last,value)));};
+  const pick=(id:string,next:Panel)=>{setSelected(id);setPanel(old=>selected===id&&old===next?null:next);};
+  const jump=(kind:"error"|"request")=>{const next=frames.findIndex((f,i)=>i>index&&(kind==="error"?f.event.status==="fail":f.event.kind==="request_input"));if(next>=0)move(next);};
+  const panelFor=(node:AtlasNode):Panel=>node.role==="model"?"reason":node.role==="work"?"code":node.role==="task"?"files":node.role==="logs"?"logs":node.role==="grade"?"evaluation":node.role==="runner"?"input":"structure";
+  const label=frame?`${names[frame.from]}${frame.from!==frame.to?" → "+names[frame.to]:""}`:"기록 준비";
+  const executionEvents=seen.filter(f=>f.event.kind==="python_execution");
+  const phaseActive=frame?.role==="model"?1:frame?.role==="work"?2:frame?.event.kind==="attachment"?3:0;
+  const showSource=()=>{const p=new URL(location.href);p.searchParams.set("event",frame?.event.id??"");p.searchParams.set("map","1");p.searchParams.set("mapEvent",frame?.event.id??"");history.replaceState(null,"",p);navigator.clipboard?.writeText(p.href).catch(()=>{});};
+  return <dialog ref={dialog} className="atlas-dialog" onCancel={close} aria-label="실험 3D 실행 지도" data-atlas-version="1">
+    <header className="atlas-top"><div className="atlas-brand"><Layers size={21}/><strong>실행 지도</strong><span>기록 재생</span></div>
+      <div className="atlas-run-select"><label htmlFor="atlas-run">실험</label><select id="atlas-run" value={run.id} onChange={e=>{const next=runs?.find(r=>r.id===e.target.value);if(next)selectRun?.(next);}}>{(runs?.length?runs:[run]).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
+      <span className="atlas-runtime">{run.taskMap?.workspace??"환경 미기록"} · {harnessName(run)}</span>
+      <button className="atlas-close" onClick={close} aria-label="3D 지도 닫기"><X size={21}/></button></header>
+    <div className="atlas-context"><div><span className={"atlas-state "+(frame?.event.status==="fail"?"error":"")}>{frame?.event.status==="fail"?<TriangleAlert size={13}/>:<span className="atlas-live-dot"/>}{frame?.event.status==="fail"?"오류 기록":frame?.event.body?.origin==="reconstructed"?"재구성 기록":"저장 기록"}</span><h2>{frame?.label??"실행 기록을 불러옵니다"}</h2><p><b>{label}</b><span>{frameTime(frame)}</span><span>{frame?.event.call??run.id}</span></p></div>
+      <div className="atlas-context-controls"><button onClick={()=>pick("structure","structure")}><Layers size={14}/>구조·근거</button><button onClick={()=>jump("error")}><TriangleAlert size={14}/>다음 오류</button>{run.live?.state==="running"&&<button aria-pressed={follow} onClick={()=>{setFollow(v=>!v);setPlaying(false);}}>최신 기록 따라가기</button>}</div></div>
+    <div className={"atlas-main"+(panel?" has-panel":"")}>
+      <div ref={board} className="atlas-board" data-harness={harnessName(run)}>
+        <div className="atlas-host-boundary"><span><Server size={12}/>실험 실행 호스트</span></div>
+        <AtlasPlinths root={board} revision={nodes.map(x=>x.id+":"+x.label).join("|")+(panel??"")}/>
+        <Connections board={board} frame={frame} nodes={nodes} selection={panel??""} playing={playing} edges={run.taskMap?.architecture?.edges}/>
+        <div className="atlas-grid">
+          {nodes.filter(node=>node.id===node.role).map(node=><Node key={node.id} node={node} selected={selected===node.id&&!!panel} current={frame?.role===node.role} onClick={()=>pick(node.id,panelFor(node))}>
+            {node.role==="task"&&<div className="atlas-folder-list">{run.taskMap?.files.filter(f=>f.role!=="verifier").slice(0,4).map(f=><span key={f.path}><FileText size={12}/><code>{f.path.split("/").at(-1)}</code></span>)}{!run.taskMap?.files.length&&<small>태스크 자료 미등록</small>}</div>}
+            {node.role==="runner"&&<><div className="atlas-harness-phases">{phases.map((p,i)=><span key={p} className={i===phaseActive?"active":""}>{p}</span>)}</div><button className="atlas-node-link" onClick={()=>pick(node.id,"input")}><FileText size={12}/>{frame?.event.kind==="instruction_delivery"?"지시문 전달 확인":"요청·피드백 보기"}</button></>}
+            {node.role==="model"&&<><div className="atlas-model-orb"><Cloud size={29}/></div><button className="atlas-node-link" onClick={()=>pick(node.id,"reason")}><BrainCircuit size={13}/>Reasoning · 요약 보기</button><small className="atlas-node-foot">추론 {n(reasoningFor(run,reasonEvent).tokens)} 토큰 · 출력에 포함</small></>}
+            {node.role==="work"&&<>{!!run.taskMap?.dockerRooms?.length&&<div className="atlas-room-strip">{run.taskMap.dockerRooms.map((room,i)=><button key={room.container} title={room.image+" · "+(room.purpose??"용도 미기록")} onClick={()=>{const at=frames.findIndex(f=>f.event.id===room.steps[0]?.start);if(at>=0)move(at);}} aria-pressed={cell?.room?.container===room.container}>컨테이너 {i+1}{room.purpose?" · "+room.purpose:""}</button>)}</div>}<Cell cell={cell} open={()=>pick(node.id,"code")}/></>}
+            {node.role==="submission"&&<div className="atlas-artifacts">{(run.taskMap?.artifacts?.length?run.taskMap.artifacts:["파일 목록 미등록"]).slice(0,3).map(f=><span key={f}><FileText size={12}/>{f}</span>)}<small>{completed.has("submission")?"제출 관련 기록 있음":"제출 장면 대기"}</small></div>}
+            {node.role==="grade"&&<div className="atlas-grade-detail"><LockKeyhole size={22}/><span>평가 전용 입력</span><code>{run.taskMap?.files.find(f=>f.path.endsWith("score.py"))?.path??"평가 코드 경로 미등록"}</code><button className="atlas-node-link" onClick={()=>pick(node.id,"evaluation")}>지표·평가 근거 펼치기</button></div>}
+            {node.role==="replay"&&<small className="atlas-node-foot">{completed.has("replay")?"재실행 기록 확인":"시각·사건 연결 여부 확인"}</small>}
+            {node.role==="memory"&&<small className="atlas-node-foot">기록된 조회·갱신만 표시</small>}
+            {node.role==="logs"&&<div className="atlas-log-sink"><span>{index+1} / {count}개 사건</span><small>원본 로그 → 조회 화면</small><button className="atlas-node-link" onClick={()=>pick(node.id,"logs")}>사건·출처 보기</button></div>}
+            {nodes.some(x=>x.id!==x.role&&(x.parent===node.id||x.role===node.role))&&<div className="atlas-child-nodes">{nodes.filter(x=>x.id!==x.role&&(x.parent===node.id||x.role===node.role)).map(x=><button key={x.id} data-atlas-child={x.id} onClick={()=>pick(x.id,"structure")} title={x.detail}>{x.label}</button>)}</div>}
+          </Node>)}
+        </div>
+        <div className="atlas-legend"><span><i/>현재 경로</span><span>회색 선 · 구성 관계</span><span>점선 · 동작 미확인</span><button onClick={()=>pick("structure","structure")}>{run.taskMap?.architecture?"등록된 구조 명세":"로그·메타데이터 기반 구조"}</button></div>
+      </div>
+      {panel&&<aside className="atlas-inspector" aria-label="선택한 구성요소 상세"><header><b>{panel==="reason"?"모델의 공개 추론 기록":panel==="code"?"실행 코드·입출력":panel==="files"?"태스크 파일":panel==="logs"?"실제 사건":panel==="evaluation"?"평가 환경":"입력·구조 근거"}</b><button onClick={()=>setPanel(null)} aria-label="상세 접기"><X size={17}/></button></header><div className="atlas-inspector-body">
+        {panel==="reason"&&<ModelReason run={run} event={reasonEvent}/>}
+        {panel==="code"&&<>{cell?<><div className="atlas-detail-meta"><code>{cell.event.call}</code><span>{cell.done?"실행 결과 기록":"실행 시작 기록"}</span></div><h3>코드 {cell.partial?"· 발췌":"· 원문"}</h3><CodeLines code={cell.code}/><h3>stdout</h3><Snippet value={cell.stdout}/><h3>stderr</h3><Snippet value={cell.stderr}/><details><summary>반환 결과</summary><Snippet value={cell.output}/></details><small className="atlas-source">{cell.source}</small>{cell.room&&<dl className="atlas-facts"><dt>컨테이너</dt><dd>{cell.room.container}</dd><dt>이미지</dt><dd>{cell.room.image}</dd><dt>네트워크</dt><dd>{cell.room.offline?"차단":"차단 미확인"}</dd><dt>입력</dt><dd>{cell.room.inputReadonly?"읽기 전용":"읽기 전용 미확인"}</dd></dl>}</>:<p className="atlas-empty">아직 Python 실행 기록이 없습니다.</p>}</>}
+        {panel==="input"&&<><Request run={run} event={frame?.event.kind==="request_input"?frame.event:[...seen].reverse().find(f=>f.event.kind==="request_input"&&(!frame?.event.call||f.event.call===frame.event.call))?.event}/><h3>후속 요청으로 전달된 기록</h3>{run.feedback.filter(f=>seen.some(s=>s.event.id===f.attachment)).slice(-10).map((f,i)=><p key={i} className="atlas-feedback"><code>{f.origin??"원본 ID 미확인"}</code><ArrowRight size={12}/><code>{f.attachment}</code><small>{f.status}</small></p>)}</>}
+        {panel==="files"&&<><h3>{run.taskMap?.name??run.task??"태스크"}</h3><p className="atlas-detail-note">파일 목록의 공개 입력·평가 전용 역할을 구분합니다. 실제 읽기·마운트는 해당 사건에서 확인합니다.</p>{run.taskMap?.files.map(f=><div key={f.path} className="atlas-file-row"><FileText size={14}/><code>{f.path}</code><small>{f.role==="verifier"?"평가 전용":f.role}</small></div>)}{!run.taskMap?.files.length&&<p>이 실행에는 태스크 폴더 명세가 없습니다.</p>}</>}
+        {panel==="evaluation"&&<><h3>{nodes.find(x=>x.role==="grade")?.label}</h3><p>{run.taskMap?.evaluation?.criterion??"평가 기준 본문이 연결되지 않았습니다."}</p><p>{run.taskMap?.evaluation?.decision}</p><p>{run.taskMap?.evaluation?.replay}</p>{run.taskMap?.evaluation?.scores?.length?<table><thead><tr><th>지표·그룹</th><th>제출 점수</th><th>기준선</th></tr></thead><tbody>{run.taskMap.evaluation.scores.map(s=><tr key={s.label}><td>{s.label}</td><td>{s.value.toFixed(4)}</td><td>{s.reference.toFixed(4)}</td></tr>)}</tbody></table>:null}<p className="atlas-detail-note">위 표는 이 실행에 저장된 최종 결과입니다. 시각이 없는 결과를 시간순 실행 장면으로 만들지 않습니다.</p></>}
+        {panel==="structure"&&<><h3>이 실행의 구성</h3><p className="atlas-detail-note">{run.taskMap?.architecture?`구조 명세 ${run.taskMap.architecture.version}`:"구조 명세 미등록 · 실행 로그와 태스크 메타데이터로 구성했습니다."}</p><dl className="atlas-facts">{nodes.map(x=><div key={x.id}><dt>{x.label}</dt><dd>{x.detail}<small>{x.recorded?"관련 기록·명세 있음":"실제 동작 미확인"} · {x.source}</small></dd></div>)}</dl><h3>관측 범위</h3><p>공식 추론 요약과 에이전트가 출력한 설명을 구분합니다. 코드 셀은 실제 저장된 실행 기록을 재생합니다.</p><p>파일 복사·마운트·컨테이너 생성·종료·평가의 사건이 없으면 그 시각을 만들어 넣지 않습니다.</p>{run.taskMap?.lifecycle?.gaps?.length?<ul>{run.taskMap.lifecycle.gaps.map(g=><li key={g}>{g}</li>)}</ul>:null}</>}
+        {panel==="logs"&&<><div className="atlas-logs-filter"><span>{count.toLocaleString()}개 전체 사건</span><button aria-pressed={all} onClick={()=>setAll(v=>!v)}>{all?"주요 사건만":"모든 사건"}</button></div><ol className="atlas-event-list">{frames.flatMap((f,i)=>all||major(f.event)?[{f,i}]:[]).map(({f,i})=><li key={f.event.id+":"+i}><button aria-current={i===index?"step":undefined} onClick={()=>move(i)}><small>{frameTime(f)}</small><span>{f.label}</span>{f.event.status==="fail"&&<TriangleAlert size={12}/>}</button></li>)}</ol></>}
+        {frame&&<details className="atlas-raw"><summary>선택 사건 · 원본 필드</summary><p className="atlas-source">{frame.event.source} · L{frame.event.line}</p><Snippet value={JSON.stringify(frame.event,null,2)}/></details>}
+      </div></aside>}
+    </div>
+    <footer className="atlas-playback"><div className="atlas-play-buttons"><button onClick={()=>move(0)} aria-label="첫 사건"><RotateCcw size={16}/></button><button onClick={()=>move(index-1)} disabled={index===0} aria-label="이전 사건"><ArrowLeft size={16}/></button><button className="atlas-play" onClick={()=>{if(index===last)setCursor(0);setPlaying(v=>!v);setFollow(false);}} aria-label={playing?"재생 일시정지":"실행 기록 재생"}>{playing?<Pause size={19}/>:<Play size={19}/>}</button><button onClick={()=>move(index+1)} disabled={index===last} aria-label="다음 사건"><ArrowRight size={16}/></button></div><div className="atlas-scrubber"><input type="range" min={0} max={last} value={index} onChange={e=>move(Number(e.target.value))} aria-label="실행 기록 시간 이동"/><div><span>{frameTime(frame)} · {index+1}/{count}</span><button onClick={()=>pick("logs","logs")}>사건 선택</button><select aria-label="장면 재생 간격" value={delay} onChange={e=>setDelay(Number(e.target.value))}><option value={700}>장면당 0.7초</option><option value={1400}>장면당 1.4초</option><option value={3000}>장면당 3초</option></select><button onClick={()=>jump("request")}>다음 요청 →</button></div></div><div className="atlas-usage"><strong>토큰 {n(usage.total)}</strong><span title="사용량 기반 비용 기록 · 미확인 호출은 별도 표시">총 비용 {costText(cost)}</span><small>Python 결과 {executionEvents.length}건</small></div><button className="atlas-share" onClick={showSource} aria-label="현재 사건 재생 링크 복사"><ExternalLink size={16}/></button></footer>
+  </dialog>;
+}

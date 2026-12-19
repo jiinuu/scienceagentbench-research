@@ -1,0 +1,59 @@
+{
+  "method": "Headless browser, current build, preserved real V3/SAB/ReAct records, API mocked only for offline replay",
+  "checks": [
+    {
+      "run": "v3-e26eb134-5415-424c-8d42-0a1de69a422c",
+      "frames": 162,
+      "codeCell": true,
+      "reasonPanel": true,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "run": "sab-d82787a15dc7436a9f18bb64948c02b7",
+      "frames": 6,
+      "codeCell": true,
+      "reasonPanel": true,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "run": "v3-e33de40c906b4c468dbc075bd670c6f6",
+      "frames": 244,
+      "codeCell": true,
+      "reasonPanel": true,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "run": "react-tao-20261202-r01",
+      "frames": 46,
+      "codeCell": true,
+      "reasonPanel": true,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "officialSummaryBody": true,
+      "reactExplanationSeparated": true
+    },
+    {
+      "movement": true,
+      "trailDisappears": true,
+      "playbackAdvances": true
+    }
+  ],
+  "errors": [],
+  "authorizationTest": false,
+  "unit_tests": {
+    "passed": 99,
+    "failed": 0
+  },
+  "entry_typecheck": "passed",
+  "new_experiments": 0,
+  "limitations": [
+    "Offline preserved-record replay; server password authorization not exercised",
+    "Unknown timings, container boundaries and missing bodies are not invented",
+    "Architecture is observation-based when no declaration is supplied"
+  ]
+}

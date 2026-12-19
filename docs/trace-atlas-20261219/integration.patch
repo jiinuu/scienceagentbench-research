@@ -1,0 +1,42 @@
+--- a/web/src/trace-dashboard.tsx
++++ b/web/src/trace-dashboard.tsx
+@@ -37,7 +37,7 @@
+ import { RunOverview } from "./trace-run-overview";
+ import { feedbackDeliveries, overviewRows, overviewLabel, overviewOutcome, observationFailed, runStatus, feedbackTrial, type Delivery } from "./trace-log-summary";
+ const EvaluationStructure=lazy(()=>import("./trace-evaluation-structure").then(m=>({default:m.EvaluationStructure})));
+-const TaskMapDialog = lazy(() => import("./task-map-dialog").then(m => ({default:m.TaskMapDialog})));
++const TaskMapDialog = lazy(() => import("./task-map-atlas").then(m => ({default:m.TaskMapDialog})));
+ 
+ function MoreViews({active,children}:{active?:string;children:ReactNode}){
+   const ref=useRef<HTMLDetailsElement>(null);
+@@ -708,7 +708,7 @@
+   const executions = useMemo(() => executionGroups(snapshot.runs), [snapshot]);
+   const cohort = useMemo(() => snapshot.costCohort ?? costCohort(executions.map(group => group.attempts)), [snapshot, executions]);
+   const [fullTeamLog, setFullTeamLog] = useState(false);
+-  const [mapOpen, setMapOpen] = useState(() => readLocation().get("map")==="1" && (run.group==="v3" || run.group==="sab"));
++  const [mapOpen, setMapOpen] = useState(() => readLocation().get("map")==="1");
+   const isTeamRun = run.group === "v3" || run.group === "sab";
+   const dx=diagnosis(run);
+   const hasStream=run.events.some(e=>e.kind==="stream_receipt"||e.kind==="stream_receipt_batch");
+@@ -1036,7 +1036,7 @@
+         </>}
+     </main>
+     {costFocus && <CostDialog {...costFocus} cohort={cohort} close={() => setCostFocus(null)}/>}
+-    {mapOpen && <Suspense fallback={<div role="status">3D 지도 여는 중…</div>}><TaskMapDialog key={run.id} run={run} close={() => setMapOpen(false)}/></Suspense>}
++    {mapOpen && <Suspense fallback={<div role="status">3D 지도 여는 중…</div>}><TaskMapDialog key={run.id} run={run} runs={snapshot.runs} selectRun={next=>choose(next,firstEvent(next))} close={() => setMapOpen(false)}/></Suspense>}
+   </div>;
+ }
+ 
+--- a/web/src/trace-dashboard-data.ts
++++ b/web/src/trace-dashboard-data.ts
+@@ -82,6 +82,10 @@
+     files:z.array(z.object({name:z.string(),bytes:z.number(),rows:z.number().nullable()})).optional(),
+   })).optional(),
+   taskMap: z.object({
++    architecture:z.object({version:z.string(),phases:z.array(z.string()).optional(),
++      nodes:z.array(z.object({id:z.string(),role:z.enum(["task","runner","model","work","submission","replay","grade","memory","logs"]),label:z.string(),detail:z.string().optional(),recorded:z.boolean().optional(),source:z.string().optional(),parent:z.string().optional(),runtime:z.string().optional()})),
++      edges:z.array(z.object({source:z.string(),target:z.string(),label:z.string().optional()})).optional(),
++    }).optional(),
+     diagnostics:z.object({
+       candidates:z.record(z.string(),z.object({
+         selfF1:z.number().min(0).max(1).optional(),selfSplit:z.string().optional(),
