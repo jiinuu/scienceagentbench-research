@@ -33,11 +33,13 @@ export function diagramRoute(edge:AtlasRelation,boxes:Record<string,NodeBox>,wid
   const horizontal=right(a)+12<b.left||right(b)+12<a.left;
   if(horizontal&&Math.max(a.top,b.top)<Math.min(bottom(a),bottom(b))){
     const y=Math.max(a.top,b.top)+(Math.min(bottom(a),bottom(b))-Math.max(a.top,b.top))*fraction,dir=a.left<b.left?1:-1;
-    start=[dir>0?right(a)+2:a.left-2,y];end=[dir>0?b.left-3:right(b)+3,y];out=[start[0]+dir*12,y];into=[end[0]-dir*12,y];
+    const distance=Math.min(12,Math.max(5,((dir>0?b.left-right(a):a.left-right(b))-14)/2));
+    start=[dir>0?right(a)+2:a.left-2,y];end=[dir>0?b.left-3:right(b)+3,y];out=[start[0]+dir*distance,y];into=[end[0]-dir*distance,y];
   }else{
     const overlapStart=Math.max(a.left,b.left),overlapEnd=Math.min(right(a),right(b)),dir=a.top<b.top?1:-1;
     const x=overlapEnd>overlapStart?overlapStart+(overlapEnd-overlapStart)*fraction:null;
-    start=[x??a.left+a.width/2,dir>0?bottom(a)+2:a.top-2];end=[x??b.left+b.width/2,dir>0?b.top-3:bottom(b)+3];out=[start[0],start[1]+dir*12];into=[end[0],end[1]-dir*12];
+    const distance=Math.min(12,Math.max(5,((dir>0?b.top-bottom(a):a.top-bottom(b))-14)/2));
+    start=[x??a.left+a.width/2,dir>0?bottom(a)+2:a.top-2];end=[x??b.left+b.width/2,dir>0?b.top-3:bottom(b)+3];out=[start[0],start[1]+dir*distance];into=[end[0],end[1]-dir*distance];
   }
   // A registered child may sit inside its parent; its parent is not an obstacle.
   const obstacles=Object.entries(boxes).filter(([id,r])=>id===edge.source||id===edge.target||!inside(start,r,0)&&!inside(end,r,0)).map(([,r])=>r);

@@ -12,6 +12,11 @@
       "run": "v3-e26eb134-5415-424c-8d42-0a1de69a422c",
       "frames": 162,
       "codeCell": true,
+      "blackTerminal": true,
+      "ioFirst": true,
+      "modelNeutralTitle": true,
+      "harnessDiagram": true,
+      "noFutureModelOutput": true,
       "reasonPanel": true,
       "labelledArrows": 10,
       "labelsOverlappingCards": 0,
@@ -24,9 +29,18 @@
       "height": 900
     },
     {
+      "savedGeneratedCodeVisible": true,
+      "codeOnlyArchiveMarkedPartial": true
+    },
+    {
       "run": "sab-d82787a15dc7436a9f18bb64948c02b7",
       "frames": 6,
       "codeCell": true,
+      "blackTerminal": true,
+      "ioFirst": true,
+      "modelNeutralTitle": true,
+      "harnessDiagram": true,
+      "noFutureModelOutput": true,
       "reasonPanel": true,
       "labelledArrows": 10,
       "labelsOverlappingCards": 0,
@@ -42,6 +56,11 @@
       "run": "v3-e33de40c906b4c468dbc075bd670c6f6",
       "frames": 244,
       "codeCell": true,
+      "blackTerminal": true,
+      "ioFirst": true,
+      "modelNeutralTitle": true,
+      "harnessDiagram": true,
+      "noFutureModelOutput": true,
       "reasonPanel": true,
       "labelledArrows": 12,
       "labelsOverlappingCards": 0,
@@ -57,6 +76,11 @@
       "run": "react-tao-20261202-r01",
       "frames": 46,
       "codeCell": true,
+      "blackTerminal": true,
+      "ioFirst": true,
+      "modelNeutralTitle": true,
+      "harnessDiagram": true,
+      "noFutureModelOutput": true,
       "reasonPanel": true,
       "labelledArrows": 9,
       "labelsOverlappingCards": 0,
@@ -73,6 +97,17 @@
       "reactExplanationSeparated": true
     },
     {
+      "pairedFullRunnerInput": true,
+      "namedActionVisible": true,
+      "rawBodiesAvailable": true
+    },
+    {
+      "compactMapAllNodesVisible": true,
+      "compactMapLabelsClear": true,
+      "width": 1280,
+      "height": 720
+    },
+    {
       "movement": true,
       "trailDisappears": true,
       "playbackAdvances": true
@@ -81,17 +116,18 @@
   "errors": [],
   "authorizationTest": false,
   "unit_tests": {
-    "passed": 29,
+    "passed": 40,
     "failed": 0,
-    "scope": "atlas data, routing, inventories, event-time activity and exact input/output linking"
+    "scope": "atlas data, routes, inventories, event-time links, per-call input/output and harness phases"
   },
   "entry_typecheck": "passed",
   "new_experiments": 0,
-  "map_version": 4,
+  "map_version": 5,
   "limitations": [
-    "Recorded file operations and verified public input composition are distinguished from physical file reads",
-    "A path mentioned in generated code is not evidence of a read",
-    "Missing or partial bodies remain marked; future output is not backfilled",
-    "Authenticated live API verification is performed separately after deployment"
+    "Only saved bodies and explicit linked events are displayed",
+    "Missing bodies and code-only response excerpts remain marked",
+    "Named ReAct actions are distinct from generated Python and official reasoning summaries",
+    "Current replay never exposes future responses or cross-call results",
+    "Live authenticated API verification follows deployment separately"
   ]
 }

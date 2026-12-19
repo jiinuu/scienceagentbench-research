@@ -47,11 +47,11 @@ export function atlasTimeline(run:Run):AtlasFrame[]{
     }else if(role==="submission"){from="work";to="submission";}
     else if(role==="replay"){from="submission";to="replay";}
     else if(role==="grade"){from="submission";to="grade";}
-    const label=dock?`${dock.span.op} · ${dock.done?"결과":"시작"}`:logLabel(event);
+    const label=dock?`${dock.span.op} · ${dock.done?"결과":"시작"}`:logLabel(event).replace(/Luna/g,"Model");
     return {event,role,from,to,label,at:positive(event.offsetMs)?event.offsetMs:null,dock};
   });
 }
-export const harnessName=(run:Run)=>run.condition.harness==="sab-self-debug"?"Self-Debug":run.condition.harness??"하네스 미기록";
+export const harnessName=(run:Run)=>({"sab-self-debug":"Self-Debug","react":"ReAct","react-run-memory":"ReAct · 실행기억","v3":"V3 실행 루프","baseline":"Baseline","datawiseagent":"DatawiseAgent"}[run.condition.harness??""]??run.condition.harness??"하네스 미기록");
 export function atlasNodes(run:Run):AtlasNode[]{
   const map=run.taskMap,rooms=map?.dockerRooms??[];
   const observed=new Set(run.events.map(roleFor));
@@ -60,8 +60,8 @@ export function atlasNodes(run:Run):AtlasNode[]{
   const source="실행 로그·태스크 메타데이터";
   const nodes:AtlasNode[]=[
     {id:"task",role:"task",label:map?.name??run.task??"태스크",detail:map?`${map.files.length}개 파일 · 역할별 구분`:"파일 목록 미등록",recorded:!!map||observed.has("task"),source},
-    {id:"runner",role:"runner",label:"Runner · "+harnessName(run),detail:run.harnessVersion??"입력 구성 · 행동 선택 · 결과 전달",recorded:observed.has("runner"),source},
-    {id:"model",role:"model",label:run.condition.model??"모델 API",detail:run.condition.effort?`외부 모델 · ${run.condition.effort}`:"모델 호출",recorded:observed.has("model"),source},
+    {id:"runner",role:"runner",label:"Runner",detail:"입력 구성 · 하네스 실행 · 결과 전달",recorded:observed.has("runner"),source},
+    {id:"model",role:"model",label:"Model",detail:"응답 · 생성 코드 · 도구 선택",recorded:observed.has("model"),source},
     {id:"work",role:"work",label:docker?"작업 Docker":map?.workspace??"작업 환경",detail:workRooms.length?`${workRooms.length}개 컨테이너 기록`:docker?"Docker 연결 기록":"환경 종류·격리 미확인",recorded:observed.has("work")||!!workRooms.length,source,runtime:docker?"Docker":map?.workspace??undefined},
     {id:"submission",role:"submission",label:"제출물",detail:run.submission?"선택한 파일·해시":"제출 기록 미확인",recorded:observed.has("submission")||!!run.submission,source},
     {id:"logs",role:"logs",label:"수집 로그",detail:`${run.events.length.toLocaleString()}개 사건 · 원본 연결`,recorded:!!run.events.length,source},
@@ -75,6 +75,7 @@ export function atlasNodes(run:Run):AtlasNode[]{
     if(known)Object.assign(known,node,{source:node.source??"등록된 구조 명세"});
     else nodes.push({...node,detail:node.detail??"등록된 구성요소",recorded:node.recorded??false,source:node.source??"등록된 구조 명세"});
   }
+  const model=nodes.find(n=>n.id==="model");if(model){model.label="Model";model.detail="응답 · 생성 코드 · 도구 선택";}
   return nodes;
 }
 export function harnessPhases(run:Run){

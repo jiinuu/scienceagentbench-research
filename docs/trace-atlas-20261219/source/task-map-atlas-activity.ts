@@ -6,7 +6,7 @@ import {roomRole,type AtlasCell,type AtlasFrame,type AtlasRole} from "./task-map
 export type LitFile={path:string;role:AtlasRole;room?:string;event:string;label:string};
 export type LitStep={start:string;end?:string;room?:string;role:AtlasRole;event:string;operation:string;state:"running"|"result"|"transfer"};
 export type PlaybackActivity={event?:string;actor:string;target:string;verb:string;operation:string;files:LitFile[];steps:LitStep[];origins:string[]};
-const names:Record<AtlasRole,string>={task:"태스크 폴더",runner:"Runner",model:"Luna",work:"작업 Docker",grade:"평가 환경",replay:"Replay Docker",memory:"기억·검색",submission:"제출물",logs:"수집 로그"};
+const names:Record<AtlasRole,string>={task:"태스크 폴더",runner:"Runner",model:"Model",work:"작업 Docker",grade:"평가 환경",replay:"Replay Docker",memory:"기억·검색",submission:"제출물",logs:"수집 로그"};
 const fileOps=new Set(["read_file","write_file","execute_python","copy_file","mount","file_read","file_write"]);
 const readOps=new Set(["read_file","file_read"]),writeOps=new Set(["write_file","file_write"]);
 export function isActivityFrame(frame:AtlasFrame){return fileOps.has(frame.dock?.span.op??String(frame.event.details.operation??frame.event.details.tool_name??""));}
@@ -49,7 +49,7 @@ export function playbackActivity(run:Run,frames:AtlasFrame[],cursor:number):Play
     result.steps.push({start,end:event.kind==="python_execution"?event.id:undefined,role:frame.role,event:event.id,operation:"execute_python",state:event.kind==="python_start"?"running":"result"});
   }
   if(event.kind==="request_input"||event.kind==="instruction_delivery"||event.kind==="request_composition"){
-    result.actor="Runner";result.target=event.kind==="request_input"?"Luna":"요청 입력";result.verb=event.kind==="request_input"?"실제 요청 전송":event.kind==="instruction_delivery"?"지시·자료 전달 확인":"요청 입력 구성";
+    result.actor="Runner";result.target=event.kind==="request_input"?"Model":"요청 입력";result.verb=event.kind==="request_input"?"실제 요청 전송":event.kind==="instruction_delivery"?"지시·자료 전달 확인":"요청 입력 구성";
     const proof=run.taskMap?.instructionDelivery?.calls.find(c=>c.call===event.call);
     for(const part of run.taskMap?.instructionDelivery?.parts??[]){
       const check=proof?.checks.find(c=>c.partId===part.id);
@@ -62,7 +62,7 @@ export function playbackActivity(run:Run,frames:AtlasFrame[],cursor:number):Play
     }
   }
   if(event.kind==="attachment"){
-    result.actor="Runner";result.target="Luna";result.verb="이전 실행 결과를 다음 요청에 포함";
+    result.actor="Runner";result.target="Model";result.verb="이전 실행 결과를 다음 요청에 포함";
     result.origins=(run.feedback??[]).filter(f=>f.attachment===event.id&&f.origin&&ids.has(f.origin)).map(f=>f.origin!);
     for(const origin of result.origins){const source=seen.find(f=>f.event.id===origin);if(!source)continue;
       if(source.dock)addStep(source.dock.span,source.dock.room.container,roomRole(source.dock.room),event.id,"transfer");
