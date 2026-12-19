@@ -8,6 +8,11 @@
       "reasonPanel": true,
       "labelledArrows": 10,
       "labelsOverlappingCards": 0,
+      "taskFiles": 14,
+      "containers": 3,
+      "allInteriorsVisible": true,
+      "clickToZoom": true,
+      "escapeReturnsToMap": true,
       "width": 1440,
       "height": 900
     },
@@ -18,6 +23,11 @@
       "reasonPanel": true,
       "labelledArrows": 10,
       "labelsOverlappingCards": 0,
+      "taskFiles": 14,
+      "containers": 0,
+      "allInteriorsVisible": true,
+      "clickToZoom": true,
+      "escapeReturnsToMap": true,
       "width": 1440,
       "height": 900
     },
@@ -28,6 +38,11 @@
       "reasonPanel": true,
       "labelledArrows": 12,
       "labelsOverlappingCards": 0,
+      "taskFiles": 14,
+      "containers": 0,
+      "allInteriorsVisible": true,
+      "clickToZoom": true,
+      "escapeReturnsToMap": true,
       "width": 1440,
       "height": 900
     },
@@ -38,6 +53,11 @@
       "reasonPanel": true,
       "labelledArrows": 9,
       "labelsOverlappingCards": 0,
+      "taskFiles": 0,
+      "containers": 0,
+      "allInteriorsVisible": true,
+      "clickToZoom": true,
+      "escapeReturnsToMap": true,
       "width": 1440,
       "height": 900
     },
@@ -54,16 +74,17 @@
   "errors": [],
   "authorizationTest": false,
   "unit_tests": {
-    "passed": 15,
+    "passed": 20,
     "failed": 0,
-    "scope": "atlas data + relationship routing"
+    "scope": "atlas data, relationship routing, complete inventories and time/container isolation"
   },
   "entry_typecheck": "passed",
   "new_experiments": 0,
-  "map_version": 2,
+  "map_version": 3,
   "limitations": [
-    "Preserved real records, API intercepted only for offline replay; live authorization is verified separately after deployment",
-    "Unknown timings, container boundaries and missing bodies are not invented",
-    "Architecture is observation-based when no declaration is supplied"
+    "Preserved records; live authorization is verified separately after deployment",
+    "File inventories are scoped to declarations and collected records, not the entire container file system",
+    "Missing or partial bodies are explicitly indicated",
+    "Unknown timing, mounts and isolation are not fabricated"
   ]
 }

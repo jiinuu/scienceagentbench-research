@@ -50,18 +50,19 @@ export const harnessName=(run:Run)=>run.condition.harness==="sab-self-debug"?"Se
 export function atlasNodes(run:Run):AtlasNode[]{
   const map=run.taskMap,rooms=map?.dockerRooms??[];
   const observed=new Set(run.events.map(roleFor));
+  const roomRoles=new Set(rooms.map(roomRole)),workRooms=rooms.filter(r=>roomRole(r)==="work");
   const docker=map?.workspace?.toLowerCase().includes("docker")||rooms.length>0||run.events.some(e=>e.kind==="docker_attestation");
   const source="실행 로그·태스크 메타데이터";
   const nodes:AtlasNode[]=[
     {id:"task",role:"task",label:map?.name??run.task??"태스크",detail:map?`${map.files.length}개 파일 · 역할별 구분`:"파일 목록 미등록",recorded:!!map||observed.has("task"),source},
     {id:"runner",role:"runner",label:"Runner · "+harnessName(run),detail:run.harnessVersion??"입력 구성 · 행동 선택 · 결과 전달",recorded:observed.has("runner"),source},
     {id:"model",role:"model",label:run.condition.model??"모델 API",detail:run.condition.effort?`외부 모델 · ${run.condition.effort}`:"모델 호출",recorded:observed.has("model"),source},
-    {id:"work",role:"work",label:docker?"작업 Docker":map?.workspace??"작업 환경",detail:rooms.length?`${rooms.length}개 컨테이너 기록`:docker?"Docker 연결 기록":"환경 종류·격리 미확인",recorded:observed.has("work")||!!rooms.length,source,runtime:docker?"Docker":map?.workspace??undefined},
+    {id:"work",role:"work",label:docker?"작업 Docker":map?.workspace??"작업 환경",detail:workRooms.length?`${workRooms.length}개 컨테이너 기록`:docker?"Docker 연결 기록":"환경 종류·격리 미확인",recorded:observed.has("work")||!!workRooms.length,source,runtime:docker?"Docker":map?.workspace??undefined},
     {id:"submission",role:"submission",label:"제출물",detail:run.submission?"선택한 파일·해시":"제출 기록 미확인",recorded:observed.has("submission")||!!run.submission,source},
     {id:"logs",role:"logs",label:"수집 로그",detail:`${run.events.length.toLocaleString()}개 사건 · 원본 연결`,recorded:!!run.events.length,source},
   ];
-  if(map?.evaluation||observed.has("grade"))nodes.push({id:"grade",role:"grade",label:map?.evaluation?.isolated?"평가 Docker":"평가 환경",detail:map?.evaluation?.isolated?"작업 환경과 별도 격리":"격리 여부 미확인",recorded:observed.has("grade")||!!map?.evaluation,source});
-  if(observed.has("replay")||map?.evaluation?.replay)nodes.push({id:"replay",role:"replay",label:"Replay",detail:observed.has("replay")?"재실행 사건 기록":"결과 자료 · 시각 미등록",recorded:observed.has("replay"),source});
+  if(map?.evaluation||observed.has("grade")||roomRoles.has("grade"))nodes.push({id:"grade",role:"grade",label:map?.evaluation?.isolated?"평가 Docker":"평가 환경",detail:map?.evaluation?.isolated?"작업 환경과 별도 격리":"격리 여부 미확인",recorded:observed.has("grade")||!!map?.evaluation||roomRoles.has("grade"),source});
+  if(observed.has("replay")||map?.evaluation?.replay||roomRoles.has("replay"))nodes.push({id:"replay",role:"replay",label:"Replay",detail:observed.has("replay")?"재실행 사건 기록":roomRoles.has("replay")?"컨테이너 명세 있음":"결과 자료 · 시각 미등록",recorded:observed.has("replay")||roomRoles.has("replay"),source});
   if(observed.has("memory"))nodes.push({id:"memory",role:"memory",label:"기억·검색",detail:"관측된 기억·조회 기록",recorded:true,source});
   // An explicitly supplied architecture takes precedence; do not infer its edges.
   for(const node of map?.architecture?.nodes??[]){
