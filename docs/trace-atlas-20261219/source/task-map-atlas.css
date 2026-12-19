@@ -201,3 +201,48 @@
 .atlas-node-runner .atlas-harness-phases>span{font-size:9px;line-height:1.3;padding:2px 4px}
 .atlas-node-runner>.atlas-node-link{min-height:21px;font-size:10px;padding:2px 6px}
 @media(max-height:740px){.atlas-node-runner .atlas-node-head strong{font-size:11px}.atlas-node-runner .atlas-harness-phases>span{font-size:8px;padding:1px 3px}.atlas-node-runner>.atlas-node-link{font-size:9px;min-height:19px}}
+
+/* The light identifies an observed item and opens that exact event, without seeking. */
+.atlas-miniature-content{pointer-events:auto}
+.atlas-miniature.is-lit,.atlas-room-miniatures>.atlas-miniature.is-lit{border:1px solid #6d9af7!important;background:#e9f2ff;box-shadow:inset 0 0 14px #5285f12b,0 0 0 2px #588bf11a}
+.atlas-miniature.is-lit .atlas-miniature-content{background:#edf5ff}
+.atlas-mini-tree-row.is-lit,.atlas-mini-operations>div.is-lit{background:#dcecff;box-shadow:inset 3px 0 #3562e7,0 0 6px #4e80e83b;color:#1748a5;border-radius:2px;font-weight:650}
+.atlas-mini-tree-row.is-lit>svg,.atlas-mini-tree-row.is-lit>small{color:#235bd0}
+.atlas-mini-tree-row.is-lit>small{background:#cfe1ff}
+.atlas-mini-operations>.is-lit i{background:#3562e7;box-shadow:0 0 5px #3562e7}
+.atlas-miniature-activity{position:absolute;bottom:4px;left:5px;right:40px;font-size:8px;line-height:1.5;color:#2159ba;background:#f2f7fff2;border-radius:3px;padding:2px 4px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;pointer-events:none}
+.atlas-node-replay .atlas-miniature-activity{font-size:7px;bottom:2px;right:4px}
+.atlas-cell.is-lit{border-color:#598af5;box-shadow:0 0 0 2px #80a9ff38,inset 0 0 20px #6191f016}
+.atlas-cell.is-lit .atlas-cell-toolbar{background:#dfeaff;color:#1e51b0}
+.atlas-cell.is-lit .atlas-cell-code{background:#f3f7ff}
+.atlas-cell[data-activity=running] .atlas-cell-toolbar>span{color:#2459be;font-weight:650;animation:atlas-signal 1.6s ease-in-out infinite}
+.atlas-cell[data-activity=result] .atlas-output-tabs,.atlas-cell[data-activity=transfer] .atlas-output-tabs{background:#e4efff;border-top-color:#8daef2}
+.atlas-cell-code[role=button]{cursor:zoom-in}
+.atlas-cell-code[role=button]:focus-visible{outline:2px solid #3562e7;outline-offset:-2px}
+.atlas-zoom-tree button.is-lit,.atlas-zoom-steps button.is-lit{background:#e5efff;color:#2457b5;box-shadow:inset 3px 0 #5c8cf4}
+.atlas-context-controls .atlas-current-io{color:#2c5cb6;border-color:#c0d3f4;background:#f1f6ff}
+.atlas-event-flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e2eaf6;padding-bottom:17px;margin-bottom:12px}
+.atlas-event-flow>span{font-size:13px;color:#345b97;background:#edf4ff;padding:5px 10px;border-radius:5px}
+.atlas-event-flow>b{font-size:15px;margin-left:8px}
+.atlas-event-source{font:11px/1.8 monospace!important;color:#7b8da8;overflow-wrap:anywhere}
+.atlas-event-files{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.atlas-event-files>span{display:flex;align-items:center;gap:7px;font-size:11px;padding:6px 9px;background:#eff5ff;color:#416cae;border-radius:4px;max-width:100%}
+.atlas-event-files code{overflow-wrap:anywhere}
+.atlas-event-files small{font-size:10px;white-space:nowrap;color:#6485b6}
+.atlas-event-args h3{display:flex;align-items:center;gap:7px}
+.atlas-event-args dl{font-size:12px;padding:12px 17px;background:#f8faff;border:1px solid #e3eaf6;border-radius:5px}
+.atlas-event-args dl>div{display:grid;grid-template-columns:110px 1fr;gap:15px;padding:5px 0}
+.atlas-event-args dt{color:#7d90ad}
+.atlas-event-args dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.atlas-event-output-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.atlas-event-channel{min-width:0}
+.atlas-event-record .atlas-event-channel h3{font-size:13px;color:#5476ab;margin-top:23px}
+.atlas-event-request{border-top:1px solid #e7edf7;padding-top:12px;margin-top:18px}
+.atlas-event-failure{border-left:3px solid #c9834b;padding-left:14px;margin-top:22px}
+.atlas-event-links{margin-top:25px;padding-top:9px;border-top:1px solid #e5ebf6}
+.atlas-event-links>button{display:flex;align-items:center;gap:10px;width:100%;background:#f8faff;border:1px solid #e0e9f8;border-radius:4px;padding:9px 12px;font-size:11px;text-align:left;margin:5px 0;color:#5476ae}
+.atlas-event-links small{margin-left:auto;color:#8a9bb2}
+.atlas-event-raw{border-top:1px solid #e3eaf6;margin-top:25px;padding-top:16px}
+@keyframes atlas-signal{0%,100%{opacity:1}50%{opacity:.6}}
+@media(max-width:800px){.atlas-event-output-grid{grid-template-columns:1fr}.atlas-context-controls .atlas-current-io{display:flex!important}.atlas-context-controls button:not(.atlas-current-io){display:none}.atlas-event-args dl>div{grid-template-columns:85px 1fr}.atlas-miniature-activity{font-size:7px;right:3px}}
+@media(prefers-reduced-motion:reduce){.atlas-cell[data-activity=running] .atlas-cell-toolbar>span{animation:none}}

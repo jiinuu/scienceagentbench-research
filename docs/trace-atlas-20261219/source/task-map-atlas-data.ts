@@ -31,13 +31,18 @@ export function atlasTimeline(run:Run):AtlasFrame[]{
     (a.event.offsetMs??Infinity)-(b.event.offsetMs??Infinity)||a.index-b.index).map(({event})=>{
     const dock=docker.get(event.id),role=dock?roomRole(dock.room):roleFor(event);
     let from:AtlasRole=role,to:AtlasRole=role;
-    if(event.kind==="request_input"||event.kind==="instruction_delivery"){from="runner";to="model";}
+    if(dock){from=dock.done?role:"runner";to=dock.done?"runner":role;}
+    else if(event.kind==="instruction_delivery"&&event.details.time_basis==="original_preflight"){from="task";to="runner";}
+    else if(event.kind==="request_input"||event.kind==="instruction_delivery"){from="runner";to="model";}
     else if(event.kind==="model_response"||event.kind==="model_error"){from="model";to="runner";}
     else if(event.kind==="attachment"){
       const link=run.feedback.find(f=>f.attachment===event.id),origin=run.events.find(e=>e.id===link?.origin);
-      from=origin?roleFor(origin):"logs";to="runner";
+      const originDock=origin?docker.get(origin.id):undefined;
+      from=originDock?roomRole(originDock.room):origin?roleFor(origin):"logs";to="runner";
+    }else if(event.kind==="python_start"||event.kind==="python_execution"){
+      from=event.kind==="python_start"?"runner":role;to=event.kind==="python_start"?role:"runner";
     }else if(role==="work"){
-      const start=dock?!dock.done:event.kind==="python_start"||event.recordedKind==="span_start";
+      const start=event.recordedKind==="span_start";
       from=start?"runner":"work";to=start?"work":"runner";
     }else if(role==="submission"){from="work";to="submission";}
     else if(role==="replay"){from="submission";to="replay";}
