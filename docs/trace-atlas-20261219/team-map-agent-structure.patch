@@ -1,0 +1,14 @@
+--- a/tools/team_trace_task_map.py
++++ b/tools/team_trace_task_map.py
+@@ -217,1 +217,2 @@
+     parser.add_argument("--pr45-trial", type=Path)
++    parser.add_argument("--agent-structure", type=Path, help="Explicit agent-structure.json to attach as taskMap.agentStructure")
+@@ -227,1 +228,8 @@
++    if args.agent_structure:
++        if args.agent_structure.stat().st_size > 24000:
++            raise ValueError("Agent structure must be at most 24 KB")
++        structure = read(args.agent_structure)
++        if structure.get("origin") not in {"static", "recorded", "observed", "mermaid"} or not any(n.get("kind") == "model" for n in structure.get("nodes", [])):
++            raise ValueError("Expected an agent structure containing Model")
++        projection["agentStructure"] = structure
+     args.out.write_text(json.dumps(projection, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -347,3 +347,86 @@
 @media(max-width:1250px){.atlas-grid,.atlas-main.has-panel .atlas-grid{inset-inline:30px}.atlas-io-first{padding-inline:20px}.atlas-io-preview-heading strong{font-size:10px}.atlas-harness-flow li{gap:1px}.atlas-harness-flow li>svg{width:8px;margin-right:1px}.atlas-harness-flow button{font-size:7px;padding-inline:1px}.atlas-io-full>section{padding:17px}}
 @media(max-height:740px){.atlas-io-first{height:112px;padding:5px 20px 7px}.atlas-io-first>header{height:18px;margin-bottom:3px}.atlas-io-preview{padding:4px 7px}.atlas-io-preview-heading{height:16px}.atlas-io-preview-heading strong{font-size:10px}.atlas-io-count{margin:1px 0 3px;font-size:7px}.atlas-io-preview pre{font-size:9px;line-height:1.5}.atlas-context{min-height:60px;padding:6px 21px}.atlas-context h2{font-size:14px}.atlas-context p{font-size:9px}.atlas-grid,.atlas-main.has-panel .atlas-grid{inset:27px 30px 26px;grid-template-rows:minmax(74px,.7fr) 30px 36px 24px 42px 24px minmax(55px,1.3fr) 24px 26px}.atlas-cell-toolbar{min-height:23px}.atlas-cell .atlas-cell-result{height:27px}.atlas-code-lines{font-size:9px;line-height:1.55}.atlas-harness-structure{padding:1px 6px 4px}.atlas-harness-label{font-size:7px;margin-bottom:3px}.atlas-harness-label>span{font-size:6px}.atlas-harness-flow button{font-size:7px;min-height:22px;padding:2px 1px}.atlas-node-model .atlas-node-head{min-height:29px}.atlas-model-links .atlas-node-link{font-size:8px;min-height:19px}.atlas-node-model .atlas-node-foot{font-size:7px}.atlas-edge-label{font-size:9px}.atlas-terminal-dots{gap:3px}.atlas-terminal-dots i{width:5px;height:5px}.atlas-playback{height:62px}}
 @media(max-width:800px){.atlas-io-first{padding-inline:12px}.atlas-io-first>header small{display:none}.atlas-io-pair{gap:13px}.atlas-io-count{font-size:7px}.atlas-io-preview-heading>span{display:none}.atlas-io-preview-heading>svg:first-child{width:11px}.atlas-io-full{grid-template-columns:1fr}.atlas-io-full>section+section{border-left:0;border-top:1px solid #dfe7f4}.atlas-harness-label>span{display:none}.atlas-model-links{gap:0}.atlas-model-links .atlas-node-link{font-size:7px;padding-inline:2px}.atlas-node-model .atlas-node-foot{display:none}.atlas-node-runner .atlas-node-head small{display:none}}
+
+/* The harness is a sibling of Runner. Its Model belongs to the harness graph. */
+.atlas-io-first{height:130px}
+.atlas-context{min-height:68px}
+.atlas-grid,.atlas-main.has-panel .atlas-grid{grid-template-columns:minmax(140px,.85fr) 76px minmax(120px,.7fr) 96px minmax(100px,.7fr) 64px minmax(160px,.85fr);grid-template-rows:minmax(130px,.7fr) 40px 44px 24px 50px 24px minmax(65px,1.3fr) 28px 30px}
+.atlas-node-work{grid-column:1/6}
+.atlas-node-submission,.atlas-node-replay,.atlas-node-grade{grid-column:7}
+.atlas-node-logs{grid-column:1/6}
+.atlas-node-task{grid-row:1;margin-bottom:0}
+.atlas-host-boundary{right:calc(24% + 62px)}
+.atlas-runner-tasks{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px 11px 7px;min-height:0;flex:1;font-size:9px;color:#6681a8}
+.atlas-runner-tasks>span:before{content:"· ";color:#85a3d0}
+.atlas-runner-tasks>button{display:flex;gap:5px;align-items:center;align-self:flex-start;margin-top:2px;padding:3px 0;border:0;background:transparent;color:#3d66ad;font-size:9px}
+.atlas-agent-harness{grid-column:5/8;grid-row:1;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;pointer-events:auto;border:1px solid #8daee1;border-radius:6px;background:#f1f6ff88;box-shadow:0 3px 0 #d7e6fd55;overflow:visible}
+.atlas-agent-harness>header{display:flex;align-items:center;gap:5px;height:25px;flex:none;padding:3px 7px;color:#375c94;min-width:0}
+.atlas-agent-harness>header>strong{font-size:10px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-right:auto}
+.atlas-agent-harness>header>strong>span{font-weight:450;color:#6d87ae}
+.atlas-agent-harness>header>button{display:grid;place-items:center;min-width:24px;min-height:24px;background:transparent;border:0;padding:2px;color:#5e80b2}
+.atlas-agent-canvas{position:relative;min-height:0;min-width:0;flex:1;isolation:isolate}
+.atlas-agent-model{position:absolute;top:50%!important;transform:translateY(-50%);height:64px!important;z-index:3}
+.atlas-agent-model>.atlas-node{width:100%;height:100%;border-radius:4px;grid-area:auto}
+.atlas-agent-model .atlas-node-head{min-height:23px;padding:3px 6px}
+.atlas-agent-model .atlas-node-head strong{font-size:11px}
+.atlas-agent-model .atlas-node-head small{display:none}
+.atlas-agent-model .atlas-node-head>svg:first-child{height:13px;width:13px}
+.atlas-agent-model .atlas-node-head>svg:last-child{height:10px;width:10px}
+.atlas-agent-model .atlas-model-links{flex:1;display:flex;flex-direction:column;gap:0;padding:0 3px 2px;min-height:0}
+.atlas-agent-model .atlas-model-links button{font-size:8px;min-height:17px;padding:1px 2px;justify-content:center}
+.atlas-agent-edges{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
+.atlas-agent-edge{cursor:pointer;pointer-events:none}
+.atlas-agent-edge-line{fill:none;stroke:#8ea6c8;stroke-width:1.6;pointer-events:none}
+.atlas-agent-edge.static .atlas-agent-edge-line{stroke-dasharray:4 4}
+.atlas-agent-edge-hit{fill:none;stroke:transparent;stroke-width:20;pointer-events:stroke}
+.atlas-agent-edge text{font:11px system-ui,sans-serif;fill:#5676a5;stroke:#f4f8ff;stroke-width:4;paint-order:stroke;pointer-events:all}
+.atlas-agent-edge.active .atlas-agent-edge-line,.atlas-agent-edge:hover .atlas-agent-edge-line,.atlas-agent-edge:focus .atlas-agent-edge-line{stroke:#3562e7;stroke-width:2.6}
+.atlas-agent-step{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:19px;z-index:2;border:1px solid #cbd9ee;border-radius:3px;background:#fff;line-height:1.2;padding:1px;color:#617b9f;font-size:8px;text-align:center}
+.atlas-agent-step>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atlas-agent-step>small{font-size:6px;color:#8b9eb9}
+.atlas-dialog .atlas-agent-step{font-size:9px;line-height:1.4}
+.atlas-agent-step>small{display:none}
+.atlas-agent-step.active{border-color:#5588ef;background:#e8f1ff;color:#2457b5;box-shadow:0 0 0 2px #578aff22}
+.atlas-agent-source{font-size:7px;line-height:1.3;color:#7d94b6;padding:2px 7px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atlas-code-journey{display:flex;align-items:center;gap:7px;min-height:30px;flex:none;padding:2px 24px;border-bottom:1px solid #e4ecf8;background:#f9fbff;color:#7290b8;font-size:9px}
+.atlas-code-journey>span{font-weight:650;margin-right:2px}
+.atlas-code-journey>div{display:flex;align-items:center;gap:7px;min-width:0}
+.atlas-code-journey button{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:#456ca8;padding:2px 1px;font-size:9px}
+.atlas-code-journey button small{font-size:7px;color:#8aa0bf}
+.atlas-code-journey>small{font-size:8px;margin-left:auto}
+.atlas-edge-hit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
+.atlas-relation{pointer-events:none;cursor:pointer}
+.atlas-relation .atlas-edge-label{pointer-events:all;cursor:pointer}
+.atlas-relation:hover .atlas-structure-link,.atlas-relation:focus .atlas-structure-link{stroke:#3562e7;stroke-width:2.2}
+.atlas-agent-expanded{padding:18px;flex:1;min-width:0;overflow:auto}
+.atlas-agent-expanded>.atlas-agent-harness{height:390px;min-height:300px;background:#f8fbff}
+.atlas-agent-harness.is-large>header{height:38px;padding:7px 12px}
+.atlas-agent-harness.is-large>header>strong{font-size:14px}
+.atlas-agent-harness.is-large .atlas-agent-model{height:var(--agent-model-height)!important}
+.atlas-agent-harness.is-large .atlas-agent-step{font-size:12px;padding:5px}
+.atlas-agent-harness.is-large .atlas-agent-step small{font-size:9px}
+.atlas-agent-harness.is-large .atlas-agent-step>small{display:block}
+.atlas-agent-harness.is-large .atlas-agent-source{font-size:10px;padding:7px 12px}
+.atlas-large-model{height:100%;width:100%;border:1px solid #9db9e6;border-radius:4px;background:#edf4ff;color:#315f9e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:15px}
+.atlas-large-model small{font-size:10px}
+.atlas-agent-editor{padding:24px 28px;color:#536e94;font-size:12px;line-height:1.8;flex:1;min-width:0;overflow:auto}
+.atlas-agent-editor h3{font-size:17px;color:#355f9d}
+.atlas-agent-editor textarea{display:block;min-height:230px;resize:vertical;width:100%;border:1px solid #b6cae8;border-radius:4px;font:12px/1.8 monospace;color:#2f527f;padding:12px;background:#f8fbff}
+.atlas-agent-editor-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.atlas-agent-editor-actions button,.atlas-agent-editor-actions label{font-size:11px;padding:6px 9px;background:#f6f9ff;border:1px solid #cfddf2;border-radius:4px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.atlas-agent-editor-actions button:first-child{background:#3562e7;color:white;border-color:#3562e7}
+.atlas-agent-editor-actions input{width:170px;font-size:10px}
+.atlas-agent-editor details pre{white-space:pre-wrap;font-size:11px;background:#f5f8ff;padding:10px}
+.atlas-structure-error{color:#b43939;white-space:pre-wrap}
+.atlas-transfer-view>h3{color:#3f68a5}
+.atlas-transfer-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.atlas-transfer-body{min-width:0}
+.atlas-transfer-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.8 monospace;background:#f4f8ff;border:1px solid #e0e9f6;border-radius:4px;padding:12px;color:#37557b}
+.atlas-transfer-feedback article{border-top:1px solid #dce7f5;margin-top:16px;padding-top:9px}
+.atlas-transfer-feedback article>p{display:flex;align-items:center;gap:5px;font-size:10px;color:#7891b3}
+.atlas-transfer-feedback code{font-size:10px;line-height:1.8;word-break:break-all}
+.atlas-transfer-original,.atlas-transfer-feedback button{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;margin:8px 5px 8px 0;border:1px solid #cbdcf4;border-radius:4px;background:#f6f9ff;color:#5278b0;font-size:11px}
+@media(max-height:740px){.atlas-io-first{height:96px}.atlas-context{min-height:54px;padding:4px 21px}.atlas-context h2{font-size:13px;margin:2px 0}.atlas-code-journey{min-height:28px;font-size:8px;padding:1px 20px;gap:5px}.atlas-code-journey button{font-size:8px}.atlas-code-journey button small{display:none}.atlas-code-journey>small{font-size:7px}.atlas-grid,.atlas-main.has-panel .atlas-grid{grid-template-rows:minmax(96px,.7fr) 28px 32px 24px 36px 24px minmax(50px,1.3fr) 22px 24px;inset-block:24px}.atlas-agent-harness>header{height:20px;padding-block:1px}.atlas-agent-harness>header>strong{font-size:9px}.atlas-agent-model{height:53px!important}.atlas-agent-model .atlas-node-head{min-height:19px}.atlas-agent-model .atlas-node-head strong{font-size:10px}.atlas-agent-model .atlas-model-links button{font-size:7px;min-height:15px}.atlas-agent-source{font-size:6px;padding-block:1px}.atlas-agent-step{font-size:7px;min-height:16px}.atlas-agent-step>small{display:none}.atlas-runner-tasks{font-size:8px;gap:1px;padding:0 8px 4px}.atlas-runner-tasks>button{font-size:8px;margin:0}.atlas-node-runner .atlas-node-head small{display:none}.atlas-node-task .atlas-node-head{min-height:27px}.atlas-node-work .atlas-node-head{min-height:26px;padding-block:3px}.atlas-cell-toolbar{min-height:21px}.atlas-cell-origin{font-size:7px}.atlas-cell .atlas-cell-result{height:24px}.atlas-output-tabs{min-height:20px}.atlas-legend{font-size:7px;bottom:4px}}
+@media(min-height:1050px){.atlas-io-first{height:160px}.atlas-grid,.atlas-main.has-panel .atlas-grid{grid-template-rows:minmax(150px,.7fr) 48px 54px 26px 64px 26px minmax(85px,1.3fr) 36px 36px}.atlas-agent-model{height:78px!important}.atlas-agent-model .atlas-node-head{min-height:26px}.atlas-agent-model .atlas-model-links button{font-size:10px;min-height:22px}.atlas-agent-step{font-size:10px}.atlas-agent-source{font-size:8px}}
+@media(max-width:1100px){.atlas-grid,.atlas-main.has-panel .atlas-grid{grid-template-columns:minmax(110px,.85fr) 65px minmax(100px,.7fr) 70px minmax(85px,.7fr) 32px minmax(120px,.85fr);inset-inline:26px}.atlas-code-journey{gap:3px}.atlas-code-journey>small{display:none}.atlas-agent-harness>header>strong>span{display:none}.atlas-agent-model .atlas-model-links button{font-size:7px}.atlas-agent-source{font-size:6px}}

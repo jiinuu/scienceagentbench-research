@@ -82,10 +82,12 @@ export function eventChannels(frame:AtlasFrame,seen:TraceEvent[],run?:Run){
   const execution=run?.reactTrace?.steps.flatMap(s=>s.executions).find(x=>x.id===event.id);
   const turns=run?.reactTrace?.steps.filter(s=>s.callId===event.call)??[];
   const response=event.kind==="model_response"?(turns.find(s=>s.sourceEvent===event.id||s.responseId===event.details.response_id)??(turns.length===1&&run?.events.filter(e=>e.kind==="model_response"&&e.call===event.call).length===1?turns[0]:undefined)):undefined;
+  const savedTurns=run?.taskMap?.selfDebugTurns?.filter(t=>t.call===event.call)??[];
+  const saved=done&&event.kind==="python_execution"&&savedTurns.length===1&&run?.events.filter(e=>e.kind==="python_execution"&&e.call===event.call).length===1?savedTurns[0]:undefined;
   const recorded=(value:string|undefined)=>value===undefined?undefined:{text:value,chars:value.length,omittedAt:null};
   const fallback=span?.code.length?span.code.join("\n"):undefined;
-  return {input:input.input,system:input.system,instructions:input.instructions,code:input.code??recorded(execution?.code)??(fallback?{text:fallback,chars:fallback.length,omittedAt:"end" as const}:undefined),
-    stdout:done?(event.body?.parts.stdout??recorded(execution?.stdout)??(span?.stdoutChars===0?{text:"",chars:0,omittedAt:null}:span?.preview?.length?{text:span.preview.join("\n"),chars:span.stdoutChars??0,omittedAt:"end" as const}:undefined)):undefined,
-    stderr:done?(event.body?.parts.stderr??recorded(execution?.stderr)??(span?.stderrChars===0?{text:"",chars:0,omittedAt:null}:undefined)):undefined,
+  return {input:input.input,system:input.system,instructions:input.instructions,code:input.code??recorded(execution?.code)??recorded(saved?.code)??(fallback?{text:fallback,chars:fallback.length,omittedAt:"end" as const}:undefined),
+    stdout:done?(event.body?.parts.stdout??recorded(execution?.stdout)??recorded(saved?.stdout)??(span?.stdoutChars===0?{text:"",chars:0,omittedAt:null}:span?.preview?.length?{text:span.preview.join("\n"),chars:span.stdoutChars??0,omittedAt:"end" as const}:undefined)):undefined,
+    stderr:done?(event.body?.parts.stderr??recorded(execution?.stderr)??recorded(saved?.stderr)??(span?.stderrChars===0?{text:"",chars:0,omittedAt:null}:undefined)):undefined,
     output:done?event.body?.parts.output??recorded(execution?.result)??recorded(response?.response):undefined};
 }

@@ -1,0 +1,8 @@
+--- a/web/src/trace-dashboard-data.ts
++++ b/web/src/trace-dashboard-data.ts
+@@ -4,1 +4,2 @@
+ import { z } from "zod";
++import {agentStructureSchema} from "./task-map-atlas-structure";
+@@ -84,1 +85,2 @@
+   taskMap: z.object({
++    agentStructure:agentStructureSchema.optional(),

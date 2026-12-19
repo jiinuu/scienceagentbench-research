@@ -102,6 +102,18 @@
       "rawBodiesAvailable": true
     },
     {
+      "independentHarness": true,
+      "modelInsideHarness": true,
+      "clickableTransferArrows": true,
+      "runnerCodeTransfer": true,
+      "arrowClickPreservesTime": true,
+      "mermaidChangesStructure": true,
+      "staticPythonGraphImported": true,
+      "customNodeDetails": true,
+      "agentZoom": true,
+      "perRunOverrideReset": true
+    },
+    {
       "compactMapAllNodesVisible": true,
       "compactMapLabelsClear": true,
       "width": 1280,
@@ -116,18 +128,22 @@
   "errors": [],
   "authorizationTest": false,
   "unit_tests": {
-    "passed": 40,
+    "passed": 54,
     "failed": 0,
-    "scope": "atlas data, routes, inventories, event-time links, per-call input/output and harness phases"
+    "scope": "atlas records, routes, inventories, per-call IO, structure import and ID-grounded transfer chains"
+  },
+  "python_exporter_tests": {
+    "passed": 3,
+    "failed": 0
   },
   "entry_typecheck": "passed",
   "new_experiments": 0,
-  "map_version": 5,
+  "map_version": 6,
   "limitations": [
-    "Only saved bodies and explicit linked events are displayed",
-    "Missing bodies and code-only response excerpts remain marked",
-    "Named ReAct actions are distinct from generated Python and official reasoning summaries",
-    "Current replay never exposes future responses or cross-call results",
+    "Static single-file AST calls do not prove runtime order or dynamic dispatch",
+    "Browser structure overrides are per run and do not change server execution records",
+    "Imported structure edges require explicit matching events to display actual IO",
+    "Missing starts, bodies and ambiguous executions remain marked",
     "Live authenticated API verification follows deployment separately"
   ]
 }

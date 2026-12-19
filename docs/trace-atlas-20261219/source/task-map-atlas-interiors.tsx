@@ -6,7 +6,7 @@ import {dockerNames,roomState} from "./task-map-docker";
 import {interiorFiles,pathTree,roomsFor,stepContents,type AtlasRoom,type AtlasStep,type InteriorFile} from "./task-map-atlas-contents";
 import {fileLights,type PlaybackActivity} from "./task-map-atlas-activity";
 
-export type ZoomTarget={node:string;room?:string;event?:string;file?:string;mode?:"event"|"io";side?:"input"|"output"};
+export type ZoomTarget={node:string;room?:string;event?:string;file?:string;mode?:"event"|"io"|"agent"|"agent-edit"|"agent-node"|"transfer";side?:"input"|"output";agent?:string;transfer?:import("./task-map-atlas-transfer").TransferSelection};
 export type MiniHit={file?:string;event?:string;mode?:"event"};
 const mask=(value:string)=>value.replace(/\b(?:sk-(?:proj-)?[\w-]{20,}|gh[pousr]_[\w]{20,})\b/g,"[인증정보 가림]").replace(/(Bearer\s+)[\w.\-]{20,}/g,"$1[가림]");
 const roleName=(role:string)=>role==="verifier"?"평가 전용":role==="generated"?"생성 파일":role==="input"?"공개 입력":role==="instruction"?"지시문":role==="submission"?"제출 파일":role==="reference"?"참고 자료":"작업 파일";

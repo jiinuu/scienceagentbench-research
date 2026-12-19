@@ -79,3 +79,12 @@ test("container control and task preparation use the recorded actors in the diag
  expect(frames[1]).toMatchObject({from:"runner",to:"grade"});
  expect(frames[2]).toMatchObject({from:"grade",to:"runner"});
 });
+test("a unique saved Self-Debug execution supplies code and output only at its observed result",()=>{
+ const r=run([e("request","request_input",0),e("result","python_execution",2)]);
+ r.taskMap!.selfDebugTurns=[{call:"call-a",request:[],code:"saved_code()",stdout:"saved stdout",stderr:""}] as NonNullable<Run["taskMap"]>["selfDebugTurns"];
+ const frames=atlasTimeline(r);
+ expect(eventChannels(frames[0],[frames[0].event],r).stdout).toBeUndefined();
+ expect(eventChannels(frames[1],frames.map(f=>f.event),r)).toMatchObject({code:{text:"saved_code()"},stdout:{text:"saved stdout"}});
+ r.events.push(e("other","python_execution",3));
+ expect(eventChannels(frames[1],frames.map(f=>f.event),r).stdout).toBeUndefined();
+});
